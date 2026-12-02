@@ -171,8 +171,13 @@ export function CartDrawer() {
                         {y.color}
                       </p>
                     )}
-                    <p className="m-0 text-ink-soft text-[15px]">
-                      {formatPrice(y.product.price)}
+                    <p className="m-0 text-[15px]">
+                      <b>{formatPrice(y.product.price * y.qty)}</b>
+                      {y.qty > 1 && (
+                        <span className="text-ink-soft">
+                          {` (${y.qty.toLocaleString("ar-SA")} × ${formatPrice(y.product.price)})`}
+                        </span>
+                      )}
                     </p>
                     <div className="flex items-center gap-2 mt-1">
                       <QtyStepper

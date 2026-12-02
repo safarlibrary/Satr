@@ -97,13 +97,18 @@ export function ProductPage({ id: c }) {
             </a>
           )}
           <p className="mt-2 mb-0 text-[26px] font-extrabold">
-            {formatPrice(E.price)}
+            {formatPrice(E.price * b)}
             {E.oldPrice && (
               <s className="text-[17px] text-ink-soft font-normal mr-3">
-                {formatPrice(E.oldPrice)}
+                {formatPrice(E.oldPrice * b)}
               </s>
             )}
           </p>
+          {b > 1 && (
+            <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
+              {`${b.toLocaleString("ar-SA")} × ${formatPrice(E.price)} للحبة`}
+            </p>
+          )}
           <p className="lead mt-4 mb-0 max-w-[46ch]">{E.description}</p>
           {(E.brand || E.madeIn) && (
             <dl className="mt-4 mb-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[16px]">
