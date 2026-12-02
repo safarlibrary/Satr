@@ -89,6 +89,12 @@ export function staticApi(c, r) {
       m(401, "التوكن غلط");
     }
   };
+  if (o === "POST" && g === "/api/track") return null;
+  if (o === "GET" && g.startsWith("/api/admin/visitors")) {
+    b();
+    const days = Number(new URLSearchParams(g.split("?")[1]).get("days")) || 30;
+    return { days, now: 0, today: 0, yesterday: 0, summary: { visitors: 0, views: 0, newVisitors: 0, sessions: 0 }, daily: [], sources: [], referrers: [], campaigns: [], pages: [], devices: [] };
+  }
   if (o === "GET" && g === "/api/catalog") {
     return {
       categories: CATEGORIES,

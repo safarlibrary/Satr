@@ -8,6 +8,7 @@ import * as moyasar from "../integrations/moyasar.js";
 import * as tabby from "../integrations/tabby.js";
 import { orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
+import { isBot, recordVisit } from "../analytics.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const publicRouter = Router();
@@ -198,3 +199,13 @@ publicRouter.post("/school-lists", rateLimit("lists", 10, 10 * 60 * 1000), (req,
 });
 
 publicRouter.get("/carriers", (req, res) => res.json(carriers().map((c) => c.name)));
+
+// عدّاد الزوار الداخلي (يظهر في لوحة التحكم ← الزوار). ما يحفظ IP، ويتجاهل البوتات.
+publicRouter.post("/track", rateLimit("track", 120, 60_000), (req, res) => {
+  const ua = req.get("user-agent") ?? "";
+  if (!isBot(ua)) {
+    const b = req.body ?? {};
+    recordVisit({ vid: b.vid, path: b.path, entry: Boolean(b.entry), isNew: Boolean(b.isNew), ref: String(b.ref ?? "").slice(0, 300), utmSource: b.utmSource, utmCampaign: b.utmCampaign, ua, selfHost: req.hostname });
+  }
+  res.status(204).end();
+});

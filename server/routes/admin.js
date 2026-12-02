@@ -15,6 +15,7 @@ import * as sms from "../integrations/sms.js";
 import { getConfig } from "../integrations/index.js";
 import { EXTENSIONS, fail, parseDataUrl, rateLimit, safeEqual } from "../util.js";
 import { request } from "../integrations/http.js";
+import { visitorStats } from "../analytics.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const adminRouter = Router();
@@ -356,6 +357,8 @@ adminRouter.post(
 
 // ───────── الإحصائيات والمخزون ─────────
 const counted = (o) => o.status !== "cancelled";
+adminRouter.get("/visitors", (req, res) => res.json(visitorStats(req.query.days)));
+
 adminRouter.get("/stats", (req, res) => {
   const days = Math.min(365, Math.max(7, Number(req.query.days) || 30));
   const products = listProducts({ includeHidden: true });

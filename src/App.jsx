@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Layout } from "./components/Layout";
 import { track } from "./lib/tracking";
+import { recordVisit } from "./lib/visits";
 import { Suspense, lazy } from "react";
 import { isToolsPath, useRoute } from "./lib/router";
 import { useStore } from "./lib/store";
@@ -19,7 +20,10 @@ import { AdminPage } from "./pages/admin/AdminPage";
 export function App() {
   const c = useRoute();
   const [r, o = ""] = c.split("?");
-  useEffect(() => track("page_view"), [r]);
+  useEffect(() => {
+    track("page_view");
+    recordVisit(r);
+  }, [r]);
   return (
     <Layout route={r}>
       <Routes path={r} query={new URLSearchParams(o)} />

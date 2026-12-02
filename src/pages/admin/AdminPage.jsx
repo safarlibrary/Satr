@@ -10,6 +10,7 @@ import { AdminOverview } from "./AdminOverview";
 import { AdminSchoolLists } from "./AdminSchoolLists";
 import { AdminSettings } from "./AdminSettings";
 import { AdminStats } from "./AdminStats";
+import { AdminVisitors } from "./AdminVisitors";
 import { AdminCustomers } from "./AdminCustomers";
 import { AdminAlerts, AdminCarts, AdminReviews } from "./AdminFollowUps";
 
@@ -196,6 +197,7 @@ function AdminDashboard({ token: c, onSignOut: r }) {
         {[
           ["orders", "الطلبات"],
           ["stats", "الإحصائيات والمخزون"],
+          ["visitors", "الزوار"],
           ["products", "المنتجات"],
           ["customers", "العملاء والرسائل"],
           ["carts", "السلات المتروكة"],
@@ -223,6 +225,7 @@ function AdminDashboard({ token: c, onSignOut: r }) {
           </>
         )}
         {o === "stats" && <AdminStats token={c} />}
+        {o === "visitors" && <AdminVisitors token={c} />}
         {o === "products" && <AdminProducts token={c} />}
         {o === "customers" && <AdminCustomers token={c} />}
         {o === "carts" && <AdminCarts token={c} />}

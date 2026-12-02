@@ -142,6 +142,21 @@ db.exec(`
     created_at TEXT NOT NULL,
     UNIQUE(product_id, order_number)
   );
+  CREATE TABLE IF NOT EXISTS visits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    day TEXT NOT NULL,
+    visitor TEXT NOT NULL,
+    path TEXT NOT NULL,
+    entry INTEGER NOT NULL DEFAULT 0,
+    is_new INTEGER NOT NULL DEFAULT 0,
+    source TEXT,
+    ref_host TEXT,
+    campaign TEXT,
+    device TEXT NOT NULL DEFAULT 'desktop'
+  );
+  CREATE INDEX IF NOT EXISTS visits_day ON visits(day);
+  CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
   CREATE TABLE IF NOT EXISTS message_templates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
