@@ -1,3 +1,4 @@
+import { BrandMark } from "./Brand";
 import { Menu, ShoppingBasket, UserRound } from "lucide-react";
 import { useRef } from "react";
 import { linkTo, navigate } from "../lib/router";
@@ -53,33 +54,8 @@ export const NAV_LINKS = [
 
 function Logo() {
   return (
-    <a
-      href="#/"
-      className="flex items-center gap-2 no-underline text-ink"
-      aria-label="سطر — الرئيسية"
-    >
-      <svg viewBox="0 0 40 40" className="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
-        <rect
-          x="4"
-          y="5"
-          width="32"
-          height="30"
-          rx="8"
-          fill="#f7c6cf"
-          stroke="#3b3242"
-          strokeWidth="2.5"
-        />
-        <path
-          d="M11 15h18M11 21h18M11 27h11"
-          stroke="#3b3242"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-        />
-        <path d="M30 5v30" stroke="#f198aa" strokeWidth="2" />
-      </svg>
-      <span className="text-[28px] font-extrabold leading-none tracking-tight">
-        سطر
-      </span>
+    <a href="#/" className="flex items-center no-underline" aria-label="سفر — الرئيسية">
+      <BrandMark />
     </a>
   );
 }

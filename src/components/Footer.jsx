@@ -1,3 +1,4 @@
+import { BrandMark } from "./Brand";
 import { WavyEdge } from "./Decor";
 import { paymentMethods } from "../lib/format";
 import { linkTo } from "../lib/router";
@@ -26,7 +27,7 @@ export function Footer() {
       <div className="bg-mint -mt-px">
         <div className="wrap py-12 grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1.4fr]">
           <div>
-            <p className="text-[26px] font-extrabold m-0">سطر</p>
+            <BrandMark size="lg" />
             <p className="m-0 mt-2 text-ink-soft max-w-[34ch]">
               قرطاسية وأدوات مدرسية نختارها بعناية، ونوصلها لكل مدن المملكة.
             </p>
