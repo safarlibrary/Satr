@@ -14,6 +14,7 @@ import { invoicePage, PLACEHOLDERS, renderTemplate, sendEmail } from "../message
 import * as sms from "../integrations/sms.js";
 import { getConfig } from "../integrations/index.js";
 import { EXTENSIONS, fail, parseDataUrl, rateLimit, safeEqual } from "../util.js";
+import { request } from "../integrations/http.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const adminRouter = Router();
@@ -35,6 +36,43 @@ adminRouter.post("/login", rateLimit("admin-login", 10, 15 * 60 * 1000), (req, r
   insertDevice(sha256(deviceToken), describeDevice(req.get("user-agent")));
   res.json({ deviceToken });
 });
+
+
+// الدخول بحساب Google: المتصفح يرسل بطاقة هوية من Google، والسيرفر يتحقق منها ويقارن الإيميل بالقائمة المسموحة
+function googleLogin() {
+  const c = getConfig("adminlogin");
+  const emails = String(c.values.allowedEmails ?? "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean);
+  return { active: Boolean(c.active && c.values.clientId && emails.length), clientId: String(c.values.clientId ?? "").trim(), emails };
+}
+
+adminRouter.get("/google-config", (req, res) => {
+  const g = googleLogin();
+  res.json({ clientId: g.active ? g.clientId : null });
+});
+
+adminRouter.post(
+  "/google-login",
+  rateLimit("admin-google", 10, 15 * 60 * 1000),
+  handle(async (req, res) => {
+    const g = googleLogin();
+    if (!g.active) fail(403, "الدخول بحساب Google غير مفعّل");
+    const credential = String(req.body?.credential ?? "");
+    if (!credential || credential.length > 4096) fail(400, "بيانات الدخول غير صحيحة");
+    let info;
+    try {
+      info = await request(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+    } catch {
+      fail(401, "ما قدرنا نتحقق من حساب Google");
+    }
+    const email = String(info?.email ?? "").toLowerCase();
+    const issuerOk = ["accounts.google.com", "https://accounts.google.com"].includes(info?.iss);
+    if (info?.aud !== g.clientId || !issuerOk || String(info?.email_verified) !== "true" || Number(info?.exp) * 1000 < Date.now()) fail(401, "ما قدرنا نتحقق من حساب Google");
+    if (!g.emails.includes(email)) fail(403, "هذا الحساب غير مسموح له بدخول اللوحة");
+    const deviceToken = randomBytes(32).toString("base64url");
+    insertDevice(sha256(deviceToken), `${describeDevice(req.get("user-agent"))} · Google`);
+    res.json({ deviceToken });
+  }),
+);
 
 // كل مسارات الإدارة الباقية تحتاج مفتاح جهاز مسجّل (أو ADMIN_TOKEN نفسه للسكربتات)
 adminRouter.use(rateLimit("admin", 300, 5 * 60 * 1000), (req, res, next) => {

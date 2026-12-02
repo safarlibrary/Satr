@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Squiggle } from "../../components/Decor";
 import { Field } from "../../components/Field";
 import { ApiError, api } from "../../lib/api";
@@ -61,6 +61,19 @@ export function AdminPage() {
       f(false);
     }
   };
+  const bGoogle = async (credential) => {
+    f(true);
+    m("");
+    try {
+      const { deviceToken } = await api("/api/admin/google-login", { method: "POST", json: { credential } });
+      writeDevice(deviceToken);
+      r(deviceToken);
+    } catch (h) {
+      m(h instanceof ApiError ? h.message : "ما قدرنا ندخلك بحساب Google");
+    } finally {
+      f(false);
+    }
+  };
   const S = () => {
     writeDevice(null);
     r(DEMO ? DEMO_TOKEN : null);
@@ -68,47 +81,93 @@ export function AdminPage() {
   if (c) {
     return <AdminDashboard token={c} onSignOut={S} />;
   } else {
-    return <AdminLogin onSubmit={b} busy={o} error={g} />;
+    return <AdminLogin onSubmit={b} onGoogle={bGoogle} busy={o} error={g} />;
   }
 }
 
-function AdminLogin({ onSubmit: c, busy: r, error: o }) {
+// تسجيل الدخول بـGoogle (Google Identity Services): من كروم يعرض حسابك الحالي بضغطة، والسيرفر يتحقق من الإيميل
+function useGoogleLogin(onGoogle) {
+  const [clientId, setClientId] = useState(null);
+  const box = useRef(null);
+  useEffect(() => {
+    let alive = true;
+    api("/api/admin/google-config")
+      .then((c) => alive && setClientId(c?.clientId ?? null))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!clientId) return undefined;
+    let cancelled = false;
+    const start = () => {
+      const gsi = window.google?.accounts?.id;
+      if (cancelled || !gsi) return;
+      gsi.initialize({ client_id: clientId, callback: (r) => r?.credential && onGoogle(r.credential), auto_select: true, use_fedcm_for_prompt: true });
+      if (box.current) gsi.renderButton(box.current, { theme: "outline", size: "large", shape: "pill", text: "signin_with", width: 300 });
+      gsi.prompt();
+    };
+    if (window.google?.accounts?.id) start();
+    else {
+      const el = document.createElement("script");
+      el.src = "https://accounts.google.com/gsi/client";
+      el.async = true;
+      el.onload = start;
+      document.head.appendChild(el);
+    }
+    return () => {
+      cancelled = true;
+      window.google?.accounts?.id?.cancel?.();
+    };
+  }, [clientId]);
+  return { enabled: Boolean(clientId), box };
+}
+
+function AdminLogin({ onSubmit: c, onGoogle, busy: r, error: o }) {
   const [f, g] = useState("");
+  const google = useGoogleLogin(onGoogle);
   const m = (b) => {
     b.preventDefault();
     if (f.trim()) {
       c(f.trim());
     }
   };
+  const tokenForm = (
+    <form className="grid gap-5" onSubmit={m} noValidate>
+      <Field id="admin-token" label="التوكن" type="password" autoComplete="current-password" value={f} onChange={(b) => g(b.target.value)} dir="ltr" />
+      <button className="btn" disabled={r}>
+        {r ? "جاري التحقق…" : "دخول"}
+      </button>
+    </form>
+  );
   return (
     <section className="wrap pt-14 max-w-[460px]">
       <div className="text-center">
         <h1 className="section-title !text-[30px]">لوحة الإدارة</h1>
         <Squiggle />
       </div>
-      <form
-        className="panel p-6 sm:p-8 mt-8 grid gap-5"
-        onSubmit={m}
-        noValidate
-      >
-        <Field
-          id="admin-token"
-          label="التوكن"
-          type="password"
-          autoComplete="current-password"
-          value={f}
-          onChange={(b) => g(b.target.value)}
-          dir="ltr"
-        />
+      <div className="panel p-6 sm:p-8 mt-8 grid gap-5">
+        {google.enabled && (
+          <div className="grid gap-3 justify-items-center">
+            <p className="m-0 font-bold text-center">ادخل بحساب Google المسموح</p>
+            <div ref={google.box} className="min-h-[44px]" />
+          </div>
+        )}
         {o && (
           <p role="alert" className="m-0 font-bold text-[#b0354f]">
             {o}
           </p>
         )}
-        <button className="btn" disabled={r}>
-          {r ? "جاري التحقق…" : "دخول"}
-        </button>
-      </form>
+        {google.enabled ? (
+          <details className="text-[15px]">
+            <summary className="cursor-pointer text-ink-soft">دخول بالتوكن (احتياطي)</summary>
+            <div className="mt-4">{tokenForm}</div>
+          </details>
+        ) : (
+          tokenForm
+        )}
+      </div>
     </section>
   );
 }

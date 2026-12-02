@@ -102,6 +102,17 @@ export const INTEGRATION_DEFINITIONS = [
     ],
   },
   {
+    key: "adminlogin",
+    group: "security",
+    name: "دخول لوحة التحكم بحساب Google",
+    description: "يدخل اللوحة فقط الإيميلات اللي تكتبها هنا، عن طريق تسجيل الدخول بـGoogle (من كروم يطلع لك حسابك الحالي بضغطة وحدة). أي إيميل ثاني يرفضه السيرفر. التوكن يبقى كخيار احتياطي.",
+    docs: "https://console.cloud.google.com/apis/credentials",
+    fields: [
+      { name: "clientId", label: "Google Client ID", type: "text", placeholder: "123456-abc.apps.googleusercontent.com", help: "من Google Cloud ← APIs & Services ← Credentials ← OAuth client ID (Web). ما هو سر، يظهر للمتصفح.", required: true },
+      { name: "allowedEmails", label: "الإيميلات المسموحة (واحد في كل سطر)", type: "textarea", placeholder: "you@gmail.com", required: true },
+    ],
+  },
+  {
     key: "gemini",
     group: "ai",
     name: "جمناي (Google Gemini)",

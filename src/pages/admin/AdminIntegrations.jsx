@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { useAdminData } from "./useAdminData";
 
 const GROUPS = [
+  ["security", "أمان لوحة التحكم"],
   ["payments", "الدفع الإلكتروني"],
   ["notifications", "الإشعارات والرسائل"],
   ["ai", "الذكاء الاصطناعي (السيرة الذاتية وتنسيق النصوص)"],
