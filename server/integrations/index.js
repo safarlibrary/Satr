@@ -108,7 +108,13 @@ export function publicConfig() {
   const tracking = analytics.enabled
     ? Object.fromEntries(Object.entries(analytics.values).filter(([, v]) => String(v).trim()))
     : {};
+  const legal = getConfig("legal");
+  const legalValues = legal.active
+    ? Object.fromEntries(["freelanceNumber", "freelanceUrl", "businessCenterNumber"].map((k) => [k, String(legal.values[k] ?? "").trim()]).filter(([, v]) => v))
+    : {};
+  if (legalValues.freelanceUrl && !/^https:\/\//i.test(legalValues.freelanceUrl)) delete legalValues.freelanceUrl;
   return {
+    legal: legalValues,
     onlinePayment: getConfig("moyasar").active,
     tabby: getConfig("tabby").active,
     tracking,

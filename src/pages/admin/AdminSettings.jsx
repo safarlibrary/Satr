@@ -49,8 +49,6 @@ export function AdminSettings({ token, onSignOut }) {
           </div>
           {field("officialEmail", "البريد الرسمي", { dir: "ltr", type: "email", placeholder: "hello@satr.sa" })}
           {field("senderName", "اسم المرسل", { placeholder: "سطر" })}
-          {field("freelanceNumber", "رقم وثيقة العمل الحر", { dir: "ltr", placeholder: "FL-…" })}
-          {field("businessCenterNumber", "رقم وثيقة مركز الأعمال", { dir: "ltr" })}
           <div className="sm:col-span-2">
             {field("supportWhatsapp", "رقم واتساب بزنس", { dir: "ltr", placeholder: "9665xxxxxxxx" })}
             <p className="m-0 mt-1.5 text-[14px] text-ink-soft">إذا عبّيته يظهر زر واتساب للزوار ويفتح محادثة مباشرة.</p>

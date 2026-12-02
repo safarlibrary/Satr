@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { useAdminData } from "./useAdminData";
 
 const GROUPS = [
+  ["store", "بيانات المتجر (تظهر للزوار)"],
   ["security", "أمان لوحة التحكم"],
   ["payments", "الدفع الإلكتروني"],
   ["notifications", "الإشعارات والرسائل"],

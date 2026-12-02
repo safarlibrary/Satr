@@ -16,11 +16,10 @@ export function Footer() {
   const storeState = useStore();
   const { store } = storeState;
   const social = SOCIAL.filter(([key]) => store[key]);
-  const legal = [
-    store.freelanceNumber && `وثيقة العمل الحر: ${store.freelanceNumber}`,
-    store.businessCenterNumber && `مركز الأعمال: ${store.businessCenterNumber}`,
-  ].filter(Boolean);
-  const hasContact = social.length > 0 || legal.length > 0 || store.officialEmail;
+  const legalInfo = storeState.legal ?? {};
+  const freelance = legalInfo.freelanceNumber || store.freelanceNumber;
+  const businessCenter = legalInfo.businessCenterNumber || store.businessCenterNumber;
+  const hasContact = social.length > 0 || store.officialEmail;
   return (
     <footer className="mt-20">
       <WavyEdge fill="var(--color-mint)" />
@@ -71,20 +70,42 @@ export function Footer() {
                 {store.officialEmail}
               </a>
             )}
-            {legal.map((line) => (
-              <span key={line} className="text-ink-soft">
-                {line}
-              </span>
-            ))}
           </div>
         )}
-        <p className="wrap pb-8 my-0 text-[14px] text-ink-soft">
-          {"© "}
-          {new Date().getFullYear().toLocaleString("ar-SA", {
-            useGrouping: false,
-          })}
-          {" سطر. جميع الحقوق محفوظة."}
-        </p>
+        <div className="wrap pb-8">
+          <div className="border-t-2 border-dashed border-ink/25 pt-6 grid gap-4 justify-items-center text-center sm:justify-items-start sm:text-start sm:grid-cols-[auto_1fr] sm:items-center sm:gap-6">
+            <BrandMark />
+            <div className="grid gap-1 text-[14px] text-ink-soft">
+              {freelance && (
+                <p className="m-0">
+                  <span>وثيقة العمل الحر: </span>
+                  {legalInfo.freelanceUrl ? (
+                    <a href={legalInfo.freelanceUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-ink" dir="ltr">
+                      {freelance}
+                    </a>
+                  ) : (
+                    <b className="text-ink" dir="ltr">
+                      {freelance}
+                    </b>
+                  )}
+                </p>
+              )}
+              {businessCenter && (
+                <p className="m-0">
+                  <span>السجل / مركز الأعمال: </span>
+                  <b className="text-ink" dir="ltr">
+                    {businessCenter}
+                  </b>
+                </p>
+              )}
+              <p className="m-0">
+                {"© "}
+                {new Date().getFullYear().toLocaleString("ar-SA", { useGrouping: false })}
+                {" سطر. جميع الحقوق محفوظة."}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </footer>
   );

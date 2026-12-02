@@ -22,6 +22,7 @@ publicRouter.get("/catalog", (req, res) => {
     categories,
     products: listProducts().map(publicProduct),
     ratings: ratingSummary(),
+    legal: config.legal,
     onlinePayment: config.onlinePayment,
     tabby: config.tabby,
     tracking: config.tracking,

@@ -102,6 +102,18 @@ export const INTEGRATION_DEFINITIONS = [
     ],
   },
   {
+    key: "legal",
+    group: "store",
+    name: "وثيقة العمل الحر والتراخيص",
+    description: "رقم وثيقة العمل الحر (ومركز الأعمال إن وُجد) يظهر في أسفل كل صفحات الموقع تحت الشعار. فعّلها وعبّي الرقم، واللي تتركه فاضي ما يظهر.",
+    fields: [
+      { name: "freelanceNumber", label: "رقم وثيقة العمل الحر", type: "text", placeholder: "FL-…" },
+      { name: "freelanceUrl", label: "رابط التحقق من الوثيقة (اختياري)", type: "text", placeholder: "https://…", help: "إذا حطيته يصير الرقم رابط يفتح صفحة التحقق" },
+      { name: "businessCenterNumber", label: "رقم السجل / مركز الأعمال (اختياري)", type: "text" },
+    ],
+    isReady: (v) => Boolean(String(v.freelanceNumber ?? "").trim() || String(v.businessCenterNumber ?? "").trim()),
+  },
+  {
     key: "adminlogin",
     group: "security",
     name: "دخول لوحة التحكم بحساب Google",

@@ -96,6 +96,11 @@ export function staticApi(c, r) {
       onlinePayment: false,
       shipping: { fee: PREVIEW_SHIPPING_FEE, freeMin: PREVIEW_FREE_MIN },
       store: Object.fromEntries(PUBLIC_SETTING_KEYS.map((k) => [k, previewSettings()[k]])),
+      legal: (() => {
+        const row = previewIntegrations().find((i) => i.key === "legal");
+        if (!row?.enabled) return {};
+        return Object.fromEntries(row.fields.map((f) => [f.name, String(f.value ?? "").trim()]).filter(([, v]) => v));
+      })(),
       ratings: previewRatings(),
     };
   }
