@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Squiggle } from "../../components/Decor";
 import { Field } from "../../components/Field";
 import { ApiError, api } from "../../lib/api";
+import { NotFoundPage } from "../NotFound";
 import { AdminOrders } from "./AdminOrders";
 import { AdminProducts } from "./AdminProducts";
 import { AdminIntegrations } from "./AdminIntegrations";
@@ -88,12 +89,14 @@ export function AdminPage() {
 // تسجيل الدخول بـGoogle (Google Identity Services): من كروم يعرض حسابك الحالي بضغطة، والسيرفر يتحقق من الإيميل
 function useGoogleLogin(onGoogle) {
   const [clientId, setClientId] = useState(null);
+  const [ready, setReady] = useState(false);
   const box = useRef(null);
   useEffect(() => {
     let alive = true;
     api("/api/admin/google-config")
       .then((c) => alive && setClientId(c?.clientId ?? null))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => alive && setReady(true));
     return () => {
       alive = false;
     };
@@ -121,7 +124,7 @@ function useGoogleLogin(onGoogle) {
       window.google?.accounts?.id?.cancel?.();
     };
   }, [clientId]);
-  return { enabled: Boolean(clientId), box };
+  return { enabled: Boolean(clientId), ready, box };
 }
 
 function AdminLogin({ onSubmit: c, onGoogle, busy: r, error: o }) {
@@ -141,6 +144,10 @@ function AdminLogin({ onSubmit: c, onGoogle, busy: r, error: o }) {
       </button>
     </form>
   );
+  // مع تفعيل Google: الزائر العادي يشوف «الصفحة غير موجودة» (والتحقق يشتغل بالخلفية). صفحة الدخول الكاملة تنفتح من #/admin?login=1
+  const reveal = /[?&]login=1/.test(window.location.hash);
+  if (!google.ready) return null;
+  if (google.enabled && !reveal) return <NotFoundPage />;
   return (
     <section className="wrap pt-14 max-w-[460px]">
       <div className="text-center">
