@@ -312,6 +312,7 @@ adminRouter.put("/settings", (req, res) => {
     values[key] = n;
   }
   if (body.supportWhatsapp !== undefined) values.supportWhatsapp = String(body.supportWhatsapp).replace(/[^\d+]/g, "").slice(0, 16);
+  if (body.whatsappMessage !== undefined) values.whatsappMessage = String(body.whatsappMessage).trim().slice(0, 300);
   if (body.officialEmail !== undefined) {
     const email = String(body.officialEmail).trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) fail(400, "البريد الرسمي غير صحيح");

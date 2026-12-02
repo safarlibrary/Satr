@@ -1,14 +1,21 @@
 import whatsapp from "../assets/brand/whatsapp.webp";
+import { useRoute } from "../lib/router";
 import { useStore } from "../lib/store";
 
 // زر واتساب العائم — يظهر فقط إذا حطيت رقم واتساب بزنس في لوحة التحكم ← الإعدادات
 export function WhatsAppButton() {
-  const { store, panel } = useStore();
+  const { store, panel, catalog } = useStore();
+  const route = useRoute().split("?")[0];
   const number = String(store.supportWhatsapp ?? "").replace(/\D/g, "").replace(/^05/, "9665");
   if (!number || panel) return null;
+  // الرسالة الجاهزة (من الإعدادات)، ولو العميل في صفحة منتج نضيف اسم المنتج
+  const productId = route.startsWith("/product/") ? decodeURIComponent(route.slice(9)) : "";
+  const product = productId ? catalog?.products?.find((p) => p.id === productId) : null;
+  const base = String(store.whatsappMessage ?? "").trim();
+  const text = [base, product && !base.endsWith(product.name) ? product.name : ""].filter(Boolean).join(" ").trim();
   return (
     <a
-      href={`https://wa.me/${number}`}
+      href={`https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="تواصل معنا على واتساب"

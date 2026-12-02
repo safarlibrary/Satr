@@ -6,6 +6,8 @@ export const DEFAULT_SETTINGS = {
   freeShippingMin: 150,
   lowStock: 5,
   supportWhatsapp: "",
+  // الرسالة اللي تنكتب جاهزة لما العميل يفتح واتساب من الموقع
+  whatsappMessage: "هلا! أتواصل معكم من مكتبة سفر 👋 أبغى أسأل عن:",
   // الهوية والتواصل — تظهر في الفوتر إذا عبّيتها
   officialEmail: "",
   senderName: "",
@@ -19,4 +21,4 @@ export const DEFAULT_SETTINGS = {
 };
 
 // اللي ينعرض للزوار في الموقع
-export const PUBLIC_SETTING_KEYS = ["storeName", "supportWhatsapp", "officialEmail", "freelanceNumber", "businessCenterNumber", "instagram", "tiktok", "snapchat", "x", "linkedin"];
+export const PUBLIC_SETTING_KEYS = ["storeName", "supportWhatsapp", "whatsappMessage", "officialEmail", "freelanceNumber", "businessCenterNumber", "instagram", "tiktok", "snapchat", "x", "linkedin"];
