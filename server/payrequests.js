@@ -1,0 +1,65 @@
+import { randomBytes } from "node:crypto";
+import { db } from "./db.js";
+
+// روابط الدفع: تسوي لعميل برقم جواله مبلغ محدد (طباعة، تجليد، أي خدمة)، وهو يدفعها بميسّر أو يختار الدفع بعد الاستلام.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS pay_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    code TEXT NOT NULL UNIQUE,
+    phone TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    title TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT '',
+    amount REAL NOT NULL,
+    allow_after INTEGER NOT NULL DEFAULT 1,
+    mode TEXT,
+    status TEXT NOT NULL DEFAULT 'open',
+    payment_ref TEXT,
+    paid_via TEXT,
+    created_at TEXT NOT NULL,
+    received_at TEXT,
+    paid_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS pay_requests_phone ON pay_requests(phone);
+`);
+
+const row = (r) =>
+  r && {
+    id: r.id, code: r.code, phone: r.phone, name: r.name, title: r.title, note: r.note, amount: r.amount,
+    allowAfter: Boolean(r.allow_after), mode: r.mode, status: r.status, paymentRef: r.payment_ref, paidVia: r.paid_via,
+    createdAt: r.created_at, receivedAt: r.received_at, paidAt: r.paid_at,
+  };
+
+const now = () => new Date().toISOString();
+
+export function createPayRequest({ phone, name, title, note, amount, allowAfter }) {
+  const code = randomBytes(9).toString("base64url");
+  db.prepare("INSERT INTO pay_requests (code, phone, name, title, note, amount, allow_after, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+    code, phone, name, title, note, amount, allowAfter ? 1 : 0, now(),
+  );
+  return getPayRequestByCode(code);
+}
+export const getPayRequestByCode = (code) => row(db.prepare("SELECT * FROM pay_requests WHERE code = ?").get(String(code)));
+export const getPayRequestByRef = (ref) => row(db.prepare("SELECT * FROM pay_requests WHERE payment_ref = ?").get(String(ref)));
+export const getPayRequest = (id) => row(db.prepare("SELECT * FROM pay_requests WHERE id = ?").get(Number(id)));
+export const listPayRequests = () => db.prepare("SELECT * FROM pay_requests ORDER BY id DESC LIMIT 300").all().map(row);
+export const deletePayRequest = (id) => db.prepare("DELETE FROM pay_requests WHERE id = ?").run(Number(id));
+
+const COLUMNS = { mode: "mode", status: "status", paymentRef: "payment_ref", paidVia: "paid_via", receivedAt: "received_at", paidAt: "paid_at" };
+export function updatePayRequest(id, patch) {
+  const sets = Object.keys(patch).filter((k) => COLUMNS[k]);
+  if (!sets.length) return getPayRequest(id);
+  db.prepare(`UPDATE pay_requests SET ${sets.map((k) => `${COLUMNS[k]} = ?`).join(", ")} WHERE id = ?`).run(...sets.map((k) => patch[k]), Number(id));
+  return getPayRequest(id);
+}
+
+export function markPayRequestPaid(request, via) {
+  if (request.status === "paid") return request;
+  return updatePayRequest(request.id, { status: "paid", paidVia: via, paidAt: now() });
+}
+
+// الشكل اللي يشوفه العميل
+export const publicPayRequest = (r) => ({
+  code: r.code, title: r.title, note: r.note, amount: r.amount, name: r.name, allowAfter: r.allowAfter, mode: r.mode,
+  status: r.status, paidVia: r.paidVia, createdAt: r.createdAt, receivedAt: r.receivedAt, paidAt: r.paidAt,
+});

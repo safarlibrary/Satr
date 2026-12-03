@@ -6,6 +6,15 @@ export const DEFAULT_SETTINGS = {
   freeShippingMin: 150,
   lowStock: 5,
   supportWhatsapp: "",
+  // خدمات النسخ والطباعة (سطر لكل خدمة: الاسم | السعر | وصف). السعر اختياري.
+  printServices: [
+    "طباعة أبيض وأسود | | A4 أو A3، وجه أو وجهين",
+    "طباعة ألوان | | مستندات وعروض وبوسترات",
+    "تصوير ونسخ | | من ملف أو من كتاب ورقي",
+    "تجليد سلك | | غلاف شفاف وظهر مقوى",
+    "تجليد حراري | | للبحوث ومشاريع التخرج",
+    "لمنتة | | للبطاقات والأوراق",
+  ].join("\n"),
   // الرسالة اللي تنكتب جاهزة لما العميل يفتح واتساب من الموقع
   whatsappMessage: "هلا! أتواصل معكم من مكتبة سفر 👋 أبغى أسأل عن:",
   // الهوية والتواصل — تظهر في الفوتر إذا عبّيتها
@@ -21,4 +30,4 @@ export const DEFAULT_SETTINGS = {
 };
 
 // اللي ينعرض للزوار في الموقع
-export const PUBLIC_SETTING_KEYS = ["storeName", "supportWhatsapp", "whatsappMessage", "officialEmail", "freelanceNumber", "businessCenterNumber", "instagram", "tiktok", "snapchat", "x", "linkedin"];
+export const PUBLIC_SETTING_KEYS = ["storeName", "supportWhatsapp", "whatsappMessage", "printServices", "officialEmail", "freelanceNumber", "businessCenterNumber", "instagram", "tiktok", "snapchat", "x", "linkedin"];

@@ -5,6 +5,8 @@ import * as moyasar from "../integrations/moyasar.js";
 import * as tabby from "../integrations/tabby.js";
 import { orderPaid } from "../notify.js";
 import { safeEqual } from "../util.js";
+import { getPayRequestByCode, getPayRequestByRef } from "../payrequests.js";
+import { verifyPayRequest } from "./pay.js";
 import { handle } from "./helpers.js";
 
 export const paymentsRouter = Router();
@@ -39,7 +41,19 @@ paymentsRouter.post(
     const id = req.body?.id ?? req.body?.invoice_id ?? req.body?.data?.invoice_id;
     const order = typeof id === "string" ? getOrderByPaymentRef(id) : null;
     if (order) await verifyMoyasar(order);
+    const payRequest = typeof id === "string" ? getPayRequestByRef(id) : null;
+    if (payRequest) await verifyPayRequest(payRequest).catch((e) => console.error(`[moyasar] ${e.message}`));
     res.json({ ok: true });
+  }),
+);
+
+// العميل يرجع من ميسّر بعد دفع رابط دفع
+paymentsRouter.get(
+  "/moyasar/pay-return",
+  handle(async (req, res) => {
+    const request = getPayRequestByCode(String(req.query.code ?? ""));
+    if (request) await verifyPayRequest(request).catch((e) => console.error(`[moyasar] ${e.message}`));
+    res.redirect(`/#/pay/${encodeURIComponent(request?.code ?? "")}`);
   }),
 );
 
@@ -54,6 +68,8 @@ paymentsRouter.post(
     const invoiceId = req.body?.data?.invoice_id;
     const order = typeof invoiceId === "string" ? getOrderByPaymentRef(invoiceId) : null;
     if (order) await verifyMoyasar(order);
+    const payRequest = typeof invoiceId === "string" ? getPayRequestByRef(invoiceId) : null;
+    if (payRequest) await verifyPayRequest(payRequest).catch((e) => console.error(`[moyasar] ${e.message}`));
     res.json({ ok: true });
   }),
 );

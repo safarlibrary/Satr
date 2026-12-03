@@ -41,6 +41,10 @@ export const NAV_LINKS = [
     label: "قائمة المدرسة",
   },
   {
+    href: "#/print",
+    label: "نسخ وطباعة",
+  },
+  {
     href: linkTo("/tools"),
     label: "أدوات الطالب",
     active: (route) => route === "/tools" || route.startsWith("/tools/"),

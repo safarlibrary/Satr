@@ -90,6 +90,11 @@ export function staticApi(c, r) {
     }
   };
   if (o === "POST" && g === "/api/track") return null;
+  if (g.startsWith("/api/admin/pay-requests")) {
+    b();
+    if (o === "GET") return { requests: [], onlineAvailable: false };
+    m(501, "روابط الدفع تحتاج السيرفر الحقيقي (النسخة التجريبية ما تحفظها).");
+  }
   if (o === "GET" && g.startsWith("/api/admin/visitors")) {
     b();
     const days = Number(new URLSearchParams(g.split("?")[1]).get("days")) || 30;

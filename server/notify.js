@@ -88,6 +88,14 @@ export function orderPaid(order) {
   customerConfirmed(order);
 }
 
+// تم دفع رابط دفع (طباعة أو خدمة خاصة)
+export function payRequestPaid(request) {
+  const text = `💳 تم دفع «${request.title}»\nالمبلغ: ${formatSar(request.amount)}\nالجوال: ${request.phone}${request.name ? `\nالاسم: ${request.name}` : ""}`;
+  run("telegram", "payment.paid", (cfg) => telegram.send(cfg, text));
+  ownerEmail("payment.paid", (send) => send({ subject: `تم دفع رابط الدفع: ${request.title}`, text }));
+  run("webhook", "payment.paid", (cfg) => webhook.deliver(cfg, "payment.paid", { type: "pay_request", title: request.title, amount: request.amount, phone: request.phone }));
+}
+
 export function orderStatusChanged(order, previous) {
   run("webhook", "order.updated", (cfg) => webhook.deliver(cfg, "order.updated", { ...publicOrder(order), previousStatus: previous }));
   if (order.status === "shipped") {

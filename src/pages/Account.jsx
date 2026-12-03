@@ -28,7 +28,7 @@ export function AccountPage() {
 }
 
 // تسجيل الدخول: رقم الجوال ← رمز يوصل SMS
-function Login() {
+export function Login({ intro } = {}) {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState("phone");
@@ -69,7 +69,7 @@ function Login() {
     <div className="panel stitched !rounded-[28px] p-6 sm:p-8 mt-8 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
       <form className="relative grid gap-4" onSubmit={step === "phone" ? requestCode : verify} noValidate>
         <p className="m-0 text-[17px]">
-          {step === "phone" ? "سجّل برقم جوالك، ونرسل لك رمز دخول برسالة نصية." : `أرسلنا رمز من ٤ أرقام إلى ${phone}`}
+          {step === "phone" ? intro ?? "سجّل برقم جوالك، ونرسل لك رمز دخول برسالة نصية." : `أرسلنا رمز من ٤ أرقام إلى ${phone}`}
         </p>
         {step === "phone" ? (
           <Field id="acc-phone" label="رقم الجوال" type="tel" dir="ltr" placeholder="05xxxxxxxx" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />

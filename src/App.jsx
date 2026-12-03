@@ -15,6 +15,8 @@ import { ShopPage } from "./pages/Shop";
 import { TrackPage } from "./pages/Track";
 import { ContactPage, ReturnsPage } from "./pages/Info";
 import { AccountPage } from "./pages/Account";
+import { PayPage } from "./pages/Pay";
+import { PrintPage } from "./pages/Print";
 import { AdminPage } from "./pages/admin/AdminPage";
 
 export function App() {
@@ -61,6 +63,10 @@ function Routes({ path: c, query: r }) {
     return <TrackPage />;
   } else if (c.startsWith("/order/")) {
     return <OrderPage number={decodeURIComponent(c.slice(7))} />;
+  } else if (c === "/print") {
+    return <PrintPage />;
+  } else if (c.startsWith("/pay/")) {
+    return <PayPage code={decodeURIComponent(c.slice(5))} />;
   } else if (c === "/account") {
     return <AccountPage />;
   } else if (c === "/returns") {

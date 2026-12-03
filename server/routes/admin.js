@@ -13,9 +13,11 @@ import { notifyBackInStock, orderPaid, orderStatusChanged } from "../notify.js";
 import { invoicePage, PLACEHOLDERS, renderTemplate, sendEmail } from "../messages.js";
 import * as sms from "../integrations/sms.js";
 import { getConfig } from "../integrations/index.js";
-import { EXTENSIONS, fail, parseDataUrl, rateLimit, safeEqual } from "../util.js";
+import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit, safeEqual } from "../util.js";
 import { request } from "../integrations/http.js";
 import { visitorStats } from "../analytics.js";
+import { createPayRequest, deletePayRequest, getPayRequest, listPayRequests, markPayRequestPaid, updatePayRequest } from "../payrequests.js";
+import { payRequestPaid } from "../notify.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const adminRouter = Router();
@@ -313,6 +315,7 @@ adminRouter.put("/settings", (req, res) => {
     values[key] = n;
   }
   if (body.supportWhatsapp !== undefined) values.supportWhatsapp = String(body.supportWhatsapp).replace(/[^\d+]/g, "").slice(0, 16);
+  if (body.printServices !== undefined) values.printServices = String(body.printServices).trim().slice(0, 1500);
   if (body.whatsappMessage !== undefined) values.whatsappMessage = String(body.whatsappMessage).trim().slice(0, 300);
   if (body.officialEmail !== undefined) {
     const email = String(body.officialEmail).trim();
@@ -357,6 +360,41 @@ adminRouter.post(
 
 // ───────── الإحصائيات والمخزون ─────────
 const counted = (o) => o.status !== "cancelled";
+// ───────── روابط الدفع ─────────
+const withLink = (req, r) => ({ ...r, link: `${baseUrl(req)}/#/pay/${r.code}` });
+
+adminRouter.get("/pay-requests", (req, res) => res.json({ requests: listPayRequests().map((r) => withLink(req, r)), onlineAvailable: getConfig("moyasar").active }));
+
+adminRouter.post("/pay-requests", (req, res) => {
+  const b = req.body ?? {};
+  if (!isSaudiMobile(b.phone)) fail(400, "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام");
+  const title = String(b.title ?? "").trim().slice(0, 120);
+  if (!title) fail(400, "اكتب وصف الطلب (مثلًا: طباعة بحث ٤٠ ورقة)");
+  const amount = Math.round(Number(b.amount) * 100) / 100;
+  if (!Number.isFinite(amount) || amount < 1 || amount > 50000) fail(400, "المبلغ لازم يكون بين ١ و٥٠٬٠٠٠ ريال");
+  const request = createPayRequest({ phone: normalizePhone(b.phone), name: String(b.name ?? "").trim().slice(0, 60), title, note: String(b.note ?? "").trim().slice(0, 300), amount, allowAfter: b.allowAfter !== false });
+  res.json(withLink(req, request));
+});
+
+adminRouter.post("/pay-requests/:id/paid", (req, res) => {
+  const request = getPayRequest(req.params.id) ?? fail(404, "غير موجود");
+  if (request.status === "paid") return res.json(withLink(req, request));
+  const updated = markPayRequestPaid(request, "cash");
+  payRequestPaid(updated);
+  res.json(withLink(req, updated));
+});
+
+adminRouter.post("/pay-requests/:id/cancel", (req, res) => {
+  const request = getPayRequest(req.params.id) ?? fail(404, "غير موجود");
+  if (request.status === "paid") fail(400, "الطلب مدفوع، ما ينلغي");
+  res.json(withLink(req, updatePayRequest(request.id, { status: "cancelled" })));
+});
+
+adminRouter.delete("/pay-requests/:id", (req, res) => {
+  deletePayRequest(req.params.id);
+  res.json({ ok: true });
+});
+
 adminRouter.get("/visitors", (req, res) => res.json(visitorStats(req.query.days)));
 
 adminRouter.get("/stats", (req, res) => {
