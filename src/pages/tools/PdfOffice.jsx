@@ -55,7 +55,7 @@ export default function PdfOffice() {
   };
 
   return (
-    <ToolShell meta={META} parent={PDF_HUB}>
+    <ToolShell meta={META} parent={PDF_HUB} privacy="upload">
       <div className="grid gap-5">
         <p className="panel !rounded-[18px] p-4 m-0 text-[15px]" role="note">
           <b>تنبيه خصوصية:</b> هذي الأداة الوحيدة اللي ترفع ملفك لسيرفرنا عشان يتحوّل. يُمسح فور ما يخلص التحويل، وما نحفظه ولا نقرأه. لو ملفك حساس، استخدم برنامج في جهازك.

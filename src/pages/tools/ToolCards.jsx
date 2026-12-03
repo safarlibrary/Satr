@@ -1,8 +1,8 @@
-import { ArrowLeft, Combine, FileText, Images, Layers, FileOutput, Minimize2, Scissors, ScrollText, UserRound } from "lucide-react";
+import { ArrowLeft, Combine, FileImage, FileOutput, FileText, Hash, Images, Layers, ListOrdered, Minimize2, PenLine, RotateCw, Scissors, ScrollText, Stamp, Trash2, UserRound } from "lucide-react";
 import { SpinFlower } from "../../components/SpinFlower";
 import { linkTo } from "../../lib/router";
 
-const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput };
+const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput, "to-images": FileImage, rotate: RotateCw, delete: Trash2, organize: ListOrdered, "page-numbers": Hash, watermark: Stamp, sign: PenLine };
 // لكل أداة وردتها وزاويتها (يمين/يسار، فوق/تحت) وسرعتها، عشان كل بطاقة تكون مختلفة
 const FLOWERS = {
   pdf: { name: "hibiscus", pos: "tl", seconds: 26 },
@@ -14,6 +14,13 @@ const FLOWERS = {
   split: { name: "violet", pos: "tl", seconds: 22, reverse: true },
   compress: { name: "daisy", pos: "bl", seconds: 26 },
   office: { name: "tulip", pos: "tl", seconds: 24, reverse: true },
+  "to-images": { name: "rose", pos: "bl", seconds: 28 },
+  rotate: { name: "violet", pos: "bl", seconds: 24 },
+  delete: { name: "tulip", pos: "tl", seconds: 26, reverse: true },
+  organize: { name: "sunflower", pos: "bl", seconds: 30 },
+  "page-numbers": { name: "daisy", pos: "tl", seconds: 22 },
+  watermark: { name: "hibiscus", pos: "bl", seconds: 28, reverse: true },
+  sign: { name: "rose", pos: "tl", seconds: 26 },
 };
 const TINT_BY_TOOL = {
   pdf: "var(--color-mint)",

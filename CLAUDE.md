@@ -31,7 +31,7 @@ React 19 + Vite 7 + Tailwind 4 (JS بدون TS) · Express 4 · SQLite المد�
 
 ## أدوات الطالب (`/tools`)
 كل أداة صفحة بمسار حقيقي (للسيو)، وتنحمّل lazy من `ToolsRouter.jsx`. السيرفر يحقن العنوان والوصف وJSON-LD، ويوفّر `/sitemap.xml` و`/robots.txt`. لإضافة أداة: عرّفها في `shared/tools.js`، أضف صفحتها في `ToolsRouter.jsx`، وأيقونتها وزاوية وردتها في `ToolCards.jsx`.
-- **PDF** (`pdf/`): `engine.js` (حدود ٥٠ ملف/١٠٠ م.ب، تحميل pdf-lib وpdfjs lazy)، `images.js` (JPG/PNG/HEIC)، `compress.js` (خفيف = إعادة بناء، متوسط = ضغط صور JPEG، قوي = تحويل الصفحات لصور)، `ranges.js`، `ui.jsx`. pdfjs نسخة legacy، والتنظيف عبر `loadingTask.destroy()`.
+- **PDF** (`pdf/`): `engine.js` (حدود ٥٠ ملف/١٠٠ م.ب، تحميل pdf-lib وpdfjs lazy)، `images.js` (JPG/PNG/HEIC)، `compress.js` (خفيف = إعادة بناء، متوسط = ضغط صور JPEG، قوي = تحويل الصفحات لصور)، `ranges.js`، `ui.jsx`، `shared.jsx` (قراءة ملف واحد + معاينة الصفحات)، `textimage.js` (نص→PNG). صفحات الأدوات: `PdfPages.jsx` (تدوير/حذف/ترتيب) و`PdfStamp.jsx` (ترقيم/علامة مائية) و`PdfSign.jsx` و`PdfToImages.jsx` و`PdfOffice.jsx` (يرفع للسيرفر). pdfjs نسخة legacy، والتنظيف عبر `loadingTask.destroy()`.
 - **التصدير المشترك** `export.js`: صفحة A4 (794×1123) HTML ← صورة بـ html-to-image (تسخين أولًا للخطوط) ← PDF أو PNG أو ZIP. الخطوط من `fonts.js` (Amiri وCairo).
 - **الغلاف** `CoverMaker.jsx` (٦ قوالب) · **السيرة** `CvMaker.jsx` (٣ قوالب) · **التقارير** `ReportMaker.jsx` (٣ قوالب، تقسيم صفحات بالقياس وتقسيم الفقرات الطويلة، `report/parse.js` للتقسيم التلقائي).
 - البيانات تنحفظ في localStorage بمفاتيح `satr-cover-v1` و`satr-cv-v1` و`satr-report-v1`.
@@ -43,5 +43,5 @@ Playwright (مثبّت مسبقًا) على نسخة الإنتاج المحلي
 ## نقاط مفتوحة (تنتظر قرار المالك)
 - استضافة حقيقية تشغّل Node (Render أو Railway) مع قرص دائم للـ SQLite، وربط الدومين (حاليًا Vercel للعرض التجريبي فقط: `satr-kohl.vercel.app`).
 - تحويل Word/PowerPoint/Excel←PDF مبني (يحتاج تركيب LibreOffice على السيرفر). يبقى PDF←Word (جودته ضعيفة دايمًا) مؤجل.
-- دفعة أدوات PDF الجاية: PDF←صور، تدوير وحذف وترتيب، ترقيم، علامة مائية، توقيع.
+- دفعة أدوات PDF الثانية مبنية: PDF←صور، تدوير، حذف، ترتيب، ترقيم، علامة مائية (نص يُرسم صورة عشان العربي)، توقيع (رسم). حدّها: الترقيم والتوقيع يتخطّون الصفحات المدوّرة. بقي: حماية/فك كلمة سر وإصلاح (qpdf على السيرفر)، OCR عربي.
 - صور ناقصة: ٥ ألوان شنطة، كويلتد أسود، قلم الأرنب، تقويم ٢٠٢٦. وعود الموقع تحتاج تأكيد (تغليف بكيس قماش، توصيل ٢–٤ أيام). سعر تقويم ٢٠٢٦ وحالة ضريبة القيمة المضافة.

@@ -12,6 +12,13 @@ const PdfMerge = lazy(() => import("./PdfMerge"));
 const PdfSplit = lazy(() => import("./PdfSplit"));
 const PdfCompress = lazy(() => import("./PdfCompress"));
 const PdfOffice = lazy(() => import("./PdfOffice"));
+const PdfToImages = lazy(() => import("./PdfToImages"));
+const PdfRotate = lazy(() => import("./PdfPages").then((m) => ({ default: m.PdfRotate })));
+const PdfDelete = lazy(() => import("./PdfPages").then((m) => ({ default: m.PdfDelete })));
+const PdfOrganize = lazy(() => import("./PdfPages").then((m) => ({ default: m.PdfOrganize })));
+const PdfNumbers = lazy(() => import("./PdfStamp").then((m) => ({ default: m.PdfNumbers })));
+const PdfWatermark = lazy(() => import("./PdfStamp").then((m) => ({ default: m.PdfWatermark })));
+const PdfSign = lazy(() => import("./PdfSign"));
 
 const PAGES = {
   "/tools": ToolsHome,
@@ -24,6 +31,13 @@ const PAGES = {
   "/tools/pdf/split": PdfSplit,
   "/tools/pdf/compress": PdfCompress,
   "/tools/pdf/office": PdfOffice,
+  "/tools/pdf/to-images": PdfToImages,
+  "/tools/pdf/rotate": PdfRotate,
+  "/tools/pdf/delete": PdfDelete,
+  "/tools/pdf/organize": PdfOrganize,
+  "/tools/pdf/page-numbers": PdfNumbers,
+  "/tools/pdf/watermark": PdfWatermark,
+  "/tools/pdf/sign": PdfSign,
 };
 
 export default function ToolsRouter({ path }) {

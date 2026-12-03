@@ -6,11 +6,11 @@ import { SuggestedProducts } from "./SuggestedProducts";
 
 // «ملفاتك ما تطلع من جهازك» — صحيح لأن كل المعالجة تتم داخل المتصفح بدون رفع ولا تخزين
 // الأدوات اللي فيها اقتراحات ذكاء اصطناعي (ai): النص يروح للسيرفر فقط لما الطالب يضغط زر الاقتراحات
-export function PrivacyPill({ ai = false }) {
+export function PrivacyPill({ ai = false, upload = false }) {
   return (
     <span className="tag !bg-mint inline-flex items-center gap-1.5">
       <ShieldCheck size={16} aria-hidden="true" />
-      {ai ? "كتابتك تبقى في جهازك، إلا لما تطلب اقتراحات ذكية" : "ملفاتك ما تطلع من جهازك"}
+      {upload ? "الملف يُرفع للتحويل ويُمسح فورًا" : ai ? "كتابتك تبقى في جهازك، إلا لما تطلب اقتراحات ذكية" : "ملفاتك ما تطلع من جهازك"}
     </span>
   );
 }
@@ -40,7 +40,7 @@ export function ToolShell({ meta, parent, privacy, children }) {
         <Squiggle />
         <p className="lead mt-2 mb-3 mx-auto max-w-[52ch]">{meta.short}</p>
         <div className="flex flex-wrap justify-center gap-2">
-          <PrivacyPill ai={privacy === "ai"} />
+          <PrivacyPill ai={privacy === "ai"} upload={privacy === "upload"} />
           <span className="tag !bg-butter">مجاني · بدون تسجيل</span>
         </div>
       </div>
