@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { ProductGallery } from "./ProductGallery";
 import { Stars } from "./Stars";
 import { KnitFrame } from "./KnitFrame";
 import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
+import { flyToCart } from "../lib/fly";
 
 const BADGE_COLORS = {
   جديد: "var(--color-butter)",
@@ -17,16 +18,21 @@ export function ProductCard({ product: c }) {
   const rating = ratings[c.id];
   const [o, f] = useState(false);
   const g = c.stock <= 0;
+  const btn = useRef(null);
+  const [pick, setPick] = useState(false);
+  const colors = (c.colors ?? []).filter((x) => c.colorStock?.[x] === undefined || c.colorStock[x] > 0);
+  const addNow = (color) => {
+    r(c.id, 1, color);
+    flyToCart(btn.current);
+    setPick(false);
+    f(true);
+    window.setTimeout(() => f(false), 900);
+  };
+  // بدون ألوان: يضيف مباشرة (كل ضغطة تزيد واحد). مع ألوان: يطلع اختيار اللون فوق الزر ثم يضيف مباشرة
   const m = () => {
-    if (!g) {
-      if (c.colors?.length) {
-        window.location.hash = `#/product/${c.id}`;
-        return;
-      }
-      r(c.id);
-      f(true);
-      window.setTimeout(() => f(false), 1400);
-    }
+    if (g) return;
+    if (c.colors?.length) return setPick((v) => !v);
+    addNow();
   };
   return (
     <KnitFrame className="flex-1">
@@ -63,6 +69,15 @@ export function ProductCard({ product: c }) {
               {`(${rating.count.toLocaleString("ar-SA")})`}
             </p>
           )}
+          {pick && (
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label="اختر اللون">
+              {colors.map((x) => (
+                <button key={x} type="button" className="chip !min-h-9 !px-3 !text-[14px]" onClick={() => addNow(x)}>
+                  {x}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="mt-auto flex flex-wrap items-end justify-between gap-x-2 gap-y-1 pt-1">
             <p className="m-0 leading-tight">
               <span className="font-extrabold text-[17px] whitespace-nowrap">
@@ -84,6 +99,7 @@ export function ProductCard({ product: c }) {
                     : `أضف ${c.name} للسلة`
               }
               disabled={g}
+              ref={btn}
               onClick={m}
             >
               {o ? (

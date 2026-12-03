@@ -101,6 +101,7 @@ export function Header({ route: c }) {
           </a>
           <button
             className="icon-btn !bg-mint"
+            data-cart-btn
             aria-label={`السلة، ${r} منتجات`}
             onClick={() => o("cart")}
           >
