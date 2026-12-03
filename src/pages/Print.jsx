@@ -1,8 +1,10 @@
+import { useMemo, useRef, useState } from "react";
 import { Copy, FileUp, MessageCircle, Printer, Truck, Wallet } from "lucide-react";
 import { Squiggle } from "../components/Decor";
+import { Field } from "../components/Field";
 import { useStore } from "../lib/store";
 
-// صفحة «نسخ وطباعة»: العميل يتواصل معك بالواتساب ويرسل ملفه (ما نخزّن ملفات في الموقع)، وأنت تحدد السعر وترسل له رابط دفع
+// صفحة «نسخ وطباعة»: العميل يضغط ويعبّي خانات، وتتولّد رسالة واتساب جاهزة. الملفات والكتب (الشي الثقيل) تنرسل بالواتساب مباشرة.
 const parse = (text) =>
   String(text ?? "")
     .split("\n")
@@ -11,45 +13,148 @@ const parse = (text) =>
     .map(([name, price, note]) => ({ name, price, note }));
 
 const STEPS = [
-  [FileUp, "أرسل ملفك", "أرسل الملف (أو صور الكتاب) على الواتساب، واكتب وش تبغى: كم نسخة، ألوان أو أبيض وأسود، تجليد؟"],
+  [FileUp, "عبّي طلبك وأرسله", "اختر الخدمة والخيارات، ويفتح لك واتساب برسالة جاهزة. أرسل بعدها الملف أو صور الكتاب."],
   [Wallet, "نحدد السعر", "نراجع الملف ونرد عليك بالسعر النهائي قبل ما نبدأ."],
   [Printer, "نطبع ونجهّز", "نطبعه ونجلّده ونراجعه عشان يوصلك جاهز."],
   [Truck, "نوصّله ونحاسبك", "تدفع برابط دفع آمن (مدى أو بطاقة)، أو تدفع بعد ما يوصلك وتستلمه يد بيد."],
 ];
 
+const COLORS = ["أبيض وأسود", "ألوان"];
+const SIZES = ["A4", "A3", "A5"];
+const SIDES = ["وجه واحد", "وجهين"];
+const BINDING = ["بدون تجليد", "سلك", "تجليد حراري", "دبّاسة"];
+
+function Chips({ label, options, value, onChange }) {
+  return (
+    <div role="group" aria-label={label} className="grid gap-2">
+      <span className="label !mb-0">{label}</span>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button key={o} type="button" className="chip !min-h-11" aria-pressed={value === o} onClick={() => onChange(o)}>
+            {o}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function PrintPage() {
   const { store } = useStore();
   const services = parse(store.printServices);
   const number = String(store.supportWhatsapp ?? "").replace(/\D/g, "").replace(/^05/, "9665");
-  const text = "هلا! أبغى أطبع ملف 📄\nنوع الطباعة:\nعدد الصفحات:\nعدد النسخ:\nتجليد؟";
-  const wa = number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null;
+  const formRef = useRef(null);
+  const [f, setF] = useState({ service: "", color: "أبيض وأسود", size: "A4", sides: "وجه واحد", binding: "بدون تجليد", pages: "", copies: "1", city: "", name: "", note: "" });
+  const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }));
+  const service = f.service || services[0]?.name || "طباعة";
+
+  const message = useMemo(() => {
+    const lines = [
+      "هلا! أبغى أطلب من نسخ وطباعة 📄",
+      `الخدمة: ${service}`,
+      `اللون: ${f.color} · المقاس: ${f.size} · ${f.sides}`,
+      `التجليد: ${f.binding}`,
+      f.pages && `عدد الصفحات: ${f.pages}`,
+      `عدد النسخ: ${f.copies || 1}`,
+      f.city && `المدينة / الحي: ${f.city}`,
+      f.name && `الاسم: ${f.name}`,
+      f.note && `ملاحظات: ${f.note}`,
+      "",
+      "بأرسل لكم الملف الحين 📎",
+    ];
+    return lines.filter((l) => l !== "" && l !== false && l !== undefined).join("\n").replace("بأرسل", "\nبأرسل");
+  }, [f, service]);
+  const link = (text) => (number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null);
+  const heavy = link("هلا! عندي ملف كبير أو كتاب أبغى أطبعه، وأحتاج مساعدة 📚");
+
+  const choose = (name) => {
+    setF((x) => ({ ...x, service: name }));
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
     <section className="wrap pt-10 max-w-[860px]">
       <div className="text-center">
         <h1 className="section-title !text-[34px] sm:!text-[42px]">نسخ وطباعة</h1>
         <Squiggle />
-        <p className="lead mt-2 mb-6 mx-auto max-w-[50ch]">أبحاثك وكتبك وأوراقك نطبعها ونجلّدها ونوصلها لك. أرسل ملفك على الواتساب وإحنا نكمل.</p>
-        {wa ? (
-          <a href={wa} target="_blank" rel="noopener noreferrer" className="btn btn-pink">
-            <MessageCircle size={20} aria-hidden="true" /> أرسل ملفك على الواتساب
-          </a>
-        ) : (
-          <p className="m-0 font-bold">قريبًا: رقم الواتساب لاستقبال الملفات.</p>
-        )}
+        <p className="lead mt-2 mb-6 mx-auto max-w-[50ch]">أبحاثك وكتبك وأوراقك نطبعها ونجلّدها ونوصلها لك. اختر طلبك، وأرسله لنا بالواتساب.</p>
       </div>
 
-      <h2 className="m-0 mt-12 mb-4 text-[24px] font-extrabold">وش نقدّم</h2>
+      <h2 className="m-0 mt-8 mb-4 text-[24px] font-extrabold">وش نقدّم</h2>
       <ul className="list-none p-0 m-0 grid gap-4 sm:grid-cols-2">
         {services.map((s, i) => (
-          <li key={s.name} className="panel !rounded-[22px] p-5 grid gap-1.5" style={{ background: ["var(--color-mint)", "var(--color-butter)", "var(--color-pink)", "var(--color-lilac)"][i % 4] }}>
-            <p className="m-0 text-[20px] font-extrabold flex items-center gap-2">
-              <Copy size={20} aria-hidden="true" /> {s.name}
-            </p>
-            {s.note && <p className="m-0 text-[16px]">{s.note}</p>}
-            <p className="m-0 font-bold text-[16px]">{s.price || "السعر حسب الملف"}</p>
+          <li key={s.name}>
+            <button
+              type="button"
+              onClick={() => choose(s.name)}
+              aria-pressed={service === s.name}
+              className="panel !rounded-[22px] w-full h-full p-5 grid gap-1.5 text-start text-ink cursor-pointer transition-transform hover:-translate-y-0.5"
+              style={{ background: ["var(--color-mint)", "var(--color-butter)", "var(--color-pink)", "var(--color-lilac)"][i % 4] }}
+            >
+              <span className="text-[20px] font-extrabold flex items-center gap-2">
+                <Copy size={20} aria-hidden="true" /> {s.name}
+              </span>
+              {s.note && <span className="text-[16px]">{s.note}</span>}
+              <span className="font-bold text-[16px]">{s.price || "السعر حسب الملف"}</span>
+              <span className="text-[14px] underline">{service === s.name ? "تم الاختيار ✓" : "اختار هذي الخدمة"}</span>
+            </button>
           </li>
         ))}
       </ul>
+
+      <div ref={formRef} className="scroll-mt-24" />
+      <form className="panel stitched !rounded-[26px] p-5 sm:p-7 mt-10 grid gap-5" onSubmit={(e) => e.preventDefault()} noValidate aria-labelledby="print-form">
+        <h2 id="print-form" className="relative m-0 text-[24px] font-extrabold">
+          عبّي طلبك
+        </h2>
+        <div className="relative grid gap-5">
+          {services.length > 0 && <Chips label="الخدمة" options={services.map((s) => s.name)} value={service} onChange={set("service")} />}
+          <Chips label="اللون" options={COLORS} value={f.color} onChange={set("color")} />
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Chips label="المقاس" options={SIZES} value={f.size} onChange={set("size")} />
+            <Chips label="الطباعة" options={SIDES} value={f.sides} onChange={set("sides")} />
+          </div>
+          <Chips label="التجليد" options={BINDING} value={f.binding} onChange={set("binding")} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="pr-pages" label="عدد الصفحات (تقريبي)" inputMode="numeric" dir="ltr" value={f.pages} onChange={(e) => set("pages")(e.target.value.replace(/\D/g, ""))} />
+            <Field id="pr-copies" label="عدد النسخ" inputMode="numeric" dir="ltr" value={f.copies} onChange={(e) => set("copies")(e.target.value.replace(/\D/g, ""))} />
+            <Field id="pr-city" label="المدينة / الحي (للتوصيل)" value={f.city} onChange={set("city")} />
+            <Field id="pr-name" label="اسمك (اختياري)" autoComplete="name" value={f.name} onChange={set("name")} />
+          </div>
+          <div>
+            <label className="label" htmlFor="pr-note">
+              ملاحظات
+            </label>
+            <textarea id="pr-note" className="field min-h-24 resize-y leading-relaxed" value={f.note} onChange={set("note")} placeholder="مثلًا: من صفحة ٥ إلى ٣٠ ألوان، والباقي أبيض وأسود" />
+          </div>
+
+          <div className="rounded-2xl border-2 border-dashed border-ink/30 bg-card p-4">
+            <p className="m-0 mb-2 font-bold text-[15px] text-ink-soft">هذي الرسالة اللي توصلنا:</p>
+            <p className="m-0 whitespace-pre-line text-[15px] leading-relaxed">{message}</p>
+          </div>
+
+          {number ? (
+            <div className="grid gap-3">
+              <a href={link(message)} target="_blank" rel="noopener noreferrer" className="btn btn-pink justify-center">
+                <MessageCircle size={20} aria-hidden="true" /> أرسل طلبي بالواتساب
+              </a>
+              <p className="m-0 text-center text-[14px] text-ink-soft">بعد ما يفتح واتساب، أرسل لنا الملف في نفس المحادثة. ما نخزّن ملفاتك في الموقع.</p>
+            </div>
+          ) : (
+            <p className="m-0 text-center font-bold">قريبًا: رقم الواتساب لاستقبال الطلبات.</p>
+          )}
+        </div>
+      </form>
+
+      {heavy && (
+        <div className="panel !bg-butter p-5 mt-6 grid gap-3 text-center">
+          <p className="m-0 font-extrabold text-[18px]">كتاب أو ملف كبير أو طلب خاص؟</p>
+          <p className="m-0 text-[15px]">لا تتعب نفسك بالخانات، تواصل معنا مباشرة وإحنا نرتّبه معك.</p>
+          <a href={heavy} target="_blank" rel="noopener noreferrer" className="btn btn-paper justify-self-center">
+            <MessageCircle size={20} aria-hidden="true" /> تواصل معنا بالواتساب
+          </a>
+        </div>
+      )}
 
       <h2 className="m-0 mt-12 mb-4 text-[24px] font-extrabold">كيف تشتغل؟</h2>
       <ol className="list-none p-0 m-0 grid gap-3">
@@ -67,7 +172,6 @@ export function PrintPage() {
           </li>
         ))}
       </ol>
-      <p className="m-0 mt-6 text-[14px] text-ink-soft text-center">ما نخزّن ملفاتك في الموقع، تنرسل لنا مباشرة على الواتساب.</p>
     </section>
   );
 }
