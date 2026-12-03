@@ -252,7 +252,7 @@ export const SEED_PRODUCTS = [
     tint: "var(--color-lilac)",
     image: "pen-10color-box-cover.webp",
     description:
-      "قلم واحد فيه ١٠ ألوان، يجي في علبة برسومات كرتونية تصلح هدية.",
+      "قلم واحد فيه ١٠ ألوان، يجي في علبة برسومات كرتونية.",
     details: ["١٠ ألوان في قلم واحد", "علبة هدية كرتونية", "تصاميم متنوعة"],
     stock: 60,
   },

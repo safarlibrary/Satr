@@ -225,6 +225,15 @@ if (db.prepare("SELECT COUNT(*) AS n FROM products").get().n === 0) {
   for (const product of SEED_PRODUCTS) insertProduct({ ...product, cost: SEED_COSTS[product.id], stock: product.stock ?? 25, active: true });
 }
 
+// تصحيح نص قديم في قاعدة موجودة: شلنا عبارة «تصلح هدية» من وصف القلم
+for (const row of db.prepare("SELECT id, data FROM products").all()) {
+  if (row.data.includes("تصلح هدية")) {
+    const data = JSON.parse(row.data);
+    data.description = String(data.description ?? "").replace(/،? ?تصلح هدية/g, "");
+    db.prepare("UPDATE products SET data = ? WHERE id = ?").run(JSON.stringify(data), row.id);
+  }
+}
+
 // ───────── الطلبات ─────────
 function rowToOrder(row) {
   if (!row) return null;
