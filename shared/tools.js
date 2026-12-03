@@ -86,6 +86,15 @@ export const PDF_TOOLS = [
     description:
       "صغّر حجم ملف PDF مجانًا بثلاث مستويات ضغط، واعرف الحجم قبل وبعد. بدون تسجيل، والملف ما يطلع من جهازك.",
   },
+  {
+    slug: "office",
+    path: "/tools/pdf/office",
+    name: "Word وPowerPoint إلى PDF",
+    short: "حوّل ملف Word أو PowerPoint أو Excel إلى PDF. هذي الأداة الوحيدة اللي ترفع الملف لسيرفرنا وتمسحه بعد التحويل.",
+    title: "تحويل Word وPowerPoint وExcel إلى PDF مجانًا",
+    description:
+      "حوّل ملفات Word وPowerPoint وExcel إلى PDF مجانًا مع دعم العربي. الملف يُرفع للتحويل ويُمسح فورًا بعد ما يخلص. بدون تسجيل.",
+  },
 ];
 
 // أقسام صفحة /tools: كل قسم له عنوان وأدواته

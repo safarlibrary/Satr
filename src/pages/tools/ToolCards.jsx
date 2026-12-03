@@ -1,8 +1,8 @@
-import { ArrowLeft, Combine, FileText, Images, Layers, Minimize2, Scissors, ScrollText, UserRound } from "lucide-react";
+import { ArrowLeft, Combine, FileText, Images, Layers, FileOutput, Minimize2, Scissors, ScrollText, UserRound } from "lucide-react";
 import { SpinFlower } from "../../components/SpinFlower";
 import { linkTo } from "../../lib/router";
 
-const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2 };
+const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput };
 // لكل أداة وردتها وزاويتها (يمين/يسار، فوق/تحت) وسرعتها، عشان كل بطاقة تكون مختلفة
 const FLOWERS = {
   pdf: { name: "hibiscus", pos: "tl", seconds: 26 },
@@ -13,6 +13,7 @@ const FLOWERS = {
   merge: { name: "hibiscus", pos: "bl", seconds: 30, reverse: true },
   split: { name: "violet", pos: "tl", seconds: 22, reverse: true },
   compress: { name: "daisy", pos: "bl", seconds: 26 },
+  office: { name: "tulip", pos: "tl", seconds: 24, reverse: true },
 };
 const TINT_BY_TOOL = {
   pdf: "var(--color-mint)",
