@@ -184,7 +184,7 @@ export function ProductPage({ id: c }) {
                 className="text-leaf shrink-0"
                 aria-hidden="true"
               />
-              توصيل لكل مدن المملكة خلال ٢–٤ أيام عمل
+              الرياض: توصيل خلال ٢٤ ساعة (٤٨ كحد أقصى) واستلام عند الباب. خارج الرياض: شحن بالدفع الإلكتروني
               {shipping.fee > 0
                 ? `، ومجاني فوق ${shipping.freeMin.toLocaleString("ar-SA")} ر.س.`
                 : "، ومجاني لكل الطلبات."}

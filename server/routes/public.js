@@ -9,6 +9,7 @@ import * as tabby from "../integrations/tabby.js";
 import { orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
 import { isBot, recordVisit } from "../analytics.js";
+import { DELIVERY, isRiyadh } from "../../shared/delivery.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const publicRouter = Router();
@@ -67,6 +68,7 @@ publicRouter.post(
     if (payment === "online" && !getConfig("moyasar").active) fail(400, "الدفع الإلكتروني غير مفعّل حالياً، اختر الدفع عند الاستلام.");
     if (payment === "tabby" && !getConfig("tabby").active) fail(400, "تابي غير مفعّل حالياً، اختر طريقة ثانية.");
     const customer = validCustomer(body.customer);
+    if (payment === "cod" && !isRiyadh(customer.city)) fail(400, DELIVERY.codOnlyRiyadh);
 
     // نجمع الكميات لنفس المنتج واللون، ونتأكد من المخزون
     const items = body.items.map((line) => {

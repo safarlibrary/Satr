@@ -9,7 +9,7 @@ export function paymentMethods({ onlinePayment, tabby }) {
   return [
     ...(onlinePayment ? ["مدى", "Apple Pay", "STC Pay"] : []),
     ...(tabby ? ["تابي"] : []),
-    "الدفع عند الاستلام",
+    "الدفع عند الاستلام (الرياض)",
   ];
 }
 

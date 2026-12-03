@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Copy, FileUp, MessageCircle, Printer, ShieldCheck, Truck, Wallet } from "lucide-react";
 import { Squiggle } from "../components/Decor";
 import { Field } from "../components/Field";
+import { DELIVERY } from "../../shared/delivery";
 import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
 
@@ -17,7 +18,7 @@ const STEPS = [
   [FileUp, "عبّي طلبك وأرسله", "اختر الخدمة والخيارات، ويفتح لك واتساب برسالة جاهزة. أرسل بعدها الملف أو صور الكتاب."],
   [Wallet, "نحدد السعر", "نراجع الملف ونرد عليك بالسعر النهائي قبل ما نبدأ."],
   [Printer, "نطبع ونجهّز", "نطبعه ونجلّده ونراجعه عشان يوصلك جاهز."],
-  [Truck, "نوصّله ونحاسبك", "تدفع برابط دفع آمن (مدى أو بطاقة)، أو تدفع بعد ما يوصلك وتستلمه يد بيد."],
+  [Truck, "نوصّله ونحاسبك", "الرياض: نوصّله بنفس اليوم وتستلمه عند الباب، وتدفع برابط آمن أو بعد الاستلام. خارج الرياض: نشحنه لك والدفع إلكتروني قبل الشحن."],
 ];
 
 const COLORS = ["أبيض وأسود", "ألوان"];
@@ -28,7 +29,8 @@ const BINDING = ["بدون تجليد", "سلك", "تجليد حراري", "دب
 const FAQ = [
   ["كيف أرسل الملف؟", "تعبّي الطلب وتضغط «أرسل طلبي بالواتساب»، وبعدها ترسل الملف في نفس المحادثة. الأفضل يكون PDF عشان الشكل ما يتغيّر."],
   ["متى أعرف السعر النهائي؟", "نراجع الملف ونرد عليك بالسعر قبل ما نبدأ الطباعة. التقدير اللي يظهر لك في الصفحة تقريبي."],
-  ["كيف أدفع؟", "نرسل لك رابط دفع آمن (مدى أو بطاقة)، أو تختار استلام يد بيد وتدفع بعد ما يوصلك الطلب."],
+  ["متى يوصل طلب الطباعة؟", "داخل الرياض نوصّله بنفس اليوم ونسلّمك إياه عند الباب. خارج الرياض نشحنه لك، ونخبرك بالمدة مع السعر."],
+  ["كيف أدفع؟", "داخل الرياض: نرسل لك رابط دفع آمن (مدى أو بطاقة)، أو تستلم يد بيد وتدفع بعد الاستلام. خارج الرياض: شحن والدفع إلكتروني قبل الشحن."],
   ["أقدر أعدّل أو ألغي؟", "إي، قبل ما نبدأ الطباعة. كلّمنا على الواتساب."],
   ["ملفاتي وين تنحفظ؟", "ما نخزّن ملفاتك في الموقع، تنرسل لنا مباشرة على الواتساب."],
 ];
@@ -114,7 +116,8 @@ export function PrintPage() {
       <ul className="list-none p-0 m-0 mb-2 flex flex-wrap justify-center gap-2" aria-label="ليش تطلب عندنا">
         {[
           "السعر قبل ما نبدأ",
-          "دفع آمن أو بعد الاستلام",
+          "توصيل بنفس اليوم داخل الرياض",
+          "خارج الرياض: شحن ودفع إلكتروني",
           shipping.freeMin > 0 ? `شحن مجاني فوق ${formatPrice(shipping.freeMin)}` : null,
           store.freelanceNumber ? `وثيقة العمل الحر ${store.freelanceNumber}` : null,
         ]
@@ -169,7 +172,7 @@ export function PrintPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="pr-pages" label="عدد الصفحات (تقريبي)" inputMode="numeric" dir="ltr" value={f.pages} onChange={(e) => set("pages")(e.target.value.replace(/\D/g, ""))} />
             <Field id="pr-copies" label="عدد النسخ" inputMode="numeric" dir="ltr" value={f.copies} onChange={(e) => set("copies")(e.target.value.replace(/\D/g, ""))} />
-            <Field id="pr-city" label="المدينة / الحي (للتوصيل)" value={f.city} onChange={set("city")} />
+            <Field id="pr-city" label="المدينة والحي (التوصيل بنفس اليوم للرياض فقط)" value={f.city} onChange={set("city")} />
             <Field id="pr-name" label="اسمك (اختياري)" autoComplete="name" value={f.name} onChange={set("name")} />
           </div>
           <div>

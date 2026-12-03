@@ -28,7 +28,7 @@ export function Footer() {
           <div>
             <BrandMark size="lg" />
             <p className="m-0 mt-2 text-ink-soft max-w-[34ch]">
-              قرطاسية وأدوات مدرسية نختارها بعناية، ونوصلها لكل مدن المملكة.
+              قرطاسية وأدوات مدرسية نختارها بعناية، ونوصلها لباب بيتك في الرياض ونشحنها لباقي المدن.
             </p>
           </div>
           <FooterLinks

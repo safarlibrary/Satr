@@ -10,6 +10,7 @@ import { track } from "../lib/tracking";
 import { useStore } from "../lib/store";
 import { isSaudiMobile } from "../lib/validate";
 import { useAccount } from "../lib/account";
+import { DELIVERY, isRiyadh } from "../../shared/delivery";
 import { MapPicker } from "../components/MapPicker";
 import { MAIN_CITIES, OTHER_SORTED } from "../../shared/cities";
 
@@ -58,6 +59,11 @@ export function CheckoutPage() {
   });
   const [S, y] = useState({});
   const [h, E] = useState("cod");
+  // خارج الرياض: شحن ودفع إلكتروني فقط (الدفع عند الاستلام داخل الرياض بس)
+  const outside = Boolean(m.city) && !isRiyadh(m.city);
+  useEffect(() => {
+    if (outside && h === "cod") E(g ? "online" : tabby ? "tabby" : "cod");
+  }, [outside]);
   const [z, Q] = useState(false);
   const [Z, O] = useState("");
   const [note, setNote] = useState("");
@@ -228,6 +234,7 @@ export function CheckoutPage() {
                 </optgroup>
               </select>
               {S.city && <p className="m-0 mt-1.5 text-[14px] font-bold text-[#b0354f]">{S.city}</p>}
+              {m.city && <p className="m-0 mt-1.5 text-[14px] text-ink-soft">{outside ? DELIVERY.other : DELIVERY.riyadh}</p>}
             </div>
           </div>
           {m.city && (
@@ -284,9 +291,10 @@ export function CheckoutPage() {
             <div className="grid gap-3">
               <PaymentOption
                 checked={h === "cod"}
+                disabled={outside}
                 onSelect={() => E("cod")}
                 title="الدفع عند الاستلام"
-                note="ادفع للمندوب نقداً أو بالبطاقة عند التوصيل"
+                note={outside ? "متاح داخل الرياض فقط" : "ادفع للمندوب نقداً أو بالبطاقة عند التوصيل"}
               />
               <PaymentOption
                 checked={h === "online"}

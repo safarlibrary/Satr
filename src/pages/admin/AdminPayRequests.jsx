@@ -75,7 +75,7 @@ export function AdminPayRequests({ token }) {
         <Field id="pr-note" label="ملاحظة للعميل (اختياري)" value={form.note} onChange={set("note")} />
         <label className="sm:col-span-2 flex items-center gap-3 font-bold">
           <input type="checkbox" className="w-5 h-5 accent-[var(--color-leaf)]" checked={form.allowAfter} onChange={(e) => setForm((f) => ({ ...f, allowAfter: e.target.checked }))} />
-          اسمح بـ«استلام يد بيد والدفع بعد الاستلام»
+          اسمح بـ«استلام يد بيد والدفع بعد الاستلام» (للرياض فقط، وألغِه لعملاء خارج الرياض)
         </label>
         {msg.text && <p role="alert" className={`m-0 sm:col-span-2 font-bold ${msg.ok ? "text-leaf" : "text-[#b0354f]"}`}>{msg.text}</p>}
         <div className="sm:col-span-2">
