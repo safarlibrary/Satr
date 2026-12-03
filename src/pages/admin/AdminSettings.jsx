@@ -60,6 +60,19 @@ export function AdminSettings({ token, onSignOut }) {
             <textarea id="s-whatsappMessage" className="field min-h-24 resize-y leading-relaxed" value={form.whatsappMessage ?? ""} onChange={(e) => setForm({ ...form, whatsappMessage: e.target.value })} />
             <p className="m-0 mt-1.5 text-[14px] text-ink-soft">تنكتب جاهزة في خانة الكتابة لما العميل يضغط زر واتساب، والعميل يضغط إرسال. إذا كان في صفحة منتج، يضاف اسم المنتج تلقائيًا بعدها. لو رقمك مشترك مع موقع ثاني، خلّ اسم الموقع واضح في النص عشان تعرف من وين جا العميل.</p>
           </div>
+          <div className="sm:col-span-2 grid gap-4 sm:grid-cols-2">
+            <p className="m-0 sm:col-span-2 font-extrabold">أسعار الطباعة (ر.س) — تظهر للعميل كتقدير، واتركها فاضية لو ما تبي تعرض سعر</p>
+            {field("printBwSingle", "أبيض وأسود، وجه (للصفحة A4)", { dir: "ltr", inputMode: "decimal" })}
+            {field("printBwDouble", "أبيض وأسود، وجهين (للصفحة)", { dir: "ltr", inputMode: "decimal" })}
+            {field("printColorSingle", "ألوان، وجه (للصفحة)", { dir: "ltr", inputMode: "decimal" })}
+            {field("printColorDouble", "ألوان، وجهين (للصفحة)", { dir: "ltr", inputMode: "decimal" })}
+            {field("printBindWire", "تجليد سلك (للنسخة)", { dir: "ltr", inputMode: "decimal" })}
+            {field("printBindThermal", "تجليد حراري (للنسخة)", { dir: "ltr", inputMode: "decimal" })}
+            {field("printBindStaple", "دبّاسة (للنسخة)", { dir: "ltr", inputMode: "decimal" })}
+            <div className="sm:col-span-2">
+              {field("printGuarantee", "سطر ضمان الطباعة (اختياري)", { placeholder: "لو الطباعة غلط من عندنا نعيدها مجانًا" })}
+            </div>
+          </div>
           <div className="sm:col-span-2">
             <label className="label" htmlFor="s-printServices">
               خدمات النسخ والطباعة (صفحة «نسخ وطباعة»)

@@ -315,6 +315,13 @@ adminRouter.put("/settings", (req, res) => {
     values[key] = n;
   }
   if (body.supportWhatsapp !== undefined) values.supportWhatsapp = String(body.supportWhatsapp).replace(/[^\d+]/g, "").slice(0, 16);
+  for (const key of ["printBwSingle", "printBwDouble", "printColorSingle", "printColorDouble", "printBindWire", "printBindThermal", "printBindStaple"]) {
+    if (body[key] === undefined) continue;
+    const raw = String(body[key]).trim().replace(/[^\d.]/g, "");
+    if (raw && (!Number.isFinite(Number(raw)) || Number(raw) < 0 || Number(raw) > 10000)) fail(400, "أسعار الطباعة لازم تكون أرقام صحيحة");
+    values[key] = raw;
+  }
+  if (body.printGuarantee !== undefined) values.printGuarantee = String(body.printGuarantee).trim().slice(0, 160);
   if (body.printServices !== undefined) values.printServices = String(body.printServices).trim().slice(0, 1500);
   if (body.whatsappMessage !== undefined) values.whatsappMessage = String(body.whatsappMessage).trim().slice(0, 300);
   if (body.officialEmail !== undefined) {
