@@ -3,6 +3,7 @@ import { CheckCircle2, HandCoins, CreditCard } from "lucide-react";
 import { Squiggle } from "../components/Decor";
 import { ApiError, api } from "../lib/api";
 import { useAccount } from "../lib/account";
+import { TAX_NOTE } from "../../shared/delivery";
 import { formatPrice } from "../lib/format";
 import { Login } from "./Account";
 
@@ -75,6 +76,7 @@ function Request({ code, account }) {
         {r.note && <p className="relative m-0 text-[15px] text-ink-soft">{r.note}</p>}
         <p className="relative m-0 text-[14px] text-ink-soft">المبلغ المطلوب</p>
         <p className="relative m-0 text-[44px] font-extrabold leading-none">{formatPrice(r.amount)}</p>
+        <p className="relative m-0 text-[13px] text-ink-soft">{TAX_NOTE}</p>
       </div>
 
       {r.status === "paid" && (

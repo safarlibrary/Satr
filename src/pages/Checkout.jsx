@@ -10,7 +10,7 @@ import { track } from "../lib/tracking";
 import { useStore } from "../lib/store";
 import { isSaudiMobile } from "../lib/validate";
 import { useAccount } from "../lib/account";
-import { DELIVERY, isRiyadh } from "../../shared/delivery";
+import { DELIVERY, TAX_NOTE, isRiyadh } from "../../shared/delivery";
 import { MapPicker } from "../components/MapPicker";
 import { MAIN_CITIES, OTHER_SORTED } from "../../shared/cities";
 
@@ -374,13 +374,14 @@ export function CheckoutPage() {
               {formatPrice(r + C)}
             </dd>
           </dl>
+          <p className="m-0 mt-2 text-[14px] text-ink-soft">{TAX_NOTE}</p>
           <button
             type="submit"
             form="checkout-form"
             className="btn btn-pink w-full mt-5"
             disabled={z}
           >
-            {z ? "جاري تأكيد الطلب…" : `أكّد الطلب · ${formatPrice(r + C)}`}
+            {z ? "جاري تأكيد الطلب…" : `أكّد الطلب - ${formatPrice(r + C)}`}
           </button>
         </aside>
       </div>
