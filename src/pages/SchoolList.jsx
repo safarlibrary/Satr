@@ -70,7 +70,7 @@ export function SchoolListPage() {
       return Z("اكتب اسمك");
     }
     if (!isSaudiMobile(E)) {
-      return Z("رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام");
+      return Z("رقم الجوال مو صحيح، اكتبه مثل 0536689919");
     }
     Z("");
     C(true);

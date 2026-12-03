@@ -380,7 +380,7 @@ adminRouter.get("/pay-requests", (req, res) => res.json({ requests: listPayReque
 
 adminRouter.post("/pay-requests", (req, res) => {
   const b = req.body ?? {};
-  if (!isSaudiMobile(b.phone)) fail(400, "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام");
+  if (!isSaudiMobile(b.phone)) fail(400, "رقم الجوال مو صحيح، اكتبه مثل 0536689919");
   const title = String(b.title ?? "").trim().slice(0, 120);
   if (!title) fail(400, "اكتب وصف الطلب (مثلًا: طباعة بحث ٤٠ ورقة)");
   const amount = Math.round(Number(b.amount) * 100) / 100;

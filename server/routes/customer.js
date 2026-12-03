@@ -30,7 +30,7 @@ customerRouter.post(
   rateLimit("otp", 6, 15 * 60 * 1000),
   handle(async (req, res) => {
     const raw = req.body?.phone;
-    if (!isSaudiMobile(raw)) fail(400, "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام");
+    if (!isSaudiMobile(raw)) fail(400, "رقم الجوال مو صحيح، اكتبه مثل 0536689919");
     const phone = normalizePhone(raw);
     const previous = getOtp(phone);
     if (previous && Date.now() - previous.sent_at < 60_000) fail(429, "انتظر دقيقة قبل ما تطلب رمز جديد");
@@ -130,7 +130,7 @@ customerRouter.post("/reviews", rateLimit("reviews", 20, 60 * 60 * 1000), (req, 
 customerRouter.post("/stock-alerts", rateLimit("alerts", 20, 60 * 60 * 1000), (req, res) => {
   const product = getProduct(String(req.body?.productId ?? ""));
   if (!product || !product.active) fail(404, "المنتج غير موجود");
-  if (!isSaudiMobile(req.body?.phone)) fail(400, "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام");
+  if (!isSaudiMobile(req.body?.phone)) fail(400, "رقم الجوال مو صحيح، اكتبه مثل 0536689919");
   const color = String(req.body?.color ?? "");
   if (color && !(product.colors ?? []).includes(color)) fail(400, "اللون غير موجود");
   addStockAlert(product.id, color, normalizePhone(req.body.phone));

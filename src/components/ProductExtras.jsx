@@ -19,7 +19,7 @@ export function NotifyMe({ product, soldOut }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (!isSaudiMobile(phone)) return setState({ busy: false, done: false, error: "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام" });
+    if (!isSaudiMobile(phone)) return setState({ busy: false, done: false, error: "رقم الجوال مو صحيح، اكتبه مثل 0536689919" });
     setState({ busy: true, done: false, error: "" });
     try {
       await api("/api/stock-alerts", { method: "POST", json: { productId: product.id, color: soldOut.length ? color : "", phone } });

@@ -21,7 +21,7 @@ function validateAddress(c) {
     r.name = "اكتب اسمك";
   }
   if (!isSaudiMobile(c.phone)) {
-    r.phone = "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام";
+    r.phone = "رقم الجوال مو صحيح، اكتبه مثل 0536689919";
   }
   if (c.city.trim().length < 2) {
     r.city = "اختر المدينة";

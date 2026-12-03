@@ -38,7 +38,7 @@ export function Login({ intro } = {}) {
 
   const requestCode = async (e) => {
     e?.preventDefault();
-    if (!isSaudiMobile(phone)) return setError("رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام");
+    if (!isSaudiMobile(phone)) return setError("رقم الجوال مو صحيح، اكتبه مثل 0536689919");
     setBusy(true);
     setError("");
     try {

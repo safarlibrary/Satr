@@ -12,8 +12,9 @@ export const fail = (status, message) => {
 };
 
 // يحوّل أي صيغة جوال سعودي إلى 05xxxxxxxx
-export const normalizePhone = (phone) => String(phone ?? "").replace(/\D/g, "").replace(/^966/, "0");
-export const isSaudiMobile = (phone) => /^(05\d{8}|9665\d{8}|\+9665\d{8})$/.test(String(phone ?? "").replace(/[\s-]/g, ""));
+export const normalizePhone = (phone) =>
+  String(phone ?? "").replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x660).replace(/\D/g, "").replace(/^00/, "").replace(/^966/, "").replace(/^0*(?=5)/, "0");
+export const isSaudiMobile = (phone) => /^05\d{8}$/.test(normalizePhone(phone));
 // 05xxxxxxxx → 9665xxxxxxxx (صيغة واتساب والرسائل)
 export const internationalPhone = (phone) => `966${normalizePhone(phone).replace(/^0/, "")}`;
 

@@ -52,7 +52,7 @@ const writeJson = (c, r) => {
   } catch {}
 };
 
-const normalizePhone = (c) => c.replace(/\D/g, "").replace(/^966/, "0");
+import { normalizePhone } from "./validate";
 
 const bodyOf = (c) => c.json ?? {};
 
