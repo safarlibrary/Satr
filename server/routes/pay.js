@@ -5,16 +5,13 @@ import { payRequestPaid } from "../notify.js";
 import { getPayRequestByCode, markPayRequestPaid, publicPayRequest, updatePayRequest } from "../payrequests.js";
 import { fail, rateLimit } from "../util.js";
 import { baseUrl, handle } from "./helpers.js";
-import { currentCustomer } from "./customer.js";
 
-// صفحة «ادفع طلبك»: العميل يسجّل برقم جواله، وما يشوف إلا الرابط اللي لرقمه
+// صفحة «ادفع طلبك»: الرابط السري يكفي: بدون تسجيل دخول
 export const payRouter = Router();
 
 function mine(req) {
-  const customer = currentCustomer(req) ?? fail(401, "سجّل دخولك برقم جوالك أول");
-  const request = getPayRequestByCode(req.params.code) ?? fail(404, "الرابط غير صحيح أو انتهى");
-  if (request.phone !== customer.phone) fail(403, "هذا الرابط مخصص لرقم جوال ثاني. سجّل الدخول بالرقم اللي وصله الرابط.");
-  return request;
+  // الرابط نفسه فيه كود سري طويل (72 بت)، فما نطلب تسجيل دخول ولا رمز SMS
+  return getPayRequestByCode(req.params.code) ?? fail(404, "الرابط غير صحيح أو انتهى");
 }
 
 // نسأل ميسّر مباشرة (ما نصدّق أي بيانات من المتصفح)

@@ -2,17 +2,14 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, HandCoins, CreditCard } from "lucide-react";
 import { Squiggle } from "../components/Decor";
 import { ApiError, api } from "../lib/api";
-import { useAccount } from "../lib/account";
 import { vatNote } from "../../shared/tax";
 import { useStore } from "../lib/store";
 import { formatPrice } from "../lib/format";
-import { Login } from "./Account";
 
 const errorText = (e) => (e instanceof ApiError ? e.message : "صار خطأ، جرّب مرة ثانية.");
 
-// صفحة «ادفع طلبك» (رابط يرسله لك المتجر): العميل يسجّل برقم جواله ويشوف طلبه ومبلغه ويدفع بميسّر أو بعد الاستلام
+// صفحة «ادفع طلبك» (رابط يرسله لك المتجر): الرابط السري يكفي بدون تسجيل دخول، والعميل يدفع بميسّر أو بعد الاستلام
 export function PayPage({ code }) {
-  const account = useAccount();
   const { vatRate } = useStore();
   return (
     <section className="wrap pt-10 max-w-[640px]">
@@ -20,15 +17,12 @@ export function PayPage({ code }) {
         <h1 className="section-title !text-[34px]">ادفع طلبك</h1>
         <Squiggle />
       </div>
-      {account.status === "loading" && <p className="lead text-center mt-8">جاري التحميل…</p>}
-      {account.status === "error" && <p className="lead text-center mt-8">{account.message}</p>}
-      {account.status === "guest" && <Login intro="سجّل برقم الجوال اللي وصله رابط الدفع، ونرسل لك رمز دخول، وبعدها يظهر لك طلبك." />}
-      {account.status === "ready" && <Request code={code} account={account} />}
+      <Request code={code} />
     </section>
   );
 }
 
-function Request({ code, account }) {
+function Request({ code }) {
   const [state, setState] = useState({ status: "loading" });
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -62,11 +56,6 @@ function Request({ code, account }) {
         <p role="alert" className="m-0 font-bold text-[18px]">
           {state.message}
         </p>
-        {state.mismatch && (
-          <button className="btn btn-paper justify-self-center" onClick={account.logout}>
-            سجّل دخول برقم ثاني
-          </button>
-        )}
       </div>
     );
   const r = state.data;

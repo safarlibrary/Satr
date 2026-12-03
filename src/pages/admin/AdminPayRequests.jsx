@@ -9,7 +9,7 @@ const TONE = { open: "var(--color-butter)", received: "var(--color-lilac)", paid
 const when = (iso) => new Date(iso).toLocaleDateString("ar-SA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const waLink = (r) => {
   const phone = String(r.phone).replace(/^05/, "9665");
-  const text = `هلا ${r.name || ""}! طلبك «${r.title}» جاهز، والمبلغ ${formatPrice(r.total ?? r.amount)}.\nادفع من هنا (تسجّل برقم جوالك وتشوف طلبك):\n${r.link}`.trim();
+  const text = `هلا ${r.name || ""}! طلبك «${r.title}» جاهز، والمبلغ ${formatPrice(r.total ?? r.amount)}.\nادفع من هنا:\n${r.link}`.trim();
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 };
 
