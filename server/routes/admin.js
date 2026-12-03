@@ -18,6 +18,7 @@ import { request } from "../integrations/http.js";
 import { visitorStats } from "../analytics.js";
 import { createPayRequest, deletePayRequest, getPayRequest, listPayRequests, markPayRequestPaid, updatePayRequest } from "../payrequests.js";
 import { payRequestPaid } from "../notify.js";
+import { vatAmount } from "../../shared/tax.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const adminRouter = Router();
@@ -314,6 +315,11 @@ adminRouter.put("/settings", (req, res) => {
     if (!Number.isFinite(n) || n < 0) fail(400, "الأرقام لازم تكون صفر أو أكثر");
     values[key] = n;
   }
+  if (body.vatRate !== undefined) {
+    const n = Number(body.vatRate);
+    if (!Number.isFinite(n) || n < 0 || n > 30) fail(400, "نسبة الضريبة لازم تكون بين ٠ و٣٠");
+    values.vatRate = n;
+  }
   if (body.supportWhatsapp !== undefined) values.supportWhatsapp = String(body.supportWhatsapp).replace(/[^\d+]/g, "").slice(0, 16);
   for (const key of ["printBwSingle", "printBwDouble", "printColorSingle", "printColorDouble", "printBindWire", "printBindThermal", "printBindStaple"]) {
     if (body[key] === undefined) continue;
@@ -379,7 +385,7 @@ adminRouter.post("/pay-requests", (req, res) => {
   if (!title) fail(400, "اكتب وصف الطلب (مثلًا: طباعة بحث ٤٠ ورقة)");
   const amount = Math.round(Number(b.amount) * 100) / 100;
   if (!Number.isFinite(amount) || amount < 1 || amount > 50000) fail(400, "المبلغ لازم يكون بين ١ و٥٠٬٠٠٠ ريال");
-  const request = createPayRequest({ phone: normalizePhone(b.phone), name: String(b.name ?? "").trim().slice(0, 60), title, note: String(b.note ?? "").trim().slice(0, 300), amount, allowAfter: b.allowAfter !== false });
+  const request = createPayRequest({ vat: vatAmount(amount, getSettings().vatRate), phone: normalizePhone(b.phone), name: String(b.name ?? "").trim().slice(0, 60), title, note: String(b.note ?? "").trim().slice(0, 300), amount, allowAfter: b.allowAfter !== false });
   res.json(withLink(req, request));
 });
 

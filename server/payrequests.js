@@ -23,19 +23,22 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS pay_requests_phone ON pay_requests(phone);
 `);
 
+const cols = db.prepare("PRAGMA table_info(pay_requests)").all();
+if (!cols.some((c) => c.name === "vat")) db.exec("ALTER TABLE pay_requests ADD COLUMN vat REAL NOT NULL DEFAULT 0");
+
 const row = (r) =>
   r && {
-    id: r.id, code: r.code, phone: r.phone, name: r.name, title: r.title, note: r.note, amount: r.amount,
+    id: r.id, code: r.code, phone: r.phone, name: r.name, title: r.title, note: r.note, amount: r.amount, vat: r.vat ?? 0, total: Math.round((r.amount + (r.vat ?? 0)) * 100) / 100,
     allowAfter: Boolean(r.allow_after), mode: r.mode, status: r.status, paymentRef: r.payment_ref, paidVia: r.paid_via,
     createdAt: r.created_at, receivedAt: r.received_at, paidAt: r.paid_at,
   };
 
 const now = () => new Date().toISOString();
 
-export function createPayRequest({ phone, name, title, note, amount, allowAfter }) {
+export function createPayRequest({ phone, name, title, note, amount, vat = 0, allowAfter }) {
   const code = randomBytes(9).toString("base64url");
-  db.prepare("INSERT INTO pay_requests (code, phone, name, title, note, amount, allow_after, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
-    code, phone, name, title, note, amount, allowAfter ? 1 : 0, now(),
+  db.prepare("INSERT INTO pay_requests (code, phone, name, title, note, amount, vat, allow_after, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+    code, phone, name, title, note, amount, vat, allowAfter ? 1 : 0, now(),
   );
   return getPayRequestByCode(code);
 }
@@ -60,6 +63,6 @@ export function markPayRequestPaid(request, via) {
 
 // الشكل اللي يشوفه العميل
 export const publicPayRequest = (r) => ({
-  code: r.code, title: r.title, note: r.note, amount: r.amount, name: r.name, allowAfter: r.allowAfter, mode: r.mode,
+  code: r.code, title: r.title, note: r.note, amount: r.amount, vat: r.vat, total: r.total, name: r.name, allowAfter: r.allowAfter, mode: r.mode,
   status: r.status, paidVia: r.paidVia, createdAt: r.createdAt, receivedAt: r.receivedAt, paidAt: r.paidAt,
 });

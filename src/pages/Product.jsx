@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, RotateCcw, Truck } from "lucide-react";
+import { ArrowRight, Truck } from "lucide-react";
 import { CatalogState } from "../components/CatalogState";
 import { ProductCard } from "../components/ProductCard";
 import { QtyStepper } from "../components/QtyStepper";
@@ -9,7 +9,7 @@ import { useStore } from "../lib/store";
 import { NotFoundPage } from "./NotFound";
 import { ProductGallery } from "../components/ProductGallery";
 import { Stars } from "../components/Stars";
-import { NotifyMe, Reviews } from "../components/ProductExtras";
+import { NotifyMe } from "../components/ProductExtras";
 import { track } from "../lib/tracking";
 
 export function ProductPage({ id: c }) {
@@ -184,23 +184,14 @@ export function ProductPage({ id: c }) {
                 className="text-leaf shrink-0"
                 aria-hidden="true"
               />
-              الرياض: توصيل خلال ٢٤ ساعة (٤٨ كحد أقصى) واستلام عند الباب. خارج الرياض: شحن بالدفع الإلكتروني
+              الرياض: توصيل خلال ٢٤ ساعة (٤٨ كحد أقصى) واستلام عند الباب
               {shipping.fee > 0
                 ? `، ومجاني فوق ${shipping.freeMin.toLocaleString("ar-SA")} ر.س.`
                 : "، ومجاني لكل الطلبات."}
             </li>
-            <li className="flex items-center gap-3">
-              <RotateCcw
-                size={22}
-                className="text-leaf shrink-0"
-                aria-hidden="true"
-              />
-              استرجاع خلال ٧ أيام إذا المنتج ما انفتح.
-            </li>
           </ul>
         </div>
       </div>
-      <Reviews productId={E.id} />
       {C.length > 0 && (
         <div className="mt-16">
           <h2 className="text-[26px] font-extrabold m-0 mb-5">من نفس القسم</h2>

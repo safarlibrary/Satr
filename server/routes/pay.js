@@ -21,7 +21,7 @@ function mine(req) {
 export async function verifyPayRequest(request) {
   if (!request?.paymentRef || request.status === "paid") return request;
   const invoice = await moyasar.getInvoice(getConfig("moyasar").values, request.paymentRef);
-  if (invoice.status === "paid" && invoice.amount === Math.round(request.amount * 100) && invoice.currency === "SAR") {
+  if (invoice.status === "paid" && invoice.amount === Math.round(request.total * 100) && invoice.currency === "SAR") {
     const updated = markPayRequestPaid(request, "online");
     payRequestPaid(updated);
     return updated;
@@ -78,11 +78,11 @@ payRouter.post(
         await verifyPayRequest(request);
         fail(400, "الطلب مدفوع");
       }
-      if (old?.status === "initiated" && old.url && old.amount === Math.round(request.amount * 100)) return res.json({ url: old.url });
+      if (old?.status === "initiated" && old.url && old.amount === Math.round(request.total * 100)) return res.json({ url: old.url });
     }
     const base = baseUrl(req);
     const invoice = await moyasar.createInvoice(cfg, {
-      amount: request.amount,
+      amount: request.total,
       description: request.title.slice(0, 120),
       callbackUrl: `${base}/api/payments/moyasar/callback`,
       successUrl: `${base}/api/payments/moyasar/pay-return?code=${encodeURIComponent(request.code)}`,

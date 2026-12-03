@@ -9,7 +9,7 @@ const TONE = { open: "var(--color-butter)", received: "var(--color-lilac)", paid
 const when = (iso) => new Date(iso).toLocaleDateString("ar-SA", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 const waLink = (r) => {
   const phone = String(r.phone).replace(/^05/, "9665");
-  const text = `هلا ${r.name || ""}! طلبك «${r.title}» جاهز، والمبلغ ${formatPrice(r.amount)}.\nادفع من هنا (تسجّل برقم جوالك وتشوف طلبك):\n${r.link}`.trim();
+  const text = `هلا ${r.name || ""}! طلبك «${r.title}» جاهز، والمبلغ ${formatPrice(r.total ?? r.amount)}.\nادفع من هنا (تسجّل برقم جوالك وتشوف طلبك):\n${r.link}`.trim();
   return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
 };
 
@@ -101,7 +101,7 @@ export function AdminPayRequests({ token }) {
             </div>
             <p className="m-0 text-[15px] text-ink-soft">
               <span dir="ltr">{r.phone}</span>
-              {r.name ? ` · ${r.name}` : ""} · <b className="text-ink">{formatPrice(r.amount)}</b> · {when(r.createdAt)}
+              {r.name ? ` · ${r.name}` : ""} · <b className="text-ink">{formatPrice(r.total ?? r.amount)}</b>{r.vat > 0 ? ` (شامل ضريبة ${formatPrice(r.vat)})` : ""} · {when(r.createdAt)}
               {r.mode === "after" && r.status !== "paid" ? " · اختار الدفع بعد الاستلام" : ""}
             </p>
             <div className="flex flex-wrap gap-2">

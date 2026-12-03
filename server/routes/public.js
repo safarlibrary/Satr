@@ -10,6 +10,7 @@ import { orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
 import { isBot, recordVisit } from "../analytics.js";
 import { DELIVERY, isRiyadh } from "../../shared/delivery.js";
+import { round2, vatAmount } from "../../shared/tax.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const publicRouter = Router();
@@ -30,6 +31,7 @@ publicRouter.get("/catalog", (req, res) => {
     tracking: config.tracking,
     shipping: { fee: Number(settings.shippingFee), freeMin: Number(settings.freeShippingMin) },
     store: publicStoreInfo(),
+    vatRate: Number(settings.vatRate) || 0,
   });
 });
 
@@ -98,6 +100,7 @@ publicRouter.post(
     const settings = getSettings();
     const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     const shipping = subtotal >= Number(settings.freeShippingMin) ? 0 : Number(settings.shippingFee);
+    const vat = vatAmount(subtotal + shipping, settings.vatRate);
     let order = insertOrder({
       number: orderNumber(),
       paymentMethod: payment === "cod" ? "cod" : "online",
@@ -109,7 +112,8 @@ publicRouter.post(
       location: Number.isFinite(body.location?.lat) && Number.isFinite(body.location?.lng) ? { lat: Number(body.location.lat.toFixed(6)), lng: Number(body.location.lng.toFixed(6)) } : null,
       subtotal,
       shipping,
-      total: subtotal + shipping,
+      vat,
+      total: round2(subtotal + shipping + vat),
     });
     // نحجز الكمية من المخزون مباشرة
     for (const item of items) changeStock(item.id, -item.qty, item.color);

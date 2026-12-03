@@ -106,6 +106,7 @@ export function staticApi(c, r) {
       products: getProducts().filter((S) => S.active !== false),
       onlinePayment: false,
       shipping: { fee: PREVIEW_SHIPPING_FEE, freeMin: PREVIEW_FREE_MIN },
+      vatRate: 15,
       store: Object.fromEntries(PUBLIC_SETTING_KEYS.map((k) => [k, previewSettings()[k]])),
       legal: (() => {
         const row = previewIntegrations().find((i) => i.key === "legal");
@@ -176,9 +177,10 @@ export function staticApi(c, r) {
         ...S.customer,
         phone: normalizePhone(S.customer.phone),
       },
-      total: E + z,
+      total: Math.round((E + z) * 115) / 100,
       subtotal: E,
       shipping: z,
+      vat: Math.round((E + z) * 15) / 100,
       createdAt: Q.toISOString(),
       items: h,
       note: String(S.note ?? ""),

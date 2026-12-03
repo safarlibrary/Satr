@@ -5,6 +5,8 @@ export const DEFAULT_SETTINGS = {
   shippingFee: 25,
   freeShippingMin: 150,
   lowStock: 5,
+  // نسبة ضريبة القيمة المضافة (٪) تنضاف على المنتجات والتوصيل عند الدفع. ٠ = بدون ضريبة.
+  vatRate: 15,
   supportWhatsapp: "",
   // خدمات النسخ والطباعة (سطر لكل خدمة: الاسم | السعر | وصف). السعر اختياري.
   printServices: [
@@ -40,4 +42,4 @@ export const DEFAULT_SETTINGS = {
 };
 
 // اللي ينعرض للزوار في الموقع
-export const PUBLIC_SETTING_KEYS = ["storeName", "supportWhatsapp", "whatsappMessage", "printServices", "printBwSingle", "printBwDouble", "printColorSingle", "printColorDouble", "printBindWire", "printBindThermal", "printBindStaple", "printGuarantee", "officialEmail", "freelanceNumber", "businessCenterNumber", "instagram", "tiktok", "snapchat", "x", "linkedin"];
+export const PUBLIC_SETTING_KEYS = ["storeName", "vatRate", "supportWhatsapp", "whatsappMessage", "printServices", "printBwSingle", "printBwDouble", "printColorSingle", "printColorDouble", "printBindWire", "printBindThermal", "printBindStaple", "printGuarantee", "officialEmail", "freelanceNumber", "businessCenterNumber", "instagram", "tiktok", "snapchat", "x", "linkedin"];

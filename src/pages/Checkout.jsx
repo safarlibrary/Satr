@@ -10,7 +10,8 @@ import { track } from "../lib/tracking";
 import { useStore } from "../lib/store";
 import { isSaudiMobile } from "../lib/validate";
 import { useAccount } from "../lib/account";
-import { DELIVERY, TAX_NOTE, isRiyadh } from "../../shared/delivery";
+import { DELIVERY, isRiyadh } from "../../shared/delivery";
+import { vatAmount, vatNote, round2 } from "../../shared/tax";
 import { MapPicker } from "../components/MapPicker";
 import { MAIN_CITIES, OTHER_SORTED } from "../../shared/cities";
 
@@ -46,6 +47,7 @@ export function CheckoutPage() {
     onlinePayment: g,
     tabby,
     shipping: { fee: SHIPPING_FEE, freeMin: FREE_SHIPPING_MIN },
+    vatRate,
     cartId,
     syncCartContact,
   } = useStore();
@@ -95,6 +97,8 @@ export function CheckoutPage() {
     return <CatalogState catalog={f} />;
   }
   const C = r >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
+  const vat = vatAmount(r + C, vatRate);
+  const grandTotal = round2(r + C + vat);
   const w = (J) => (et) => {
     b((K) => ({
       ...K,
@@ -369,19 +373,25 @@ export function CheckoutPage() {
             <dd className="m-0 text-left">{formatPrice(r)}</dd>
             <dt>التوصيل</dt>
             <dd className="m-0 text-left">{C ? formatPrice(C) : "مجاني"}</dd>
+            {vat > 0 && (
+              <>
+                <dt>ضريبة القيمة المضافة ({vatRate.toLocaleString("ar-SA")}٪)</dt>
+                <dd className="m-0 text-left">{formatPrice(vat)}</dd>
+              </>
+            )}
             <dt className="font-extrabold text-[19px] pt-2">الإجمالي</dt>
             <dd className="m-0 text-left font-extrabold text-[19px] pt-2">
-              {formatPrice(r + C)}
+              {formatPrice(grandTotal)}
             </dd>
           </dl>
-          <p className="m-0 mt-2 text-[14px] text-ink-soft">{TAX_NOTE}</p>
+          {vatNote(vatRate) && <p className="m-0 mt-2 text-[14px] text-ink-soft">{vatNote(vatRate)}</p>}
           <button
             type="submit"
             form="checkout-form"
             className="btn btn-pink w-full mt-5"
             disabled={z}
           >
-            {z ? "جاري تأكيد الطلب…" : `أكّد الطلب - ${formatPrice(r + C)}`}
+            {z ? "جاري تأكيد الطلب…" : `أكّد الطلب - ${formatPrice(grandTotal)}`}
           </button>
         </aside>
       </div>

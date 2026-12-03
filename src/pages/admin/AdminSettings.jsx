@@ -3,7 +3,7 @@ import { Field } from "../../components/Field";
 import { api } from "../../lib/api";
 import { useAdminData } from "./useAdminData";
 
-const NUMBER_FIELDS = ["shippingFee", "freeShippingMin", "lowStock"];
+const NUMBER_FIELDS = ["shippingFee", "freeShippingMin", "lowStock", "vatRate"];
 
 // إعدادات المتجر: الهوية والتواصل، التوصيل، والأجهزة المسموح لها بالدخول
 export function AdminSettings({ token, onSignOut }) {
@@ -96,6 +96,7 @@ export function AdminSettings({ token, onSignOut }) {
           <h2 className="m-0 sm:col-span-2 text-[20px] font-extrabold">التوصيل والمخزون</h2>
           {field("shippingFee", "رسوم التوصيل (ر.س)", { type: "number", min: 0, dir: "ltr" })}
           {field("freeShippingMin", "التوصيل مجاني للطلبات فوق (ر.س)", { type: "number", min: 0, dir: "ltr" })}
+          {field("vatRate", "ضريبة القيمة المضافة ٪ (اكتب 0 لإيقافها)", { type: "number", min: 0, max: 30, dir: "ltr" })}
           {field("lowStock", "نبّهني إذا المخزون أقل من أو يساوي", { type: "number", min: 0, dir: "ltr" })}
         </section>
 

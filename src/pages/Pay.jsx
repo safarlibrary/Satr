@@ -3,7 +3,8 @@ import { CheckCircle2, HandCoins, CreditCard } from "lucide-react";
 import { Squiggle } from "../components/Decor";
 import { ApiError, api } from "../lib/api";
 import { useAccount } from "../lib/account";
-import { TAX_NOTE } from "../../shared/delivery";
+import { vatNote } from "../../shared/tax";
+import { useStore } from "../lib/store";
 import { formatPrice } from "../lib/format";
 import { Login } from "./Account";
 
@@ -12,6 +13,7 @@ const errorText = (e) => (e instanceof ApiError ? e.message : "صار خطأ، �
 // صفحة «ادفع طلبك» (رابط يرسله لك المتجر): العميل يسجّل برقم جواله ويشوف طلبه ومبلغه ويدفع بميسّر أو بعد الاستلام
 export function PayPage({ code }) {
   const account = useAccount();
+  const { vatRate } = useStore();
   return (
     <section className="wrap pt-10 max-w-[640px]">
       <div className="text-center">
@@ -75,8 +77,13 @@ function Request({ code, account }) {
         <p className="relative m-0 text-[20px] font-extrabold">{r.title}</p>
         {r.note && <p className="relative m-0 text-[15px] text-ink-soft">{r.note}</p>}
         <p className="relative m-0 text-[14px] text-ink-soft">المبلغ المطلوب</p>
-        <p className="relative m-0 text-[44px] font-extrabold leading-none">{formatPrice(r.amount)}</p>
-        <p className="relative m-0 text-[13px] text-ink-soft">{TAX_NOTE}</p>
+        <p className="relative m-0 text-[44px] font-extrabold leading-none">{formatPrice(r.total ?? r.amount)}</p>
+        {r.vat > 0 && (
+          <p className="relative m-0 text-[14px] text-ink-soft">
+            {formatPrice(r.amount)} + ضريبة القيمة المضافة {formatPrice(r.vat)}
+          </p>
+        )}
+        {!(r.vat > 0) && vatNote(vatRate) && <p className="relative m-0 text-[13px] text-ink-soft">{vatNote(vatRate)}</p>}
       </div>
 
       {r.status === "paid" && (

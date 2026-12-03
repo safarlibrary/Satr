@@ -19,7 +19,7 @@ export async function createSession(cfg, { order, successUrl, cancelUrl, failure
         shipping_address: { city: order.customer.city, address: `${order.customer.district}، ${order.customer.address}`, zip: "00000" },
         order: {
           reference_id: order.number,
-          tax_amount: "0.00",
+          tax_amount: Number(order.vat ?? 0).toFixed(2),
           shipping_amount: order.shipping.toFixed(2),
           items: order.items.map((item) => ({
             title: item.color ? `${item.name} (${item.color})` : item.name,

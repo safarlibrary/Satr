@@ -33,6 +33,7 @@ export function invoiceTable(order) {
 <tfoot>
 <tr><td colspan="3" style="padding:6px 8px">المنتجات</td><td style="padding:6px 8px">${esc(formatSar(order.subtotal))}</td></tr>
 <tr><td colspan="3" style="padding:6px 8px">التوصيل</td><td style="padding:6px 8px">${order.shipping ? esc(formatSar(order.shipping)) : "مجاني"}</td></tr>
+${order.vat ? `<tr><td colspan="3" style="padding:6px 8px">ضريبة القيمة المضافة</td><td style="padding:6px 8px">${esc(formatSar(order.vat))}</td></tr>` : ""}
 <tr style="font-weight:800"><td colspan="3" style="padding:8px">الإجمالي</td><td style="padding:8px">${esc(formatSar(order.total))}</td></tr>
 </tfoot></table>
 <p style="font-size:13px;color:#675e6b">رقم الطلب ${esc(order.number)} · ${esc(date(order.createdAt))} · الدفع: ${esc(PAY[order.paymentStatus] ?? order.paymentStatus)}${s.freelanceNumber ? ` · وثيقة العمل الحر ${esc(s.freelanceNumber)}` : ""}${s.businessCenterNumber ? ` · مركز الأعمال ${esc(s.businessCenterNumber)}` : ""}</p>`;
@@ -65,7 +66,7 @@ export function renderTemplate(template, order) {
   const fill = (str, html) =>
     Object.entries(v).reduce((acc, [k, val]) => acc.split(k).join(html ? esc(val) : val), html ? esc(str) : str);
   const subject = fill(template.subject, false).replace("{الفاتورة}", "");
-  const text = fill(template.body, false).replace("{الفاتورة}", `${itemsText(order)}\nالتوصيل: ${order.shipping ? formatSar(order.shipping) : "مجاني"}\nالإجمالي: ${formatSar(order.total)}`);
+  const text = fill(template.body, false).replace("{الفاتورة}", `${itemsText(order)}\nالتوصيل: ${order.shipping ? formatSar(order.shipping) : "مجاني"}${order.vat ? `\nضريبة القيمة المضافة: ${formatSar(order.vat)}` : ""}\nالإجمالي: ${formatSar(order.total)}`);
   const bodyHtml = fill(template.body, true).replace(/\n/g, "<br>").replace("{الفاتورة}", invoiceTable(order));
   const html = `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;font-size:15px;line-height:1.8;color:#3b3242;max-width:640px">${bodyHtml}</div>`;
   return { subject, text, html };

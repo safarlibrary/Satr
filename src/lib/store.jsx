@@ -144,6 +144,7 @@ export function StoreProvider({ children: c }) {
       syncCartContact,
       // بيانات المتجر من لوحة التحكم ← الإعدادات (واتساب، الحسابات، أرقام الوثائق)
       store: (m.status === "ready" && m.store) || {},
+      vatRate: (m.status === "ready" && Number(m.vatRate)) || 0,
       legal: (m.status === "ready" && m.legal) || {},
       // رسوم التوصيل وحد التوصيل المجاني — تتغيّر من لوحة التحكم ← الإعدادات
       shipping: {

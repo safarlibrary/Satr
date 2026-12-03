@@ -89,6 +89,7 @@ function addColumn(table, column, type) {
 }
 addColumn("orders", "note", "TEXT");
 addColumn("orders", "location", "TEXT");
+addColumn("orders", "vat", "REAL NOT NULL DEFAULT 0");
 
 db.exec(`
   CREATE TABLE IF NOT EXISTS customers (
@@ -239,6 +240,7 @@ function rowToOrder(row) {
     items: JSON.parse(row.items),
     subtotal: row.subtotal,
     shipping: row.shipping,
+    vat: row.vat ?? 0,
     total: row.total,
     carrier: row.carrier ?? undefined,
     trackingNumber: row.tracking_number ?? undefined,
@@ -259,10 +261,10 @@ export function insertOrder(order) {
   const at = now();
   const result = db
     .prepare(
-      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, total, note, location, created_at, updated_at)
-       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, vat, total, note, location, created_at, updated_at)
+       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, at, at);
+    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.vat ?? 0, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, at, at);
   return getOrder(Number(result.lastInsertRowid));
 }
 
