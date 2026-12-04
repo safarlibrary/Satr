@@ -203,6 +203,7 @@ export function ReceiptPrinter({ title, receipt, children, ready = true }) {
             <span className="rp-vents" />
             <span className="rp-brand">SAFARLIBRARY</span>
           </button>
+          <span className="rp-lip" />
         </div>
         <div className="rp-feed">
           <div ref={paper} className={`rc-paper ${phase === "ready" ? "is-grab" : ""}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
