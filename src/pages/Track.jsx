@@ -3,7 +3,9 @@ import { Cat } from "../components/Cat";
 import { Squiggle } from "../components/Decor";
 import { Field } from "../components/Field";
 import { OrderSummary } from "../components/Order";
+import { CreditCard } from "lucide-react";
 import { ApiError, api } from "../lib/api";
+import { useStore } from "../lib/store";
 
 export function TrackPage({ prefill: c }) {
   const [r, o] = useState(c ?? "");
@@ -11,6 +13,9 @@ export function TrackPage({ prefill: c }) {
   const [m, b] = useState(null);
   const [S, y] = useState("");
   const [h, E] = useState(false);
+  const { onlinePayment, demoPayment } = useStore();
+  const [payBusy, setPayBusy] = useState(false);
+  const [payError, setPayError] = useState("");
   const z = async (Q) => {
     Q.preventDefault();
     E(true);
@@ -30,6 +35,26 @@ export function TrackPage({ prefill: c }) {
       y(Z instanceof ApiError ? Z.message : "صار خطأ، جرّب مرة ثانية.");
     } finally {
       E(false);
+    }
+  };
+  const canPay = m && m.status !== "cancelled" && ["cod", "awaiting_payment"].includes(m.paymentStatus) && (onlinePayment || demoPayment);
+  const payNow = async () => {
+    setPayError("");
+    if (!onlinePayment && demoPayment) {
+      // وضع تجريبي: ما يتغيّر شي في الطلب، نفتح صفحة الدفع التجريبية
+      try {
+        sessionStorage.setItem("satr-demo-pay", JSON.stringify({ lines: m.items.map((i) => ({ name: i.name, color: i.color, qty: i.qty, price: i.price })), customer: { name: "" }, shipping: m.shipping ?? 0, vat: m.vat ?? 0, total: m.total, subtotal: m.subtotal }));
+      } catch {}
+      window.location.hash = "#/demo-pay";
+      return;
+    }
+    setPayBusy(true);
+    try {
+      const res = await api("/api/orders/pay-online", { method: "POST", json: { number: r.trim(), phone: f.trim() } });
+      window.location.href = res.paymentUrl;
+    } catch (e) {
+      setPayError(e instanceof ApiError ? e.message : "صار خطأ، جرّب مرة ثانية.");
+      setPayBusy(false);
     }
   };
   return (
@@ -84,6 +109,20 @@ export function TrackPage({ prefill: c }) {
       {m && (
         <div className="mt-8">
           <OrderSummary order={m} />
+          {canPay && (
+            <div className="panel mt-5 p-5 grid gap-3 text-center">
+              <p className="m-0 font-bold text-[17px]">وصلك الطلب؟ تقدر تدفع الحين بدل الكاش.</p>
+              <p className="m-0 text-[14px] text-ink-soft">مدى أو Apple Pay، والمبلغ نفس مبلغ طلبك.{!onlinePayment && " (تجريبي)"}</p>
+              <button type="button" className="btn btn-pink justify-center" disabled={payBusy} onClick={payNow}>
+                <CreditCard size={20} aria-hidden="true" /> {payBusy ? "لحظة…" : "ادفع الآن"}
+              </button>
+              {payError && (
+                <p role="alert" className="m-0 font-bold text-[#b0354f]">
+                  {payError}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
       {!m && !S && (

@@ -168,6 +168,7 @@ publicRouter.post("/orders/track", rateLimit("track", 30, 10 * 60 * 1000), (req,
     total: order.total,
     subtotal: order.subtotal,
     shipping: order.shipping,
+    vat: order.vat ?? 0,
     createdAt: order.createdAt,
     city: order.customer.city,
     items: order.items,
@@ -176,6 +177,37 @@ publicRouter.post("/orders/track", rateLimit("track", 30, 10 * 60 * 1000), (req,
     trackingUrl: trackingUrl(order.carrier, order.trackingNumber),
   });
 });
+
+// طلب «عند الاستلام»: العميل يدخل رقم الطلب وجواله ويدفع إلكترونيًا بدل الكاش (ميسّر)
+publicRouter.post(
+  "/orders/pay-online",
+  rateLimit("pay-online", 10, 10 * 60 * 1000),
+  handle(async (req, res) => {
+    const { number, phone } = req.body ?? {};
+    let order = getOrderByNumber(String(number ?? "").trim().toUpperCase());
+    if (!order || order.customer.phone !== normalizePhone(phone)) fail(404, "ما لقينا طلب بهذا الرقم والجوال");
+    if (order.status === "cancelled") fail(400, "هذا الطلب ملغي.");
+    if (order.paymentStatus === "paid") fail(400, "الطلب مدفوع من قبل.");
+    if (!["cod", "awaiting_payment"].includes(order.paymentStatus)) fail(400, "ما نقدر نفتح الدفع لهذا الطلب.");
+    if (!getConfig("moyasar").active) fail(400, "الدفع الإلكتروني غير مفعّل حالياً، ادفع للمندوب عند الاستلام.");
+    const base = baseUrl(req);
+    try {
+      const invoice = await moyasar.createInvoice(getConfig("moyasar").values, {
+        amount: order.total,
+        description: `طلب ${order.number} من متجر سطر`,
+        callbackUrl: `${base}/api/payments/moyasar/callback`,
+        successUrl: `${base}/api/payments/moyasar/return?order=${encodeURIComponent(order.number)}`,
+        backUrl: `${base}/#/track`,
+        metadata: { order: order.number },
+      });
+      order = updateOrder(order.id, { paymentRef: invoice.id, paymentProvider: "moyasar", paymentStatus: "awaiting_payment" });
+      res.json({ paymentUrl: invoice.url });
+    } catch (error) {
+      console.error(`[payment] ${order.number}: ${error.message}`);
+      fail(502, "ما قدرنا نفتح صفحة الدفع، جرّب مرة ثانية أو ادفع للمندوب.");
+    }
+  }),
+);
 
 publicRouter.get("/orders/:number", (req, res) => {
   const order = getOrderByNumber(String(req.params.number).toUpperCase());
