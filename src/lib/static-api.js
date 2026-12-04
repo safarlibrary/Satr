@@ -495,6 +495,21 @@ function previewCustomerApi(method, path, req) {
     writeJson(CUSTOMERS_KEY, customer);
     return { token: `preview-${phone}`, customer };
   }
+  if (method === "POST" && (path === "/api/auth/register" || path === "/api/auth/login")) {
+    const phone = normalizePhone(body.phone ?? "");
+    if (!/^(05\d{8})$/.test(phone)) fail(400, "رقم الجوال لازم يبدأ بـ 05 ويكون 10 أرقام");
+    if (String(body.password ?? "").length < 6) fail(400, "الرقم السري لازم يكون ٦ خانات على الأقل");
+    const accounts = readJson("satr-preview-accounts", {});
+    if (path === "/api/auth/register") {
+      if (accounts[phone]) fail(409, "هذا الرقم مسجّل من قبل، سجّل دخولك بالرقم السري");
+      accounts[phone] = body.password;
+      writeJson("satr-preview-accounts", accounts);
+    } else if (accounts[phone] !== body.password) fail(401, "الجوال أو الرقم السري غلط");
+    const existing = readJson(CUSTOMERS_KEY, null);
+    const customer = existing?.phone === phone ? existing : { phone, name: String(body.name ?? ""), email: "" };
+    writeJson(CUSTOMERS_KEY, customer);
+    return { token: `preview-${phone}`, customer };
+  }
   if (method === "POST" && path === "/api/auth/logout") return { ok: true };
   if (path === "/api/me") {
     const customer = previewCustomer() ?? fail(401, "سجّل دخولك");

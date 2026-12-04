@@ -27,8 +27,75 @@ export function AccountPage() {
   );
 }
 
-// تسجيل الدخول: رقم الجوال ← رمز يوصل SMS
+// تسجيل الدخول: الجوال + رقم سري (دخول أو حساب جديد)، وخيار ثانوي برمز SMS
 export function Login({ intro } = {}) {
+  const [mode, setMode] = useState("login"); // login | register | otp
+  if (mode === "otp") return <OtpLogin intro={intro} onBack={() => setMode("login")} />;
+  return <PasswordForm mode={mode} setMode={setMode} intro={intro} />;
+}
+
+function PasswordForm({ mode, setMode, intro }) {
+  const register = mode === "register";
+  const [form, setForm] = useState({ name: "", phone: "", password: "" });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [show, setShow] = useState(false);
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (!isSaudiMobile(form.phone)) return setError("رقم الجوال مو صحيح، اكتبه مثل 0536689919");
+    if (form.password.length < 6) return setError("الرقم السري لازم يكون ٦ خانات على الأقل");
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api(register ? "/api/auth/register" : "/api/auth/login", { method: "POST", json: register ? form : { phone: form.phone, password: form.password } });
+      saveCustomerToken(r.token);
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="panel stitched !rounded-[28px] p-6 sm:p-8 mt-8 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
+      <form className="relative grid gap-4" onSubmit={submit} noValidate>
+        <div className="flex gap-2" role="group" aria-label="نوع الدخول">
+          <button type="button" className="chip" aria-pressed={!register} onClick={() => { setMode("login"); setError(""); }}>
+            دخول
+          </button>
+          <button type="button" className="chip" aria-pressed={register} onClick={() => { setMode("register"); setError(""); }}>
+            حساب جديد
+          </button>
+        </div>
+        <p className="m-0 text-[17px]">{intro ?? (register ? "اكتب جوالك واختر رقم سري، وتصير عندك حساب بدون رمز." : "ادخل بجوالك ورقمك السري.")}</p>
+        {register && <Field id="acc-name" label="الاسم (اختياري)" autoComplete="name" value={form.name} onChange={set("name")} />}
+        <Field id="acc-phone" label="رقم الجوال" type="tel" dir="ltr" placeholder="05xxxxxxxx" autoComplete="tel" value={form.phone} onChange={set("phone")} />
+        <Field id="acc-password" label="الرقم السري" type={show ? "text" : "password"} dir="ltr" autoComplete={register ? "new-password" : "current-password"} placeholder={register ? "٦ خانات على الأقل" : ""} value={form.password} onChange={set("password")} />
+        <label className="flex items-center gap-2 text-[14px] cursor-pointer">
+          <input type="checkbox" className="w-4 h-4 accent-[var(--color-leaf)]" checked={show} onChange={(e) => setShow(e.target.checked)} /> أظهر الرقم السري
+        </label>
+        {error && (
+          <p role="alert" className="m-0 font-bold text-[#b0354f]">
+            {error}
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <button className="btn" disabled={busy}>
+            {busy ? "لحظة…" : register ? "سجّل حسابي" : "دخول"}
+          </button>
+          <button type="button" className="bg-transparent border-0 p-0 underline text-[14px] cursor-pointer" onClick={() => setMode("otp")}>
+            نسيت الرقم السري؟ ادخل برمز SMS
+          </button>
+        </div>
+      </form>
+      <Cat awake className="relative w-32 mx-auto hidden sm:block" />
+    </div>
+  );
+}
+
+// الدخول برمز يوصل SMS (يعرض كل طلبات الرقم لأن الجوال متحقَّق منه)
+function OtpLogin({ intro, onBack }) {
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState("phone");
@@ -101,6 +168,9 @@ export function Login({ intro } = {}) {
               غيّر الرقم
             </button>
           )}
+          <button type="button" className="btn btn-sm btn-paper" onClick={onBack}>
+            رجوع
+          </button>
         </div>
       </form>
       <Cat awake className="relative w-32 mx-auto hidden sm:block" />

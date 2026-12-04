@@ -88,6 +88,7 @@ function addColumn(table, column, type) {
   if (!exists) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
 }
 addColumn("orders", "note", "TEXT");
+addColumn("orders", "customer_id", "INTEGER");
 addColumn("orders", "location", "TEXT");
 addColumn("orders", "vat", "REAL NOT NULL DEFAULT 0");
 
@@ -255,6 +256,7 @@ function rowToOrder(row) {
     trackingNumber: row.tracking_number ?? undefined,
     stockReleased: row.stock_released === 1,
     note: row.note ?? "",
+    customerId: row.customer_id ?? null,
     location: row.location ? JSON.parse(row.location) : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -270,10 +272,10 @@ export function insertOrder(order) {
   const at = now();
   const result = db
     .prepare(
-      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, vat, total, note, location, created_at, updated_at)
-       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, vat, total, note, location, customer_id, created_at, updated_at)
+       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.vat ?? 0, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, at, at);
+    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.vat ?? 0, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, order.customerId ?? null, at, at);
   return getOrder(Number(result.lastInsertRowid));
 }
 
@@ -360,6 +362,9 @@ export const listDevices = () => db.prepare("SELECT * FROM admin_devices WHERE r
 export const revokeDevice = (id) => db.prepare("UPDATE admin_devices SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL").run(now(), id);
 
 // ───────── العملاء (تسجيل الدخول برقم الجوال) ─────────
+// حساب بالرقم السري (بدون رمز SMS): الجلسة اللي بدون تحقق من الجوال ما تشوف إلا طلباتها هي
+addColumn("customers", "password_hash", "TEXT");
+addColumn("customer_sessions", "verified", "INTEGER NOT NULL DEFAULT 1");
 const rowToCustomer = (r) => r && { id: r.id, phone: r.phone, name: r.name, email: r.email, createdAt: r.created_at, lastLoginAt: r.last_login_at };
 export const getCustomer = (id) => rowToCustomer(db.prepare("SELECT * FROM customers WHERE id = ?").get(id));
 export const getCustomerByPhone = (phone) => rowToCustomer(db.prepare("SELECT * FROM customers WHERE phone = ?").get(phone));
@@ -380,10 +385,17 @@ export const saveOtp = (phone, codeHash, ttlMs) =>
 export const getOtp = (phone) => db.prepare("SELECT * FROM otp_codes WHERE phone = ?").get(phone);
 export const bumpOtp = (phone) => db.prepare("UPDATE otp_codes SET attempts = attempts + 1 WHERE phone = ?").run(phone);
 export const deleteOtp = (phone) => db.prepare("DELETE FROM otp_codes WHERE phone = ?").run(phone);
-export const createCustomerSession = (tokenHash, customerId) => db.prepare("INSERT INTO customer_sessions (token_hash, customer_id, created_at) VALUES (?, ?, ?)").run(tokenHash, customerId, now());
-export const findCustomerSession = (tokenHash) => db.prepare("SELECT customer_id FROM customer_sessions WHERE token_hash = ?").get(tokenHash)?.customer_id ?? null;
+export const createCustomerSession = (tokenHash, customerId, verified = true) => db.prepare("INSERT INTO customer_sessions (token_hash, customer_id, created_at, verified) VALUES (?, ?, ?, ?)").run(tokenHash, customerId, now(), verified ? 1 : 0);
+export const findCustomerSession = (tokenHash) => {
+  const row = db.prepare("SELECT customer_id, verified FROM customer_sessions WHERE token_hash = ?").get(tokenHash);
+  return row ? { customerId: row.customer_id, verified: row.verified === 1 } : null;
+};
+export const getPasswordHash = (id) => db.prepare("SELECT password_hash FROM customers WHERE id = ?").get(id)?.password_hash ?? null;
+export const setPasswordHash = (id, hash) => db.prepare("UPDATE customers SET password_hash = ? WHERE id = ?").run(hash, id);
 export const deleteCustomerSession = (tokenHash) => db.prepare("DELETE FROM customer_sessions WHERE token_hash = ?").run(tokenHash);
 export const ordersByPhone = (phone) => listOrders().filter((o) => o.customer.phone === phone);
+// طلبات العميل: الجلسة الموثّقة برمز SMS تشوف كل طلبات رقمها، وجلسة الرقم السري بس تشوف الطلبات اللي سوّتها وهي داخلة
+export const ordersForSession = (customer, verified) => listOrders().filter((o) => (verified ? o.customer.phone === customer.phone : o.customerId === customer.id));
 
 // ───────── السلات (عشان نعرف السلات المتروكة) ─────────
 export function saveCart(cart) {

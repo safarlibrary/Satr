@@ -12,6 +12,7 @@ import { isBot, recordVisit } from "../analytics.js";
 import { DELIVERY, isRiyadh } from "../../shared/delivery.js";
 import { round2, vatAmount } from "../../shared/tax.js";
 import { baseUrl, handle } from "./helpers.js";
+import { currentCustomer } from "./customer.js";
 
 export const publicRouter = Router();
 
@@ -109,6 +110,7 @@ publicRouter.post(
       paymentProvider: payment === "cod" ? null : payment === "tabby" ? "tabby" : "moyasar",
       customer,
       items,
+      customerId: currentCustomer(req)?.id ?? null,
       note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
       location: Number.isFinite(body.location?.lat) && Number.isFinite(body.location?.lng) ? { lat: Number(body.location.lat.toFixed(6)), lng: Number(body.location.lng.toFixed(6)) } : null,
       subtotal,

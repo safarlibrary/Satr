@@ -1,8 +1,9 @@
-import { createHash, randomBytes, randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
+import { promisify } from "node:util";
 import { Router } from "express";
 import {
-  addReview, addStockAlert, createCustomerSession, deleteCustomerSession, deleteOtp, findCustomerSession, getCustomer, getOrderByNumber,
-  getOtp, bumpOtp, getProduct, getSettings, listReviews, ordersByPhone, reviewsByPhone, saveCart, saveOtp, upsertCustomer,
+  addReview, addStockAlert, createCustomerSession, deleteCustomerSession, deleteOtp, findCustomerSession, getCustomer, getCustomerByPhone, getOrderByNumber,
+  getOtp, bumpOtp, getPasswordHash, setPasswordHash, ordersForSession, getProduct, getSettings, listReviews, ordersByPhone, reviewsByPhone, saveCart, saveOtp, upsertCustomer,
 } from "../db.js";
 import { ENV } from "../env.js";
 import { getConfig, trackingUrl } from "../integrations/index.js";
@@ -19,9 +20,12 @@ const OTP_TTL = 5 * 60 * 1000;
 export function currentCustomer(req) {
   const token = req.get("x-customer-token");
   if (!token) return null;
-  const id = findCustomerSession(sha256(token));
-  return id ? getCustomer(id) : null;
+  const session = findCustomerSession(sha256(token));
+  const customer = session ? getCustomer(session.customerId) : null;
+  return customer ? { ...customer, verified: session.verified } : null;
 }
+// هل الطلب لهذا العميل؟ (جلسة الرقم السري ما تشوف إلا طلباتها)
+export const ownsOrder = (customer, order) => (customer.verified ? order.customer.phone === customer.phone : order.customerId === customer.id);
 const requireCustomer = (req) => currentCustomer(req) ?? fail(401, "سجّل دخولك برقم جوالك أول");
 
 // ───────── تسجيل الدخول برمز يوصل SMS ─────────
@@ -73,6 +77,70 @@ customerRouter.post("/auth/verify", rateLimit("otp-verify", 20, 15 * 60 * 1000),
   res.json({ token, customer });
 });
 
+// ───────── حساب بالجوال والرقم السري (بدون رمز) ─────────
+const scrypt = promisify(scryptCb);
+async function hashPassword(password) {
+  const salt = randomBytes(16);
+  const key = await scrypt(password, salt, 32);
+  return `${salt.toString("hex")}:${key.toString("hex")}`;
+}
+async function checkPassword(password, stored) {
+  const [salt, key] = String(stored ?? "").split(":");
+  if (!salt || !key) return false;
+  const derived = await scrypt(password, Buffer.from(salt, "hex"), 32);
+  const expected = Buffer.from(key, "hex");
+  return derived.length === expected.length && timingSafeEqual(derived, expected);
+}
+function validPassword(value) {
+  const password = String(value ?? "");
+  if (password.length < 6) fail(400, "الرقم السري لازم يكون ٦ خانات على الأقل");
+  if (password.length > 72) fail(400, "الرقم السري طويل");
+  return password;
+}
+function startSession(customer, verified) {
+  const token = randomBytes(32).toString("base64url");
+  createCustomerSession(sha256(token), customer.id, verified);
+  return token;
+}
+// نحدّ محاولات تخمين الرقم السري لكل رقم جوال (٨ محاولات خاطئة كل ١٥ دقيقة)
+const loginFails = new Map();
+const lockedOut = (phone) => (loginFails.get(phone) ?? []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 8;
+const noteFail = (phone) => loginFails.set(phone, [...(loginFails.get(phone) ?? []).filter((t) => Date.now() - t < 15 * 60 * 1000), Date.now()]);
+
+customerRouter.post(
+  "/auth/register",
+  rateLimit("register", 10, 60 * 60 * 1000),
+  handle(async (req, res) => {
+    if (!isSaudiMobile(req.body?.phone)) fail(400, "رقم الجوال مو صحيح، اكتبه مثل 0536689919");
+    const phone = normalizePhone(req.body.phone);
+    const password = validPassword(req.body?.password);
+    const name = String(req.body?.name ?? "").trim().slice(0, 60);
+    const existing = getCustomerByPhone(phone);
+    if (existing && getPasswordHash(existing.id)) fail(409, "هذا الرقم مسجّل من قبل، سجّل دخولك بالرقم السري");
+    const customer = upsertCustomer(phone, { ...(name ? { name } : {}), login: true });
+    setPasswordHash(customer.id, await hashPassword(password));
+    res.json({ token: startSession(customer, false), customer });
+  }),
+);
+
+customerRouter.post(
+  "/auth/login",
+  rateLimit("login", 30, 15 * 60 * 1000),
+  handle(async (req, res) => {
+    const phone = normalizePhone(req.body?.phone);
+    if (lockedOut(phone)) fail(429, "محاولات كثيرة، انتظر ١٥ دقيقة وجرّب");
+    const customer = getCustomerByPhone(phone);
+    const stored = customer ? getPasswordHash(customer.id) : null;
+    const ok = await checkPassword(String(req.body?.password ?? ""), stored ?? "x:y");
+    if (!customer || !stored || !ok) {
+      noteFail(phone);
+      fail(401, "الجوال أو الرقم السري غلط");
+    }
+    upsertCustomer(phone, { login: true });
+    res.json({ token: startSession(customer, false), customer });
+  }),
+);
+
 customerRouter.post("/auth/logout", (req, res) => {
   const token = req.get("x-customer-token");
   if (token) deleteCustomerSession(sha256(token));
@@ -82,7 +150,7 @@ customerRouter.post("/auth/logout", (req, res) => {
 // ───────── حسابي: الطلبات والتقييمات ─────────
 customerRouter.get("/me", (req, res) => {
   const customer = requireCustomer(req);
-  const orders = ordersByPhone(customer.phone).map((o) => ({
+  const orders = ordersForSession(customer, customer.verified).map((o) => ({
     number: o.number,
     status: o.status,
     paymentMethod: o.paymentMethod,
@@ -96,7 +164,7 @@ customerRouter.get("/me", (req, res) => {
     trackingNumber: o.trackingNumber,
     trackingUrl: trackingUrl(o.carrier, o.trackingNumber),
   }));
-  res.json({ customer, orders, reviews: reviewsByPhone(customer.phone) });
+  res.json({ customer: { ...customer, verified: undefined }, orders, reviews: reviewsByPhone(customer.phone) });
 });
 
 customerRouter.put("/me", (req, res) => {
@@ -119,7 +187,7 @@ customerRouter.post("/reviews", rateLimit("reviews", 20, 60 * 60 * 1000), (req, 
   const rating = Number(req.body?.rating);
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) fail(400, "اختر من نجمة إلى ٥ نجوم");
   const order = getOrderByNumber(String(orderNumber ?? ""));
-  if (!order || order.customer.phone !== customer.phone) fail(404, "الطلب غير موجود");
+  if (!order || !ownsOrder(customer, order)) fail(404, "الطلب غير موجود");
   if (order.status !== "delivered") fail(400, "تقدر تقيّم بعد ما يوصلك الطلب");
   if (!order.items.some((i) => i.id === productId)) fail(400, "المنتج مو في هذا الطلب");
   addReview({ productId, orderNumber: order.number, phone: customer.phone, name: customer.name || order.customer.name, rating, comment: String(comment ?? "").trim().slice(0, 600) });
