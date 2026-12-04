@@ -3,6 +3,7 @@ import { getConfig, trackingUrl } from "./integrations/index.js";
 import * as email from "./integrations/email.js";
 import * as smtp from "./integrations/smtp.js";
 import { formatSar } from "./util.js";
+import { receiptPage } from "./invoice.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const STATUS = { new: "استلمنا طلبك", preparing: "نجهّز طلبك", shipped: "في الطريق", delivered: "وصل", cancelled: "ملغي" };
@@ -72,13 +73,7 @@ export function renderTemplate(template, order) {
   return { subject, text, html };
 }
 
-// صفحة فاتورة كاملة للطباعة
+// صفحة فاتورة كاملة للطباعة (تصميم الإيصال في invoice.js)
 export function invoicePage(order) {
-  const s = getSettings();
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ${esc(order.number)}</title>
-<style>body{font-family:Tahoma,Arial,sans-serif;color:#3b3242;margin:32px;max-width:760px}h1{margin:0 0 4px}small{color:#675e6b}.box{border:2px solid #3b3242;border-radius:14px;padding:16px;margin:16px 0}@media print{button{display:none}}</style></head>
-<body><button onclick="print()" style="float:left;padding:8px 18px;border-radius:10px;border:2px solid #3b3242;background:#fdecaa;font:inherit;cursor:pointer">طباعة</button>
-<h1>${esc(s.storeName)}</h1><small>${esc(s.storeUrl || "")} ${s.officialEmail ? `· ${esc(s.officialEmail)}` : ""}</small>
-<div class="box"><b>فاتورة الطلب ${esc(order.number)}</b><br>${esc(order.customer.name)} · <span dir="ltr">${esc(order.customer.phone)}</span><br>${esc(order.customer.city)}، ${esc(order.customer.district)}، ${esc(order.customer.address)}</div>
-${invoiceTable(order)}</body></html>`;
+  return receiptPage(order);
 }
