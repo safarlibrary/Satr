@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, HandCoins, CreditCard } from "lucide-react";
 import { Receipt } from "../components/receipt/Receipt";
 import { ReceiptPrinter } from "../components/receipt/ReceiptPrinter";
+import { SavePdfButton } from "../components/receipt/SavePdfButton";
 import { ApiError, api } from "../lib/api";
 import { vatNote } from "../../shared/tax";
 import { useStore } from "../lib/store";
@@ -81,6 +82,7 @@ function Request({ code }) {
   );
   return (
     <ReceiptPrinter title="ادفع طلبك" receipt={receipt}>
+      <SavePdfButton name={`safarlibrary-${ref}`} className="btn btn-sm btn-butter justify-center" />
       {r.status === "paid" && (
         <div className="panel !bg-mint p-5 flex items-center gap-3 justify-center font-extrabold text-[18px]">
           <CheckCircle2 aria-hidden="true" /> تم الدفع، شكرًا لك 💚

@@ -3,6 +3,7 @@ import { CreditCard, FlaskConical, Smartphone } from "lucide-react";
 import { Squiggle } from "../components/Decor";
 import { Receipt } from "../components/receipt/Receipt";
 import { ReceiptPrinter } from "../components/receipt/ReceiptPrinter";
+import { SavePdfButton } from "../components/receipt/SavePdfButton";
 import { formatPrice } from "../lib/format";
 
 const KEY = "satr-demo-pay";
@@ -76,6 +77,9 @@ export function DemoPayPage() {
         }
       >
         <div className="grid grid-cols-2 gap-3">
+          <div className="col-span-2 grid">
+            <SavePdfButton name={`safarlibrary-${data.ref}`} />
+          </div>
           <a href="#/shop" className="btn btn-sm justify-center">
             ارجع للمتجر
           </a>
