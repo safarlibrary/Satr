@@ -8,6 +8,7 @@ import {
   listSchoolLists, addLog, saveSettings, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
 } from "../db.js";
 import { ENV } from "../env.js";
+import { usageReport } from "../usage.js";
 import { adminView, carriers, getDefinition, publicConfig, saveConfig, testIntegration, trackingUrl } from "../integrations/index.js";
 import { notifyBackInStock, orderPaid, orderStatusChanged } from "../notify.js";
 import { invoicePage, PLACEHOLDERS, renderTemplate, sendEmail } from "../messages.js";
@@ -408,6 +409,8 @@ adminRouter.delete("/pay-requests/:id", (req, res) => {
   deletePayRequest(req.params.id);
   res.json({ ok: true });
 });
+
+adminRouter.get("/usage", (req, res) => res.json(usageReport()));
 
 adminRouter.get("/visitors", (req, res) => res.json(visitorStats(req.query.days)));
 

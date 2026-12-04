@@ -95,6 +95,10 @@ export function staticApi(c, r) {
     if (o === "GET") return { requests: [], onlineAvailable: false };
     m(501, "روابط الدفع تحتاج السيرفر الحقيقي (النسخة التجريبية ما تحفظها).");
   }
+  if (o === "GET" && g === "/api/admin/usage") {
+    b();
+    return { month: "", monthOut: 0, monthIn: 0, monthRequests: 0, projectedOut: 0, daysLeft: 0, daily: [], storage: { db: 0, uploads: 0, disk: null }, since: null, preview: true };
+  }
   if (o === "GET" && g.startsWith("/api/admin/visitors")) {
     b();
     const days = Number(new URLSearchParams(g.split("?")[1]).get("days")) || 30;

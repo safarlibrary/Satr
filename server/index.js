@@ -13,6 +13,7 @@ import { customerRouter } from "./routes/customer.js";
 import { aiRouter } from "./routes/ai.js";
 import { convertRouter } from "./routes/convert.js";
 import { payRouter } from "./routes/pay.js";
+import { trafficCounter } from "./usage.js";
 import { getSettings } from "./db.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
@@ -20,6 +21,7 @@ import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
 const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
+app.use(trafficCounter);
 // رؤوس حماية: منع تضمين الموقع في إطار (سرقة النقرات)، ومنع الـ plugins وتغيير base، وتحديد الميزات المسموحة
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
