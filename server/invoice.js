@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { getSettings } from "./db.js";
 import { formatSar } from "./util.js";
 
-// فاتورة على شكل إيصال: حافة مسنّنة، خطوط متقطعة، شعار safarlibrary بخط مخطوط، وقطة مشمش فوق في كل فاتورة.
+// فاتورة على شكل إيصال: حافة مسنّنة، خطوط متقطعة، شعار safarlibrary بخط مخطوط، والشخصية (ولد بكاب أخضر) فوق في كل فاتورة.
 // كل شي داخل الصفحة نفسها (الخطوط والصور) عشان تنطبع وتنحفظ بدون إنترنت.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ASSETS = path.join(HERE, "assets/invoice");
@@ -17,7 +17,7 @@ function assets() {
   const face = (weight, file) => `@font-face{font-family:"Baloo Bhaijaan 2";font-weight:${weight};src:url(data:font/woff2;base64,${b64(path.join(FONTS, file))}) format("woff2")}`;
   cache = {
     fonts: [face(400, "baloo-bhaijaan-2-1-400.woff2"), face(700, "baloo-bhaijaan-2-4-700.woff2"), face(800, "baloo-bhaijaan-2-5-800.woff2")].join(""),
-    cat: `data:image/webp;base64,${b64(path.join(ASSETS, "mishmish.webp"))}`,
+    boy: readFileSync(path.join(ASSETS, "boy.svg"), "utf8").replace(/<!--.*?-->/gs, "").replace(/\s+/g, " "),
     wordPath: readFileSync(path.join(ASSETS, "wordmark.path"), "utf8"),
     wordWidth: Number(readFileSync(path.join(ASSETS, "wordmark.meta"), "utf8")),
   };
@@ -66,7 +66,7 @@ header{position:relative;display:flex;align-items:center;justify-content:space-b
 .mark{flex:1;min-width:0}
 .mark svg{display:block;width:100%;height:auto;transform:rotate(-4deg);overflow:visible}
 .mark small{display:block;margin:2px 0 0 6px;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--ink);text-align:left;direction:rtl}
-.cat{width:104px;flex:none;transform:rotate(5deg)}
+.boy{width:118px;flex:none;transform:rotate(3deg)}.boy svg{display:block;width:100%;height:auto}
 .lead{margin:0;font-size:15px;line-height:1.6;font-weight:700;text-align:center}
 .lead b{background:var(--butter);padding:0 6px;border-radius:6px}
 .meta{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:2px 12px;font-size:14px;margin:0}
@@ -100,7 +100,7 @@ footer .mono{font-size:12px;letter-spacing:.04em;display:block;margin:0 auto}
       <svg viewBox="-20 -900 ${a.wordWidth + 60} 1330" role="img" aria-label="safarlibrary"><path d="${a.wordPath}" fill="#3f7963" stroke="#3b3242" stroke-width="26" paint-order="stroke" stroke-linejoin="round"/></svg>
       <small>مكتبة سفر · فاتورة</small>
     </div>
-    <img class="cat" src="${a.cat}" alt="مشمش">
+    <div class="boy" aria-hidden="true">${a.boy}</div>
   </header>
   <hr class="dash">
   <p class="lead">شكرًا لاختيارك <b>مكتبة سفر</b></p>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 212" fill="none" stroke="#2b2438" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <!-- neck + collar -->
+  <path d="M100 170 C100 184 98 192 94 198 L158 198 C156 190 154 182 154 168 Z" fill="#f2c9a0"/>
+  <path d="M40 210 C44 190 70 182 98 180 C112 192 142 192 156 180 C186 182 210 192 214 210 Z" fill="#fdecaa"/>
+  <path d="M98 180 C112 192 142 192 156 180" fill="none"/>
+  <!-- ear -->
+  <path d="M176 104 C192 98 198 118 186 128 C180 132 174 128 174 122" fill="#f2c9a0"/>
+  <path d="M182 108 C186 112 186 118 182 122" stroke-width="3"/>
+  <!-- head -->
+  <path d="M66 96 C56 132 72 176 118 184 C160 190 184 152 182 112 C180 76 156 52 120 52 C92 52 72 68 66 96 Z" fill="#f2c9a0"/>
+  <!-- cheek -->
+  <ellipse cx="82" cy="150" rx="11" ry="7" fill="#f4a3a8" stroke="none" opacity=".75"/>
+  <!-- nose -->
+  <path d="M96 128 C90 138 92 146 104 146" stroke-width="4"/>
+  <!-- goatee -->
+  <path d="M110 178 C114 192 134 192 140 178 C132 183 118 183 110 178 Z" fill="#2b2438"/>
+  <!-- grin -->
+  <path d="M86 156 C98 178 142 182 160 154 C140 162 106 164 86 156 Z" fill="#fff"/>
+  <path d="M100 162 L100 171 M114 164 L114 175 M128 164 L128 175 M142 162 L142 172" stroke-width="3"/>
+  <!-- glasses -->
+  <path d="M74 106 L60 100" stroke-width="4"/>
+  <rect x="72" y="104" width="46" height="30" rx="11" transform="rotate(-4 95 119)" fill="#2b2438"/>
+  <rect x="128" y="106" width="42" height="28" rx="11" transform="rotate(-4 149 120)" fill="#2b2438"/>
+  <path d="M118 112 C122 108 126 108 130 112" stroke-width="4"/>
+  <path d="M170 112 L180 110" stroke-width="4"/>
+  <path d="M82 112 L100 110" stroke="#fff" stroke-width="3" opacity=".8"/>
+  <path d="M136 114 L150 113" stroke="#fff" stroke-width="3" opacity=".8"/>
+  <!-- cap crown -->
+  <path d="M62 100 C54 58 84 26 128 28 C172 30 194 62 188 102 C160 88 96 86 62 100 Z" fill="#3f7963"/>
+  <path d="M128 28 C118 48 116 70 124 90" stroke-width="3"/>
+  <path d="M96 38 C92 56 94 72 100 88" stroke-width="3"/>
+  <circle cx="128" cy="29" r="6" fill="#fdecaa"/>
+  <!-- brim -->
+  <path d="M66 96 C40 92 14 98 4 114 C8 124 36 128 72 122 C84 118 92 112 96 106 Z" fill="#2f5d4b"/>
+  <path d="M18 112 C36 108 56 106 76 108" stroke="#cbe4da" stroke-width="3" opacity=".7"/>
+</svg>
