@@ -20,19 +20,19 @@ export function MapPicker({ city, value, onPick }) {
   const marker = useRef(null);
   const Lref = useRef(null);
   const [status, setStatus] = useState("");
+  const [mapError, setMapError] = useState(false);
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
 
   const place = async (lat, lng) => {
     const L = Lref.current;
-    if (!map.current || !L) return;
-    if (!marker.current) {
+    if (map.current && L && !marker.current) {
       marker.current = L.marker([lat, lng], { draggable: true, icon: pinIcon(L) }).addTo(map.current);
       marker.current.on("dragend", () => {
         const p = marker.current.getLatLng();
         place(p.lat, p.lng);
       });
-    } else marker.current.setLatLng([lat, lng]);
+    } else if (marker.current) marker.current.setLatLng([lat, lng]);
     setStatus("جاري جلب العنوان…");
     try {
       const address = await api(`/api/geo/reverse?lat=${lat}&lng=${lng}`);
@@ -46,17 +46,33 @@ export function MapPicker({ city, value, onPick }) {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")]).then(([mod]) => {
-      if (cancelled || !box.current || map.current) return;
-      const L = mod.default ?? mod;
-      Lref.current = L;
-      const start = value ?? RIYADH;
-      map.current = L.map(box.current, { zoomControl: true, attributionControl: true }).setView([start.lat, start.lng], value ? 16 : 11);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map.current);
-      if (value) marker.current = L.marker([value.lat, value.lng], { draggable: true, icon: pinIcon(L) }).addTo(map.current);
-      map.current.on("click", (e) => place(e.latlng.lat, e.latlng.lng));
-    });
+    let watchdog;
+    Promise.all([import("leaflet"), import("leaflet/dist/leaflet.css")])
+      .then(([mod]) => {
+        if (cancelled || !box.current || map.current) return;
+        const L = mod.default ?? mod;
+        Lref.current = L;
+        const start = value ?? RIYADH;
+        map.current = L.map(box.current, { zoomControl: true, attributionControl: true }).setView([start.lat, start.lng], value ? 16 : 11);
+        let loaded = 0;
+        let failed = 0;
+        const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map.current);
+        tiles.on("tileload", () => {
+          loaded += 1;
+          setMapError(false);
+        });
+        tiles.on("tileerror", () => {
+          failed += 1;
+          if (!loaded && failed >= 3) setMapError(true);
+        });
+        // لو ما وصلت ولا مربع خريطة بعد ٨ ثواني نعتبرها ما اشتغلت
+        watchdog = setTimeout(() => !loaded && setMapError(true), 8000);
+        if (value) marker.current = L.marker([value.lat, value.lng], { draggable: true, icon: pinIcon(L) }).addTo(map.current);
+        map.current.on("click", (e) => place(e.latlng.lat, e.latlng.lng));
+      })
+      .catch(() => !cancelled && setMapError(true));
     return () => {
+      clearTimeout(watchdog);
       cancelled = true;
       map.current?.remove();
       map.current = null;
@@ -83,13 +99,24 @@ export function MapPicker({ city, value, onPick }) {
   const locate = () => {
     if (!navigator.geolocation) return setStatus("جهازك ما يدعم تحديد الموقع");
     setStatus("جاري تحديد موقعك…");
+    let done = false;
+    // لو المتصفح ما رد (مثلًا نافذة الإذن مخفية) ما نخلي الرسالة معلّقة
+    const stuck = setTimeout(() => {
+      if (!done) setStatus("ما وصلنا موقعك. تأكد إن الموقع مسموح للمتصفح، أو اكتب الحي والشارع يدوي.");
+    }, 15000);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
+        done = true;
+        clearTimeout(stuck);
         map.current?.setView([pos.coords.latitude, pos.coords.longitude], 17);
         place(pos.coords.latitude, pos.coords.longitude);
       },
-      () => setStatus("ما قدرنا نحدد موقعك، اضغط على الخريطة بدلها"),
-      { enableHighAccuracy: true, timeout: 10000 },
+      (err) => {
+        done = true;
+        clearTimeout(stuck);
+        setStatus(err?.code === 1 ? "الموقع غير مسموح للمتصفح. فعّله من إعدادات الموقع، أو اكتب الحي والشارع يدوي." : "ما قدرنا نحدد موقعك، اكتب الحي والشارع يدوي.");
+      },
+      { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 },
     );
   };
 
@@ -108,6 +135,11 @@ export function MapPicker({ city, value, onPick }) {
         role="application"
         aria-label="خريطة لتحديد موقع التوصيل"
       />
+      {mapError && (
+        <p role="alert" className="m-0 text-[14px] font-bold text-[#b0354f]">
+          الخريطة ما حمّلت (قد يكون النت ضعيف). تقدر تكمّل بدونها: اكتب الحي والشارع، أو حدّث الصفحة وجرّب.
+        </p>
+      )}
       <p className="m-0 text-[14px] text-ink-soft" aria-live="polite">
         {status || "اضغط على مكان بيتك في الخريطة، ونعبّي الحي والشارع تلقائيًا."}
       </p>
