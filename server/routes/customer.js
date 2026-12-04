@@ -159,6 +159,7 @@ customerRouter.get("/me", (req, res) => {
     total: o.total,
     subtotal: o.subtotal,
     shipping: o.shipping,
+    vat: o.vat ?? 0,
     createdAt: o.createdAt,
     items: o.items,
     carrier: o.carrier,

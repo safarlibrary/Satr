@@ -8,6 +8,9 @@ import { ApiError, api } from "../lib/api";
 import { saveCustomerToken, useAccount } from "../lib/account";
 import { formatPrice } from "../lib/format";
 import { isSaudiMobile } from "../lib/validate";
+import { CreditCard } from "lucide-react";
+import { useStore } from "../lib/store";
+import { canPayOnline, payErrorText, startOnlinePayment } from "../lib/payOrder";
 
 const errorText = (e) => (e instanceof ApiError ? e.message : "صار خطأ، جرّب مرة ثانية.");
 
@@ -226,7 +229,7 @@ function Dashboard({ account }) {
         ) : (
           <div className="grid gap-4">
             {orders.map((o) => (
-              <MyOrder key={o.number} order={o} reviews={reviews} onReviewed={account.reload} />
+              <MyOrder key={o.number} order={o} phone={customer.phone} reviews={reviews} onReviewed={account.reload} />
             ))}
           </div>
         )}
@@ -235,8 +238,18 @@ function Dashboard({ account }) {
   );
 }
 
-function MyOrder({ order, reviews, onReviewed }) {
+function MyOrder({ order, phone, reviews, onReviewed }) {
   const [open, setOpen] = useState(null);
+  const { onlinePayment, demoPayment } = useStore();
+  const [pay, setPay] = useState({ busy: false, error: "" });
+  const payNow = async () => {
+    setPay({ busy: true, error: "" });
+    try {
+      await startOnlinePayment(order, phone, { onlinePayment, demoPayment });
+    } catch (e) {
+      setPay({ busy: false, error: payErrorText(e) });
+    }
+  };
   return (
     <article className="panel p-5 grid gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -261,6 +274,19 @@ function MyOrder({ order, reviews, onReviewed }) {
           </>
         )}
       </p>
+      {canPayOnline(order, { onlinePayment, demoPayment }) && (
+        <div className="grid gap-2 rounded-[18px] border-2 border-ink bg-mint-soft p-4">
+          <p className="m-0 font-bold">وصلك الطلب؟ تقدر تدفع الحين بدل الكاش (مدى أو Apple Pay){!onlinePayment && " · تجريبي"}.</p>
+          <button type="button" className="btn btn-sm btn-pink justify-center" disabled={pay.busy} onClick={payNow}>
+            <CreditCard size={18} aria-hidden="true" /> {pay.busy ? "لحظة…" : `ادفع الآن ${formatPrice(order.total)}`}
+          </button>
+          {pay.error && (
+            <p role="alert" className="m-0 font-bold text-[#b0354f]">
+              {pay.error}
+            </p>
+          )}
+        </div>
+      )}
       <ul className="list-none p-0 m-0 grid gap-2 border-t-2 border-dashed border-ink/20 pt-3">
         {order.items.map((item) => {
           const key = `${item.id}-${item.color ?? ""}`;

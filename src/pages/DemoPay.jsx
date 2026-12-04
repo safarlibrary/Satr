@@ -35,7 +35,9 @@ export function DemoPayPage() {
   const [card, setCard] = useState({ number: "", holder: "", expiry: "", cvv: "" });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => window.scrollTo(0, 0), []);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   if (!data)
     return (

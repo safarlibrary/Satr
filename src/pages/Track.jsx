@@ -6,6 +6,7 @@ import { OrderSummary } from "../components/Order";
 import { CreditCard } from "lucide-react";
 import { ApiError, api } from "../lib/api";
 import { useStore } from "../lib/store";
+import { canPayOnline, payErrorText, startOnlinePayment } from "../lib/payOrder";
 
 export function TrackPage({ prefill: c }) {
   const [r, o] = useState(c ?? "");
@@ -37,23 +38,14 @@ export function TrackPage({ prefill: c }) {
       E(false);
     }
   };
-  const canPay = m && m.status !== "cancelled" && ["cod", "awaiting_payment"].includes(m.paymentStatus) && (onlinePayment || demoPayment);
+  const canPay = m && canPayOnline(m, { onlinePayment, demoPayment });
   const payNow = async () => {
     setPayError("");
-    if (!onlinePayment && demoPayment) {
-      // وضع تجريبي: ما يتغيّر شي في الطلب، نفتح صفحة الدفع التجريبية
-      try {
-        sessionStorage.setItem("satr-demo-pay", JSON.stringify({ lines: m.items.map((i) => ({ name: i.name, color: i.color, qty: i.qty, price: i.price })), customer: { name: "" }, shipping: m.shipping ?? 0, vat: m.vat ?? 0, total: m.total, subtotal: m.subtotal }));
-      } catch {}
-      window.location.hash = "#/demo-pay";
-      return;
-    }
     setPayBusy(true);
     try {
-      const res = await api("/api/orders/pay-online", { method: "POST", json: { number: r.trim(), phone: f.trim() } });
-      window.location.href = res.paymentUrl;
+      await startOnlinePayment(m, f.trim(), { onlinePayment, demoPayment });
     } catch (e) {
-      setPayError(e instanceof ApiError ? e.message : "صار خطأ، جرّب مرة ثانية.");
+      setPayError(payErrorText(e));
       setPayBusy(false);
     }
   };
