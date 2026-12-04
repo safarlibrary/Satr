@@ -37,7 +37,6 @@ const SIZES = [
   { id: 0.11, name: "وسط" },
   { id: 0.16, name: "كبير" },
 ];
-const hexToRgb = (hex, rgb) => rgb(...[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255));
 
 // ترقيم الصفحات + علامة مائية (نصية). النص يُرسم صورة عشان يطلع العربي سليم.
 function Stamp({ mode }) {
@@ -65,7 +64,7 @@ function Stamp({ mode }) {
     const startNum = Math.max(0, Math.floor(Number(start)) || 1);
     setProgress(0);
     try {
-      const { PDFDocument, degrees, rgb } = await loadPdfLib();
+      const { PDFDocument, degrees } = await loadPdfLib();
       const pdf = await PDFDocument.load(file.bytes, { updateMetadata: false });
       const pages = pdf.getPages();
       const digit = (n) => (arabicDigits ? String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]) : String(n));

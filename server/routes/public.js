@@ -242,7 +242,7 @@ publicRouter.post("/school-lists", rateLimit("lists", 10, 10 * 60 * 1000), (req,
 publicRouter.get("/carriers", (req, res) => res.json(carriers().map((c) => c.name)));
 
 // عدّاد الزوار الداخلي (يظهر في لوحة التحكم ← الزوار). ما يحفظ IP، ويتجاهل البوتات.
-publicRouter.post("/track", rateLimit("track", 120, 60_000), (req, res) => {
+publicRouter.post("/track", rateLimit("visit", 120, 60_000), (req, res) => {
   const ua = req.get("user-agent") ?? "";
   if (!isBot(ua)) {
     const b = req.body ?? {};

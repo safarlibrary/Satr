@@ -37,7 +37,7 @@ payRouter.get(
 );
 
 // العميل يختار «استلام يد بيد، الدفع بعد الاستلام»
-payRouter.post("/pay/:code/choose", (req, res) => {
+payRouter.post("/pay/:code/choose", rateLimit("pay-choose", 30, 10 * 60 * 1000), (req, res) => {
   const request = mine(req);
   if (request.status !== "open") fail(400, "ما يمكن تغيير الخيار الحين");
   if (req.body?.mode === "after") {
@@ -48,7 +48,7 @@ payRouter.post("/pay/:code/choose", (req, res) => {
 });
 
 // «وصلني الطلب»: بعدها يظهر له زر الدفع
-payRouter.post("/pay/:code/received", (req, res) => {
+payRouter.post("/pay/:code/received", rateLimit("pay-received", 30, 10 * 60 * 1000), (req, res) => {
   const request = mine(req);
   if (request.status === "paid") return res.json(publicPayRequest(request));
   if (request.status === "cancelled") fail(400, "هذا الطلب ملغي");

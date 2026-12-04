@@ -105,6 +105,9 @@ function startSession(customer, verified) {
 // نحدّ محاولات تخمين الرقم السري لكل رقم جوال (٨ محاولات خاطئة كل ١٥ دقيقة)
 const loginFails = new Map();
 const lockedOut = (phone) => (loginFails.get(phone) ?? []).filter((t) => Date.now() - t < 15 * 60 * 1000).length >= 8;
+setInterval(() => {
+  for (const [phone, times] of loginFails) if (!times.some((t) => Date.now() - t < 15 * 60 * 1000)) loginFails.delete(phone);
+}, 10 * 60 * 1000).unref();
 const noteFail = (phone) => loginFails.set(phone, [...(loginFails.get(phone) ?? []).filter((t) => Date.now() - t < 15 * 60 * 1000), Date.now()]);
 
 customerRouter.post(

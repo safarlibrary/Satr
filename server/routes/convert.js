@@ -48,7 +48,12 @@ convertRouter.post(
   handle(async (req, res) => {
     const bin = await findSoffice();
     if (!bin) fail(503, "التحويل غير متاح حاليًا.");
-    const name = decodeURIComponent(String(req.get("x-file-name") ?? "file")).slice(0, 120);
+    let name = "file";
+    try {
+      name = decodeURIComponent(String(req.get("x-file-name") ?? "file")).slice(0, 120);
+    } catch {
+      fail(400, "اسم الملف غير صحيح.");
+    }
     const ext = path.extname(name).slice(1).toLowerCase();
     if (!EXTENSIONS.has(ext)) fail(400, "نوع الملف غير مدعوم. ارفع Word أو PowerPoint أو Excel.");
     const body = req.body;
@@ -56,8 +61,9 @@ convertRouter.post(
     if (!validSignature(ext, body)) fail(400, "الملف تالف أو ما هو من النوع اللي اخترته.");
     if (busy) fail(503, "فيه تحويل شغّال الحين، جرّب بعد دقيقة.");
     busy = true;
-    const dir = await mkdtemp(path.join(tmpdir(), "satr-convert-"));
+    let dir = null;
     try {
+      dir = await mkdtemp(path.join(tmpdir(), "satr-convert-"));
       const input = path.join(dir, `in.${ext}`);
       await writeFile(input, body);
       await new Promise((resolve, reject) => {
@@ -79,7 +85,7 @@ convertRouter.post(
       fail(error?.killed ? 504 : 422, error?.killed ? "التحويل أخذ وقت طويل. جرّب ملف أصغر." : "ما قدرنا نحوّل هذا الملف.");
     } finally {
       busy = false;
-      await rm(dir, { recursive: true, force: true }).catch(() => {});
+      if (dir) await rm(dir, { recursive: true, force: true }).catch(() => {});
     }
   }),
 );

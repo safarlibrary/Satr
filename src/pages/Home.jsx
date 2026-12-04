@@ -360,17 +360,36 @@ function MishmishVideo() {
       return;
     }
     const o = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const f = () => (o.matches ? r.pause() : void r.play().catch(() => {}));
-    f();
+    let started = false;
+    const f = () => {
+      if (!started) return;
+      if (o.matches) r.pause();
+      else void r.play().catch(() => {});
+    };
+    // الفيديو (٦٠٠ ك.ب) ما ينحمّل إلا لما يقرب من الشاشة
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || started) return;
+        started = true;
+        r.src = mishmishVideo;
+        r.load();
+        f();
+        watch.disconnect();
+      },
+      { rootMargin: "400px" },
+    );
+    watch.observe(r);
     o.addEventListener("change", f);
-    return () => o.removeEventListener("change", f);
+    return () => {
+      watch.disconnect();
+      o.removeEventListener("change", f);
+    };
   }, []);
   return (
     <video
       ref={c}
-      src={mishmishVideo}
       className="block w-full h-auto"
-      autoPlay
+      preload="none"
       muted
       loop
       playsInline

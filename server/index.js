@@ -20,13 +20,22 @@ import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
 const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
-// الصور والملفات المرفوعة تجي كـ data URL، فنسمح بحجم أكبر من الافتراضي
-app.use(express.json({ limit: "12mb" }));
+// رؤوس حماية: منع تضمين الموقع في إطار (سرقة النقرات)، ومنع الـ plugins وتغيير base، وتحديد الميزات المسموحة
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
+  res.setHeader("Permissions-Policy", "geolocation=(self), camera=(), microphone=(), payment=(self), usb=(), bluetooth=()");
+  res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  if (req.secure) res.setHeader("Strict-Transport-Security", "max-age=15552000; includeSubDomains");
   next();
 });
+// حجم الطلب: صغير للجميع، وأكبر فقط للمسارات اللي ترفع صور (data URL)
+const BIG_BODY = [/^\/api\/school-lists$/, /^\/api\/admin\/products\/[^/]+\/image$/];
+const jsonSmall = express.json({ limit: "200kb" });
+const jsonBig = express.json({ limit: "12mb" });
+app.use((req, res, next) => (BIG_BODY.some((re) => re.test(req.path)) ? jsonBig : jsonSmall)(req, res, next));
 
 app.use("/api/admin", adminRouter);
 app.use("/api/payments", paymentsRouter);

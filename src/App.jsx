@@ -8,18 +8,9 @@ import { useStore } from "./lib/store";
 import { CheckoutPage } from "./pages/Checkout";
 import { HomePage } from "./pages/Home";
 import { NotFoundPage } from "./pages/NotFound";
-import { OrderPage } from "./pages/Order";
 import { ProductPage } from "./pages/Product";
-import { SchoolListPage } from "./pages/SchoolList";
 import { ShopPage } from "./pages/Shop";
-import { TrackPage } from "./pages/Track";
 import { ContactPage, ReturnsPage } from "./pages/Info";
-import { AccountPage } from "./pages/Account";
-import { PayPage } from "./pages/Pay";
-import { ReceiptDemo } from "./pages/ReceiptDemo";
-import { DemoPayPage } from "./pages/DemoPay";
-import { PrintPage } from "./pages/Print";
-import { AdminPage } from "./pages/admin/AdminPage";
 
 export function App() {
   const c = useRoute();
@@ -30,11 +21,22 @@ export function App() {
   }, [r]);
   return (
     <Layout route={r}>
-      <Routes path={r} query={new URLSearchParams(o)} />
+      <Suspense fallback={<p className="lead text-center py-20 m-0">جاري التحميل…</p>}>
+        <Routes path={r} query={new URLSearchParams(o)} />
+      </Suspense>
     </Layout>
   );
 }
 
+const AccountPage = lazy(() => import("./pages/Account").then((m) => ({ default: m.AccountPage })));
+const PayPage = lazy(() => import("./pages/Pay").then((m) => ({ default: m.PayPage })));
+const ReceiptDemo = lazy(() => import("./pages/ReceiptDemo").then((m) => ({ default: m.ReceiptDemo })));
+const DemoPayPage = lazy(() => import("./pages/DemoPay").then((m) => ({ default: m.DemoPayPage })));
+const PrintPage = lazy(() => import("./pages/Print").then((m) => ({ default: m.PrintPage })));
+const AdminPage = lazy(() => import("./pages/admin/AdminPage").then((m) => ({ default: m.AdminPage })));
+const TrackPage = lazy(() => import("./pages/Track").then((m) => ({ default: m.TrackPage })));
+const SchoolListPage = lazy(() => import("./pages/SchoolList").then((m) => ({ default: m.SchoolListPage })));
+const OrderPage = lazy(() => import("./pages/Order").then((m) => ({ default: m.OrderPage })));
 const ToolsRouter = lazy(() => import("./pages/tools/ToolsRouter"));
 
 function Routes({ path: c, query: r }) {

@@ -188,7 +188,8 @@ export const getProduct = (id) => rowToProduct(db.prepare("SELECT * FROM product
 // التكلفة للإدارة بس، ما تطلع للزوار
 export function publicProduct(p) {
   if (!p) return p;
-  const { cost, ...rest } = p;
+  const rest = { ...p };
+  delete rest.cost;
   return rest;
 }
 

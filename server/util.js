@@ -18,7 +18,7 @@ export const isSaudiMobile = (phone) => /^05\d{8}$/.test(normalizePhone(phone));
 // 05xxxxxxxx → 9665xxxxxxxx (صيغة واتساب والرسائل)
 export const internationalPhone = (phone) => `966${normalizePhone(phone).replace(/^0/, "")}`;
 
-export const formatSar = (amount) => `${Number(amount).toLocaleString("ar-SA")} ر.س`;
+export const formatSar = (amount) => `${Number(amount).toLocaleString("ar-SA", { minimumFractionDigits: Number.isInteger(Number(amount)) ? 0 : 2, maximumFractionDigits: 2 })} ر.س`;
 
 export function safeEqual(a, b) {
   const x = Buffer.from(String(a));

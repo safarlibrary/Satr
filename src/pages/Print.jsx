@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from "react";
 import { Copy, FileUp, MessageCircle, Printer, ShieldCheck, Truck, Wallet } from "lucide-react";
 import { Squiggle } from "../components/Decor";
 import { Field } from "../components/Field";
-import { DELIVERY } from "../../shared/delivery";
 import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
 

@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 import { ProductArt } from "../../components/Art";
 import { formatPrice } from "../../lib/format";
-import { linkTo } from "../../lib/router";
 import { useStore } from "../../lib/store";
 
 // بطاقة خفيفة آخر كل أداة: ٣ منتجات من الدفاتر والأقلام، بدون نوافذ ولا إزعاج

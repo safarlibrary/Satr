@@ -1,4 +1,5 @@
-export const formatPrice = (c) => `${c.toLocaleString("ar-SA")} ر.س`;
+// أرقام صحيحة بدون كسور، والكسور دايمًا خانتين (١٣١٫١٠ مو ١٣١٫١)
+export const formatPrice = (c) => `${Number(c).toLocaleString("ar-SA", { minimumFractionDigits: Number.isInteger(Number(c)) ? 0 : 2, maximumFractionDigits: 2 })} ر.س`;
 
 export const FREE_SHIPPING_MIN = 150;
 

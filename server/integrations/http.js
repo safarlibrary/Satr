@@ -11,7 +11,7 @@ export async function request(url, { method = "GET", headers = {}, json, body, t
   } catch (error) {
     const host = new URL(url).host;
     if (error?.name === "TimeoutError") throw new Error(`الخدمة (${host}) ما ردّت خلال ${timeout / 1000} ثانية`);
-    throw new Error(`ما قدرنا نتصل بـ ${host} — تأكد إن السيرفر متصل بالإنترنت وإن الرابط صحيح`);
+    throw new Error(`ما قدرنا نتصل بـ ${host} — تأكد إن السيرفر متصل بالإنترنت وإن الرابط صحيح`, { cause: error });
   }
   const text = await response.text();
   let data = null;
