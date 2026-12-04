@@ -55,6 +55,8 @@ function PasswordForm({ mode, setMode, intro }) {
     } catch (err) {
       setError(errorText(err));
       setBusy(false);
+      // الرقم مسجّل من قبل: ننقله لتبويب الدخول وجواله مكتوب
+      if (register && err?.status === 409) setMode("login");
     }
   };
 
