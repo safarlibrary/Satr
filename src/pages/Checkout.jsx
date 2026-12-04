@@ -45,6 +45,7 @@ export function CheckoutPage() {
     clear: o,
     catalog: f,
     onlinePayment: g,
+    demoPayment,
     tabby,
     shipping: { fee: SHIPPING_FEE, freeMin: FREE_SHIPPING_MIN },
     vatRate,
@@ -64,7 +65,7 @@ export function CheckoutPage() {
   // خارج الرياض: شحن ودفع إلكتروني فقط (الدفع عند الاستلام داخل الرياض بس)
   const outside = Boolean(m.city) && !isRiyadh(m.city);
   useEffect(() => {
-    if (outside && h === "cod") E(g ? "online" : tabby ? "tabby" : "cod");
+    if (outside && h === "cod") E(g || demoPayment ? "online" : tabby ? "tabby" : "cod");
   }, [outside]);
   const [z, Q] = useState(false);
   const [Z, O] = useState("");
@@ -134,6 +135,15 @@ export function CheckoutPage() {
     O("");
     Q(true);
     try {
+      if (h === "online" && demoPayment && !g) {
+        // وضع تجريبي: ما ننشئ طلب، نحفظ ملخص السلة ونفتح صفحة الدفع التجريبية
+        const lines = c.map((W) => ({ name: W.product.name, color: W.color, qty: W.qty, price: W.product.price }));
+        try {
+          sessionStorage.setItem("satr-demo-pay", JSON.stringify({ lines, customer: { name: m.name, city: m.city }, shipping: C, vat, total: grandTotal, subtotal: r }));
+        } catch {}
+        window.location.hash = "#/demo-pay";
+        return;
+      }
       const K = await api("/api/orders", {
         method: "POST",
         json: {
@@ -302,13 +312,15 @@ export function CheckoutPage() {
               />
               <PaymentOption
                 checked={h === "online"}
-                disabled={!g}
+                disabled={!g && !demoPayment}
                 onSelect={() => E("online")}
-                title="مدى، Apple Pay، STC Pay"
+                title={g ? "مدى، Apple Pay، STC Pay" : demoPayment ? "مدى، Apple Pay (تجريبي)" : "مدى، Apple Pay، STC Pay"}
                 note={
                   g
                     ? "تنتقل لصفحة الدفع الآمنة وترجع للطلب"
-                    : "الدفع الإلكتروني غير مفعّل حالياً"
+                    : demoPayment
+                      ? "صفحة تجربة: تعبّي بيانات وهمية ويطلع لك فاتورة، بدون خصم"
+                      : "الدفع الإلكتروني غير مفعّل حالياً"
                 }
               />
               {tabby && (

@@ -27,6 +27,7 @@ publicRouter.get("/catalog", (req, res) => {
     ratings: ratingSummary(),
     legal: config.legal,
     onlinePayment: config.onlinePayment,
+    demoPayment: !config.onlinePayment && settings.demoPayments === true,
     tabby: config.tabby,
     tracking: config.tracking,
     shipping: { fee: Number(settings.shippingFee), freeMin: Number(settings.freeShippingMin) },

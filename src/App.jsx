@@ -17,6 +17,7 @@ import { ContactPage, ReturnsPage } from "./pages/Info";
 import { AccountPage } from "./pages/Account";
 import { PayPage } from "./pages/Pay";
 import { ReceiptDemo } from "./pages/ReceiptDemo";
+import { DemoPayPage } from "./pages/DemoPay";
 import { PrintPage } from "./pages/Print";
 import { AdminPage } from "./pages/admin/AdminPage";
 
@@ -68,6 +69,8 @@ function Routes({ path: c, query: r }) {
     return <PrintPage />;
   } else if (c.startsWith("/pay/")) {
     return <PayPage code={decodeURIComponent(c.slice(5))} />;
+  } else if (c === "/demo-pay") {
+    return <DemoPayPage />;
   } else if (c === "/receipt") {
     return <ReceiptDemo />;
   } else if (c === "/account") {

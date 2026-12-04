@@ -100,6 +100,17 @@ export function AdminSettings({ token, onSignOut }) {
           {field("lowStock", "نبّهني إذا المخزون أقل من أو يساوي", { type: "number", min: 0, dir: "ltr" })}
         </section>
 
+        <section className="panel p-6 grid gap-3">
+          <h2 className="m-0 text-[20px] font-extrabold">الدفع التجريبي</h2>
+          <label className="flex items-start gap-3 cursor-pointer">
+            <input type="checkbox" className="mt-1.5 w-5 h-5 accent-[var(--color-leaf)]" checked={form.demoPayments === true} onChange={(e) => setForm({ ...form, demoPayments: e.target.checked })} />
+            <span>
+              <b className="block text-[17px]">فعّل صفحة دفع تجريبية (مدى / Apple Pay)</b>
+              <span className="block text-[14px] text-ink-soft">للتجربة فقط: العميل يعبّي بيانات وهمية ويطلع له فاتورة، بدون إنشاء طلب ولا خصم مبلغ. يتوقف تلقائيًا أول ما تفعّل ميسّر. أطفئه قبل ما تستقبل عملاء حقيقيين.</span>
+            </span>
+          </label>
+        </section>
+
         {message.text && (
           <p role={message.ok ? "status" : "alert"} className={`m-0 font-bold ${message.ok ? "text-leaf" : "text-[#b0354f]"}`}>
             {message.text}

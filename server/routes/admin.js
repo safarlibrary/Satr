@@ -320,6 +320,7 @@ adminRouter.put("/settings", (req, res) => {
     if (!Number.isFinite(n) || n < 0 || n > 30) fail(400, "نسبة الضريبة لازم تكون بين ٠ و٣٠");
     values.vatRate = n;
   }
+  if (body.demoPayments !== undefined) values.demoPayments = body.demoPayments === true || body.demoPayments === "true";
   if (body.supportWhatsapp !== undefined) values.supportWhatsapp = String(body.supportWhatsapp).replace(/[^\d+]/g, "").slice(0, 16);
   for (const key of ["printBwSingle", "printBwDouble", "printColorSingle", "printColorDouble", "printBindWire", "printBindThermal", "printBindStaple"]) {
     if (body[key] === undefined) continue;

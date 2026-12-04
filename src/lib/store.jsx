@@ -138,6 +138,7 @@ export function StoreProvider({ children: c }) {
     return {
       catalog: m,
       onlinePayment: m.status === "ready" && m.onlinePayment,
+      demoPayment: m.status === "ready" && Boolean(m.demoPayment),
       tabby: m.status === "ready" && Boolean(m.tabby),
       ratings: (m.status === "ready" && m.ratings) || {},
       cartId,
