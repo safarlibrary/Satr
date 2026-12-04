@@ -93,8 +93,8 @@ async function checkPassword(password, stored) {
 }
 function validPassword(value) {
   const password = String(value ?? "");
-  if (password.length < 6) fail(400, "الرقم السري لازم يكون ٦ خانات على الأقل");
-  if (password.length > 72) fail(400, "الرقم السري طويل");
+  if (password.length < 6) fail(400, "الرمز السري لازم يكون ٦ خانات على الأقل");
+  if (password.length > 72) fail(400, "الرمز السري طويل");
   return password;
 }
 function startSession(customer, verified) {
@@ -115,8 +115,9 @@ customerRouter.post(
     const phone = normalizePhone(req.body.phone);
     const password = validPassword(req.body?.password);
     const name = String(req.body?.name ?? "").trim().slice(0, 60);
+    if (name.length < 2) fail(400, "اكتب اسمك");
     const existing = getCustomerByPhone(phone);
-    if (existing && getPasswordHash(existing.id)) fail(409, "هذا الرقم مسجّل من قبل، سجّل دخولك بالرقم السري");
+    if (existing && getPasswordHash(existing.id)) fail(409, "هذا الرقم مسجّل من قبل، سجّل دخولك برمزك السري");
     const customer = upsertCustomer(phone, { ...(name ? { name } : {}), login: true });
     setPasswordHash(customer.id, await hashPassword(password));
     res.json({ token: startSession(customer, false), customer });
@@ -134,7 +135,7 @@ customerRouter.post(
     const ok = await checkPassword(String(req.body?.password ?? ""), stored ?? "x:y");
     if (!customer || !stored || !ok) {
       noteFail(phone);
-      fail(401, "الجوال أو الرقم السري غلط");
+      fail(401, "الجوال أو الرمز السري غلط");
     }
     upsertCustomer(phone, { login: true });
     res.json({ token: startSession(customer, false), customer });

@@ -44,8 +44,9 @@ function PasswordForm({ mode, setMode, intro }) {
 
   const submit = async (e) => {
     e.preventDefault();
+    if (register && form.name.trim().length < 2) return setError("اكتب اسمك");
     if (!isSaudiMobile(form.phone)) return setError("رقم الجوال مو صحيح، اكتبه مثل 0536689919");
-    if (form.password.length < 6) return setError("الرقم السري لازم يكون ٦ خانات على الأقل");
+    if (form.password.length < 6) return setError("الرمز السري لازم يكون ٦ خانات على الأقل");
     setBusy(true);
     setError("");
     try {
@@ -68,12 +69,12 @@ function PasswordForm({ mode, setMode, intro }) {
             حساب جديد
           </button>
         </div>
-        <p className="m-0 text-[17px]">{intro ?? (register ? "اكتب جوالك واختر رقم سري، وتصير عندك حساب بدون رمز." : "ادخل بجوالك ورقمك السري.")}</p>
-        {register && <Field id="acc-name" label="الاسم (اختياري)" autoComplete="name" value={form.name} onChange={set("name")} />}
+        <p className="m-0 text-[17px]">{intro ?? (register ? "اكتب اسمك وجوالك واختر رمز سري، وتصير عندك حساب بدون رسائل." : "ادخل بجوالك ورمزك السري.")}</p>
+        {register && <Field id="acc-name" label="الاسم" autoComplete="name" value={form.name} onChange={set("name")} />}
         <Field id="acc-phone" label="رقم الجوال" type="tel" dir="ltr" placeholder="05xxxxxxxx" autoComplete="tel" value={form.phone} onChange={set("phone")} />
-        <Field id="acc-password" label="الرقم السري" type={show ? "text" : "password"} dir="ltr" autoComplete={register ? "new-password" : "current-password"} placeholder={register ? "٦ خانات على الأقل" : ""} value={form.password} onChange={set("password")} />
+        <Field id="acc-password" label="الرمز السري" type={show ? "text" : "password"} dir="ltr" autoComplete={register ? "new-password" : "current-password"} placeholder={register ? "٦ خانات على الأقل" : ""} value={form.password} onChange={set("password")} />
         <label className="flex items-center gap-2 text-[14px] cursor-pointer">
-          <input type="checkbox" className="w-4 h-4 accent-[var(--color-leaf)]" checked={show} onChange={(e) => setShow(e.target.checked)} /> أظهر الرقم السري
+          <input type="checkbox" className="w-4 h-4 accent-[var(--color-leaf)]" checked={show} onChange={(e) => setShow(e.target.checked)} /> أظهر الرمز السري
         </label>
         {error && (
           <p role="alert" className="m-0 font-bold text-[#b0354f]">
@@ -85,7 +86,7 @@ function PasswordForm({ mode, setMode, intro }) {
             {busy ? "لحظة…" : register ? "سجّل حسابي" : "دخول"}
           </button>
           <button type="button" className="bg-transparent border-0 p-0 underline text-[14px] cursor-pointer" onClick={() => setMode("otp")}>
-            نسيت الرقم السري؟ ادخل برمز SMS
+            نسيت الرمز؟ ادخل برمز SMS
           </button>
         </div>
       </form>
