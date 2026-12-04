@@ -236,6 +236,20 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
   }
 }
 
+// التقويم القديم (٢٠٢٦) صار ٢٠٢٧: نصحّح قاعدة موجودة مرة وحدة، ونشيل خصم «السنة قربت تخلص». الرقم المعرّف يبقى عشان الطلبات القديمة.
+{
+  const row = db.prepare("SELECT data FROM products WHERE id = 'calendar-2026'").get();
+  if (row?.data.includes("٢٠٢٦")) {
+    const data = JSON.parse(row.data);
+    data.name = "تقويم مكتبي زهور ٢٠٢٧ (تصميم ثاني)";
+    data.description = "تقويم مكتبي لسنة ٢٠٢٧ بتصميم زهور.";
+    data.details = (data.details ?? []).map((d) => String(d).replace("٢٠٢٦", "٢٠٢٧"));
+    if (data.badge === "خصم") delete data.badge;
+    delete data.oldPrice;
+    db.prepare("UPDATE products SET data = ? WHERE id = 'calendar-2026'").run(JSON.stringify(data));
+  }
+}
+
 // ───────── الطلبات ─────────
 function rowToOrder(row) {
   if (!row) return null;

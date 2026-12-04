@@ -443,18 +443,16 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "calendar-2026",
-    name: "تقويم مكتبي زهور ٢٠٢٦",
+    name: "تقويم مكتبي زهور ٢٠٢٧ (تصميم ثاني)",
     category: "office",
     price: 15,
     art: "calendar",
     tint: "var(--color-butter)",
     image: "calendar-2026.webp",
     description:
-      "تقويم مكتبي لسنة ٢٠٢٦ بتصميم زهور، بسعر مخفّض لأن السنة قربت تخلص.",
-    details: ["سنة ٢٠٢٦", "قاعدة خشب", "تقريبًا ٢٣×١٣ سم"],
+      "تقويم مكتبي لسنة ٢٠٢٧ بتصميم زهور.",
+    details: ["سنة ٢٠٢٧", "قاعدة خشب", "تقريبًا ٢٣×١٣ سم"],
     stock: 15,
-    badge: "خصم",
-    oldPrice: 25,
   },
   {
     id: "notebook-spiral-blue",
