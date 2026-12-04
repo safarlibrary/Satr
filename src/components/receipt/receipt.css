@@ -97,6 +97,31 @@
 .rc-barcode { display: block; width: 78%; height: 44px; margin: 4px auto 6px; }
 .rc-code { display: block; font-size: 12px; letter-spacing: 0.06em; }
 
+/* نسخة مضغوطة: كل الفاتورة تنعرض في شاشة وحدة بدون نزول */
+.rp-compact { padding: 12px 14px 24px; min-height: calc(100svh - 70px); }
+.rp-compact .rp-title { font-size: 22px; margin: 0 0 10px; }
+.rp-compact .rp-sound { top: -2px; width: 36px; height: 36px; }
+.rp-compact .rp-hint { margin: 10px 0 0; font-size: 13px; min-height: 0; }
+.rp-compact .rp-actions { margin-top: 10px; }
+.rp-compact .rc-paper { padding: 20px 18px 38px; }
+.rc-compact .rc-boy { width: 62px; }
+.rc-compact .rc-mark small { font-size: 10px; }
+.rc-compact .rc-dash { margin: 8px 0; }
+.rc-compact .rc-meta { display: flex; flex-wrap: wrap; gap: 2px 16px; }
+.rc-compact .rc-meta > div { font-size: 13px; padding: 0; gap: 6px; }
+.rc-compact .rc-h, .rc-compact .rc-thanks { display: none; }
+.rc-compact .rc-items li { padding: 5px 0; gap: 6px; grid-template-columns: 28px 1fr auto; }
+.rc-compact .rc-t b { font-size: 15px; line-height: 1.3; }
+.rc-compact .rc-t small { font-size: 12px; line-height: 1.3; }
+.rc-compact .rc-p, .rc-compact .rc-n { font-size: 14px; }
+.rc-compact .rc-sum > div { font-size: 14px; padding: 0; }
+.rc-compact .rc-total { margin-top: 6px; padding: 4px 12px; font-size: 18px; box-shadow: 2px 2px 0 var(--color-ink); }
+.rc-compact .rc-stamp { margin-top: 8px; font-size: 14px; padding: 0 12px; }
+.rc-compact .rc-note { margin: 6px 0 0; font-size: 12px; }
+.rc-compact .rc-barcode { height: 30px; margin: 2px auto 4px; }
+.rc-compact .rc-foot, .rc-compact .rc-code { font-size: 11px; }
+.rc-compact .rc-foot { line-height: 1.4; }
+
 @media (prefers-reduced-motion: reduce) {
   .is-printing .rp-front, .is-printing .rp-led { animation: none; }
 }

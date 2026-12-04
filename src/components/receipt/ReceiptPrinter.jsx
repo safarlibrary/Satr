@@ -48,8 +48,9 @@ function createSound() {
 }
 
 // طابعة تطلع الفاتورة: تنزل من الفتحة على دفعات مثل الطابعة الحرارية، ثم تقدر تسحبها لتمزّقها أو تضغط الطابعة تطبعها من جديد.
-export function ReceiptPrinter({ title, receipt, children, ready = true }) {
+export function ReceiptPrinter({ title, receipt, children, ready = true, compact = false }) {
   const paper = useRef(null);
+  const actions = useRef(null);
   const anim = useRef(null);
   const timers = useRef([]);
   const drag = useRef(null);
@@ -69,6 +70,19 @@ export function ReceiptPrinter({ title, receipt, children, ready = true }) {
     anim.current = null;
   };
 
+  // نصغّر الفاتورة (zoom) بقدر ما يلزم عشان تنعرض كاملة مع أزرارها بدون نزول
+  const fit = (el) => {
+    const rc = el.firstElementChild;
+    if (!rc) return;
+    rc.style.zoom = "1";
+    window.scrollTo(0, 0);
+    const top = el.parentElement.getBoundingClientRect().top;
+    const room = window.innerHeight - top - (actions.current?.offsetHeight ?? 0) - 70;
+    const pad = el.offsetHeight - rc.offsetHeight;
+    const z = Math.max(0.62, Math.min(1, (room - pad) / rc.offsetHeight));
+    rc.style.zoom = String(Math.round(z * 100) / 100);
+  };
+
   const print = useCallback(async () => {
     const el = paper.current;
     if (!el) return;
@@ -84,6 +98,7 @@ export function ReceiptPrinter({ title, receipt, children, ready = true }) {
     } catch {
       /* نكمّل */
     }
+    if (compact) fit(el);
     const h = el.offsetHeight + 16;
     setPhase("printing");
     el.style.visibility = "visible";
@@ -190,7 +205,7 @@ export function ReceiptPrinter({ title, receipt, children, ready = true }) {
   };
 
   return (
-    <div className="rp-stage" style={{ "--rp-bg": `url(${background})` }}>
+    <div className={`rp-stage ${compact ? "rp-compact" : ""}`} style={{ "--rp-bg": `url(${background})` }}>
       <div className="rp-inner">
         <button type="button" className="rp-sound" aria-pressed={soundOn} aria-label={soundOn ? "أوقف صوت الطابعة" : "شغّل صوت الطابعة"} onClick={toggleSound}>
           {soundOn ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
@@ -216,7 +231,7 @@ export function ReceiptPrinter({ title, receipt, children, ready = true }) {
         <p className="rp-hint" aria-live="polite">
           {phase === "ready" ? "اسحب الورقة لتحت، أو اضغط الطابعة تطبعها من جديد" : phase === "printing" ? "جاري طباعة فاتورتك…" : ""}
         </p>
-        <div className="rp-actions" inert={phase !== "ready" || undefined}>
+        <div ref={actions} className="rp-actions" inert={phase !== "ready" || undefined}>
           {children}
         </div>
       </div>

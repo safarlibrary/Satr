@@ -19,9 +19,9 @@ function Barcode({ value }) {
 
 // الفاتورة بتصميم الإيصال: شعار safarlibrary + الولد + بنود + إجمالي + باركود.
 // meta: [{label, value, mono}]، items: [{name, sub, price}]، rows: [{label, value}]
-export function Receipt({ meta = [], items = [], rows = [], total, stamp, stampTone = "leaf", note, code, site = "safarlibrary.com" }) {
+export function Receipt({ compact = false, meta = [], items = [], rows = [], total, stamp, stampTone = "leaf", note, code, site = "safarlibrary.com" }) {
   return (
-    <div className="rc">
+    <div className={`rc ${compact ? "rc-compact" : ""}`}>
       <div className="rc-head">
         <div className="rc-mark">
           <svg viewBox={`-20 -900 ${WORD_WIDTH + 60} 1330`} role="img" aria-label="safarlibrary">

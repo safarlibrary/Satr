@@ -60,9 +60,11 @@ export function DemoPayPage() {
     ];
     return (
       <ReceiptPrinter
+        compact
         title="تم الدفع (تجريبي)"
         receipt={
           <Receipt
+            compact
             meta={[...(data.customer.name ? [{ label: "العميل", value: data.customer.name }] : []), { label: "التاريخ", value: day() }, { label: "الرقم", value: data.ref, mono: true }]}
             items={lines}
             rows={rows}
@@ -73,13 +75,13 @@ export function DemoPayPage() {
           />
         }
       >
-        <div className="grid gap-3">
-          <a href="#/shop" className="btn justify-center">
+        <div className="grid grid-cols-2 gap-3">
+          <a href="#/shop" className="btn btn-sm justify-center">
             ارجع للمتجر
           </a>
           <button
             type="button"
-            className="btn btn-paper justify-center"
+            className="btn btn-sm btn-paper justify-center"
             onClick={() => {
               write({ ...data, done: false });
               setData({ ...data, done: false });
