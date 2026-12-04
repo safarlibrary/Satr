@@ -7,7 +7,7 @@ import { formatSar } from "./util.js";
 // فاتورة على شكل إيصال: حافة مسنّنة، خطوط متقطعة، شعار safarlibrary بخط مخطوط، والشخصية (الولد بالكاب) فوق في كل فاتورة.
 // كل شي داخل الصفحة نفسها (الخطوط والصور) عشان تنطبع وتنحفظ بدون إنترنت.
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ASSETS = path.join(HERE, "assets/invoice");
+const ASSETS = path.join(HERE, "../src/assets/brand");
 const FONTS = path.join(HERE, "../src/assets/fonts");
 const b64 = (file) => readFileSync(file).toString("base64");
 
