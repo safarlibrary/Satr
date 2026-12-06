@@ -25,6 +25,8 @@ import { paymentMethods } from "../lib/format";
 import { useStore } from "../lib/store";
 
 import mishmishVideo from "../assets/media/mishmish-polaroid.mp4";
+import guardVideo from "../assets/media/mishmish-guard.mp4";
+import guardPoster from "../assets/media/mishmish-guard-poster.webp";
 
 export function HomePage() {
   const { catalog: c } = useStore();
@@ -352,7 +354,7 @@ function ListNote() {
   );
 }
 
-function MishmishVideo() {
+function MishmishVideo({ src = mishmishVideo, poster, label = "مشمش القطو يمشي داخل صورة بولارويد" }) {
   const c = useRef(null);
   useEffect(() => {
     const r = c.current;
@@ -371,7 +373,7 @@ function MishmishVideo() {
       ([entry]) => {
         if (!entry.isIntersecting || started) return;
         started = true;
-        r.src = mishmishVideo;
+        r.src = src;
         r.load();
         f();
         watch.disconnect();
@@ -384,16 +386,17 @@ function MishmishVideo() {
       watch.disconnect();
       o.removeEventListener("change", f);
     };
-  }, []);
+  }, [src]);
   return (
     <video
       ref={c}
       className="block w-full h-auto"
       preload="none"
+      poster={poster}
       muted
       loop
       playsInline
-      aria-label="مشمش القطو يمشي داخل صورة بولارويد"
+      aria-label={label}
     />
   );
 }
@@ -436,6 +439,12 @@ function About() {
         </button>
         <p className="mt-3 mb-0 text-[15px] text-ink-soft">— فريق سطر</p>
       </div>
+      <figure className="m-0 lg:col-span-2 mx-auto w-full max-w-[760px]">
+        <div className="panel overflow-hidden !rounded-[22px]">
+          <MishmishVideo src={guardVideo} poster={guardPoster} label="مشمش القطو يمشي بين رفوف وصناديق المنتجات كأنه يحرسها" />
+        </div>
+        <figcaption className="text-center text-[17px] font-bold pt-2">مشمش يحرس المنتجات</figcaption>
+      </figure>
     </section>
   );
 }
