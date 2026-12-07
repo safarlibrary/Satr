@@ -11,6 +11,6 @@ export function deliver(cfg, event, data) {
 }
 
 export async function test(cfg) {
-  await deliver(cfg, "ping", { message: "تجربة من متجر سطر" });
+  await deliver(cfg, "ping", { message: "تجربة من متجر سفر" });
   return "انرسل حدث تجريبي (ping) للرابط";
 }

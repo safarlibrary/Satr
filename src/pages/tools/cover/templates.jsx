@@ -7,7 +7,7 @@ export const TEMPLATES = [
   { id: "formal", name: "رسمي" },
   { id: "simple", name: "بسيط" },
   { id: "geo", name: "هندسي" },
-  { id: "play", name: "سطر المرح" },
+  { id: "play", name: "سفر المرح" },
   { id: "classic", name: "كلاسيكي" },
   { id: "dark", name: "أخضر داكن" },
 ];

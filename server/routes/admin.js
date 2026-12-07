@@ -304,7 +304,7 @@ adminRouter.get("/settings", (req, res) => res.json(getSettings()));
 adminRouter.put("/settings", (req, res) => {
   const body = req.body ?? {};
   const values = {};
-  if (body.storeName !== undefined) values.storeName = String(body.storeName).trim().slice(0, 60) || "سطر";
+  if (body.storeName !== undefined) values.storeName = String(body.storeName).trim().slice(0, 60) || "سفر";
   if (body.storeUrl !== undefined) {
     const url = String(body.storeUrl).trim().replace(/\/+$/, "");
     if (url && !/^https?:\/\/[^\s/]+$/.test(url)) fail(400, "رابط الموقع لازم يكون مثل https://satr.sa بدون مسار");

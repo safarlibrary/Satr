@@ -140,6 +140,6 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(ENV.port, () => {
-  console.log(`سطر شغّال على http://localhost:${ENV.port}`);
+  console.log(`سفر شغّال على http://localhost:${ENV.port}`);
   if (!ENV.isProduction) console.log(`لوحة التحكم: http://localhost:${ENV.port}/#/admin — التوكن: ${ENV.adminToken}`);
 });

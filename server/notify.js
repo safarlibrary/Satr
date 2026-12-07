@@ -113,7 +113,7 @@ export function orderStatusChanged(order, previous) {
     run("whatsapp", "order.delivered", (cfg) =>
       cfg.templateDelivered ? whatsapp.sendTemplate(cfg, order.customer.phone, cfg.templateDelivered, [order.customer.name, order.number]) : null,
     );
-    run("sms", "order.delivered", (cfg) => sms.send(cfg, order.customer.phone, `طلبك ${order.number} وصل. شكرًا لك من سطر 💚`));
+    run("sms", "order.delivered", (cfg) => sms.send(cfg, order.customer.phone, `طلبك ${order.number} وصل. شكرًا لك من سفر 💚`));
   }
 }
 

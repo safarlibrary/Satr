@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# تركيب متجر سطر على سيرفر Ubuntu 22.04/24.04 (Lightsail أو أي VPS). شغّله مرة وحدة كـ root:
+# تركيب متجر سفر على سيرفر Ubuntu 22.04/24.04 (Lightsail أو أي VPS). شغّله مرة وحدة كـ root:
 #   curl -fsSL https://raw.githubusercontent.com/safarlibrary/satr/main/deploy/setup-ubuntu.sh | sudo DOMAIN=safarlibrary.com bash
 # يركّب Node 22 وCaddy (HTTPS تلقائي) ويشغّل الموقع كخدمة، وينشئ نسخ احتياطي يومي لقاعدة البيانات.
 set -euo pipefail

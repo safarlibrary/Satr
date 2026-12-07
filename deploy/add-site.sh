@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# يضيف متجر سطر على سيرفر فيه موقع ثاني شغّال (Caddy + Node موجودين). ما يغيّر الموقع الأول.
+# يضيف متجر سفر على سيرفر فيه موقع ثاني شغّال (Caddy + Node موجودين). ما يغيّر الموقع الأول.
 #   curl -fsSL https://raw.githubusercontent.com/safarlibrary/satr/main/deploy/add-site.sh | sudo DOMAIN=safarlibrary.com bash
 set -euo pipefail
 DOMAIN="${DOMAIN:?اكتب الدومين: DOMAIN=safarlibrary.com}"

@@ -1,6 +1,6 @@
 // إعدادات المتجر الافتراضية (تتغيّر من لوحة التحكم ← الإعدادات)
 export const DEFAULT_SETTINGS = {
-  storeName: "سطر",
+  storeName: "سفر",
   storeUrl: "",
   shippingFee: 25,
   freeShippingMin: 150,

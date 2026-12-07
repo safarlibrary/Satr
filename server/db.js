@@ -324,6 +324,10 @@ export function publicStoreInfo() {
   return Object.fromEntries(PUBLIC_SETTING_KEYS.map((k) => [k, s[k]]));
 }
 
+// الاسم القديم «سطر» صار «سفر»: نصحّح الاسم المحفوظ في قاعدة موجودة
+db.prepare("UPDATE settings SET value = ? WHERE key = 'storeName' AND value = ?").run(JSON.stringify("سفر"), JSON.stringify("سطر"));
+db.prepare("UPDATE settings SET value = ? WHERE key = 'senderName' AND value = ?").run(JSON.stringify("سفر"), JSON.stringify("سطر"));
+
 export function getSettings() {
   const rows = db.prepare("SELECT key, value FROM settings").all();
   const saved = Object.fromEntries(rows.map((r) => [r.key, JSON.parse(r.value)]));

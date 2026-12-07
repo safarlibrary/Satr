@@ -102,7 +102,7 @@ export function Footer() {
               <p className="m-0">
                 {"© "}
                 {new Date().getFullYear().toLocaleString("ar-SA", { useGrouping: false })}
-                {" سطر. جميع الحقوق محفوظة."}
+                {" سفر. جميع الحقوق محفوظة."}
               </p>
             </div>
           </div>

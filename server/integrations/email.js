@@ -9,6 +9,6 @@ export const send = (cfg, { to, subject, text, html }) =>
   });
 
 export async function test(cfg) {
-  await send(cfg, { subject: "تجربة بريد متجر سطر", text: "إذا وصلتك هذي الرسالة، فالبريد مربوط صح ✅" });
+  await send(cfg, { subject: "تجربة بريد متجر سفر", text: "إذا وصلتك هذي الرسالة، فالبريد مربوط صح ✅" });
   return `انرسلت رسالة تجريبية إلى ${cfg.ownerEmail}`;
 }

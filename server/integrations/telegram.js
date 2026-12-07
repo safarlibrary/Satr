@@ -8,6 +8,6 @@ export const send = (cfg, text) =>
   });
 
 export async function test(cfg) {
-  await send(cfg, "✅ تم ربط تنبيهات متجر سطر بنجاح");
+  await send(cfg, "✅ تم ربط تنبيهات متجر سفر بنجاح");
   return "وصلت رسالة تجريبية على تيليجرام";
 }

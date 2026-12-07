@@ -87,7 +87,7 @@ export const INTEGRATION_DEFINITIONS = [
     docs: "https://portal.taqnyat.sa",
     fields: [
       { name: "apiKey", label: "مفتاح API (Bearer token)", type: "secret", required: true },
-      { name: "sender", label: "اسم المرسل المعتمد", type: "text", placeholder: "Satr", required: true },
+      { name: "sender", label: "اسم المرسل المعتمد", type: "text", placeholder: "Safar", required: true },
     ],
   },
   {
@@ -179,7 +179,7 @@ export const INTEGRATION_DEFINITIONS = [
       { name: "port", label: "المنفذ (Port)", type: "text", placeholder: "465", default: "465" },
       { name: "user", label: "اسم المستخدم (البريد)", type: "text", placeholder: "you@example.com", required: true },
       { name: "password", label: "كلمة مرور التطبيق", type: "secret", required: true, help: "في Gmail: من إعدادات الأمان ← كلمات مرور التطبيقات، مو كلمة المرور العادية" },
-      { name: "fromName", label: "اسم المرسل", type: "text", placeholder: "سطر" },
+      { name: "fromName", label: "اسم المرسل", type: "text", placeholder: "سفر" },
       { name: "ownerEmail", label: "يوصل التنبيه إلى", type: "text", placeholder: "اتركه فاضي ويوصل لنفس البريد" },
     ],
   },
@@ -191,7 +191,7 @@ export const INTEGRATION_DEFINITIONS = [
     docs: "https://resend.com/api-keys",
     fields: [
       { name: "apiKey", label: "مفتاح ريسند (API Key)", type: "secret", placeholder: "re_…", required: true },
-      { name: "from", label: "المرسل", type: "text", placeholder: "سطر <orders@satr.sa>", help: "لازم يكون من دومين موثّق في Resend", required: true },
+      { name: "from", label: "المرسل", type: "text", placeholder: "سفر <orders@safarlibrary.com>", help: "لازم يكون من دومين موثّق في Resend", required: true },
       { name: "ownerEmail", label: "بريدك (المستلم)", type: "text", placeholder: "you@example.com", required: true },
     ],
   },

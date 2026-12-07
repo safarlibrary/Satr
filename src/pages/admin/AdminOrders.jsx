@@ -157,7 +157,7 @@ export function AdminOrders({ token: c }) {
                   )}
                 <a
                   className="btn btn-sm btn-paper"
-                  href={`https://wa.me/966${E.customer.phone.replace(/^0/, "")}?text=${encodeURIComponent(`هلا ${E.customer.name}، بخصوص طلبك ${E.number} من متجر سطر`)}`}
+                  href={`https://wa.me/966${E.customer.phone.replace(/^0/, "")}?text=${encodeURIComponent(`هلا ${E.customer.name}، بخصوص طلبك ${E.number} من متجر سفر`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

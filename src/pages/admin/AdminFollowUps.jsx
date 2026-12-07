@@ -71,7 +71,7 @@ export function AdminCarts({ token }) {
                 className="btn btn-sm"
                 target="_blank"
                 rel="noopener noreferrer"
-                href={wa(c.phone, `هلا${c.name ? ` ${c.name}` : ""}، شفنا إنك تركت منتجات في سلتك في متجر سطر 🛍️ إذا تحتاج مساعدة نكمّل الطلب معك`)}
+                href={wa(c.phone, `هلا${c.name ? ` ${c.name}` : ""}، شفنا إنك تركت منتجات في سلتك في متجر سفر 🛍️ إذا تحتاج مساعدة نكمّل الطلب معك`)}
                 onClick={() => run(c.id, `/api/admin/carts/${c.id}/reminded`)}
               >
                 ذكّره بالواتساب
@@ -135,7 +135,7 @@ export function AdminAlerts({ token }) {
                     className="btn btn-sm !min-h-9"
                     target="_blank"
                     rel="noopener noreferrer"
-                    href={wa(a.phone, `هلا! «${a.productName}»${a.color ? ` (${a.color})` : ""} رجع متوفر في متجر سطر 🎉`)}
+                    href={wa(a.phone, `هلا! «${a.productName}»${a.color ? ` (${a.color})` : ""} رجع متوفر في متجر سفر 🎉`)}
                     onClick={() => run(a.id, `/api/admin/stock-alerts/${a.id}/notified`)}
                   >
                     بلّغه بالواتساب

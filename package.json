@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "سطر — متجر قرطاسية وأدوات مدرسية",
+  "description": "سفر — متجر قرطاسية وأدوات مدرسية",
   "engines": {
     "node": ">=22.13"
   },

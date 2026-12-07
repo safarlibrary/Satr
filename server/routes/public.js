@@ -127,7 +127,7 @@ publicRouter.post(
       if (payment === "online") {
         const invoice = await moyasar.createInvoice(getConfig("moyasar").values, {
           amount: order.total,
-          description: `طلب ${order.number} من متجر سطر`,
+          description: `طلب ${order.number} من متجر سفر`,
           callbackUrl: `${base}/api/payments/moyasar/callback`,
           successUrl: `${base}/api/payments/moyasar/return?order=${encodeURIComponent(order.number)}`,
           backUrl: `${base}/#/order/${encodeURIComponent(order.number)}`,
@@ -196,7 +196,7 @@ publicRouter.post(
     try {
       const invoice = await moyasar.createInvoice(getConfig("moyasar").values, {
         amount: order.total,
-        description: `طلب ${order.number} من متجر سطر`,
+        description: `طلب ${order.number} من متجر سفر`,
         callbackUrl: `${base}/api/payments/moyasar/callback`,
         successUrl: `${base}/api/payments/moyasar/return?order=${encodeURIComponent(order.number)}`,
         backUrl: `${base}/#/track`,
