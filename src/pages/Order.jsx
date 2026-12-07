@@ -3,6 +3,7 @@ import { track } from "../lib/tracking";
 import { Squiggle } from "../components/Decor";
 import { OrderProgress } from "../components/Order";
 import { api } from "../lib/api";
+import { useStore } from "../lib/store";
 import { OrderReceipt, rememberedPhone } from "../components/receipt/OrderReceipt";
 
 // حدث "شراء" للتحليلات — مرة وحدة لكل طلب (حتى لو العميل حدّث الصفحة)
@@ -65,6 +66,17 @@ export function OrderPage({ number: c }) {
   // الطلب مدفوع وهذا نفس المتصفح اللي سوّاه: نجيب تفاصيله (بالجوال المحفوظ) ونعرض الفاتورة بالطابعة
   const paid = r.status === "ready" && r.order.paymentStatus === "paid";
   const [receipt, setReceipt] = useState(null);
+  const { clear } = useStore();
+  useEffect(() => {
+    // نفضّي السلة فقط بعد ما يتأكد دفع نفس الطلب
+    if (!paid) return;
+    try {
+      if (localStorage.getItem("satr-clear-after") === c) {
+        localStorage.removeItem("satr-clear-after");
+        clear();
+      }
+    } catch {}
+  }, [paid, c]);
   useEffect(() => {
     if (!paid) return;
     const phone = rememberedPhone(c);

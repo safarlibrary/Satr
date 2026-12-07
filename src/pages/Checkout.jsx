@@ -160,12 +160,14 @@ export function CheckoutPage() {
           cartId,
         },
       });
-      o();
       rememberOrder(K.number, m.phone);
       if (K.paymentUrl) {
+        // الدفع الإلكتروني: نبقي السلة لين يتأكد الدفع، عشان لو رجع العميل من صفحة الدفع ما تضيع
+        try { localStorage.setItem("satr-clear-after", K.number); } catch {}
         window.location.href = K.paymentUrl;
         return;
       }
+      o();
       window.location.hash = `#/order/${K.number}`;
     } catch (K) {
       O(K instanceof ApiError ? K.message : "صار خطأ، جرّب مرة ثانية.");
