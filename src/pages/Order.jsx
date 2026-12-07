@@ -78,7 +78,8 @@ export function OrderPage({ number: c }) {
     } catch {}
   }, [paid, c]);
   useEffect(() => {
-    if (!paid) return;
+    // نعرض الفاتورة للطلب المدفوع، وللطلب الإلكتروني اللي ننتظر تأكيد دفعه (بختم «بانتظار تأكيد الدفع»)
+    if (!paid && !pending) return;
     const phone = rememberedPhone(c);
     if (!phone) return;
     let alive = true;
@@ -88,7 +89,7 @@ export function OrderPage({ number: c }) {
     return () => {
       alive = false;
     };
-  }, [paid, c]);
+  }, [paid, pending, c]);
   if (receipt) return <OrderReceipt order={receipt} />;
   return (
     <section className="wrap pt-10 max-w-[640px]">

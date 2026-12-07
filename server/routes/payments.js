@@ -79,6 +79,8 @@ paymentsRouter.post(
 // الرجوع من صفحة الدفع بس يرجّع العميل لموقعنا. ما نعتبر الطلب مدفوع إلا من الـ Webhook (المصدر الوحيد للتأكيد).
 paymentsRouter.get("/tuwaiqpay/return", (req, res) => {
   const order = getOrderByNumber(String(req.query.order ?? "").toUpperCase());
+  // طويق باي ترجّع العميل بعد الدفع الناجح. نسجّله في السجل عشان تتأكد من تطبيقهم وتأكّد الطلب يدويًا لو تأخر الإشعار
+  if (order && order.paymentStatus !== "paid") addLog("tuwaiqpay", "return", true, `العميل رجع من صفحة الدفع للطلب ${order.number} (${order.total} ر.س) وما وصل إشعار التأكيد بعد`);
   res.redirect(`/#/order/${encodeURIComponent(order?.number ?? "")}`);
 });
 paymentsRouter.get("/tuwaiqpay/pay-return", (req, res) => {

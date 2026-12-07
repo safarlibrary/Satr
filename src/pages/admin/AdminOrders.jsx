@@ -142,6 +142,19 @@ export function AdminOrders({ token: c }) {
                   </b>
                   {E.paymentProvider && ` (${E.paymentProvider === "tabby" ? "تابي" : E.paymentProvider === "tuwaiqpay" ? "طويق باي" : "ميسّر"})`}
                 </span>
+                {E.paymentMethod === "online" &&
+                  E.paymentStatus !== "paid" &&
+                  E.status !== "cancelled" && (
+                    <button
+                      className="btn btn-sm btn-butter"
+                      disabled={m === E.id}
+                      onClick={() => {
+                        if (window.confirm("تأكد إن المبلغ وصلك فعلًا في تطبيق طويق باي قبل ما تأكّد.")) h(E.id, `/api/admin/orders/${E.id}/mark-paid`);
+                      }}
+                    >
+                      أكّدت الدفع يدويًا
+                    </button>
+                  )}
                 {E.paymentMethod === "cod" &&
                   E.paymentStatus !== "paid" &&
                   E.status !== "cancelled" && (
