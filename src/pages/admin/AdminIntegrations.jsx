@@ -180,7 +180,7 @@ function IntegrationCard({ integration, token, open, onToggle, onSaved, extra })
   };
 
   return (
-    <article className="panel p-5 grid gap-3 min-w-0">
+    <article className="panel p-5 grid grid-cols-[minmax(0,1fr)] gap-3 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-[19px] font-extrabold">{integration.name}</h3>
@@ -202,7 +202,7 @@ function IntegrationCard({ integration, token, open, onToggle, onSaved, extra })
       </div>
 
       {open && (
-        <form className="grid gap-4 border-t-2 border-dashed border-ink/20 pt-4" onSubmit={save} noValidate>
+        <form className="grid grid-cols-[minmax(0,1fr)] gap-4 border-t-2 border-dashed border-ink/20 pt-4" onSubmit={save} noValidate>
           <label className="flex items-center gap-3 font-bold text-[17px] cursor-pointer">
             <input
               type="checkbox"
@@ -310,9 +310,9 @@ function IntegrationCard({ integration, token, open, onToggle, onSaved, extra })
 function CopyLine({ label, value }) {
   const [copied, setCopied] = useState(false);
   return (
-    <div>
+    <div className="min-w-0">
       <p className="label !mb-1.5">{label}</p>
-      <div className="flex gap-2 items-stretch">
+      <div className="flex gap-2 items-stretch min-w-0">
         <code className="field !min-h-11 min-w-0 flex-1 flex items-center text-[14px] overflow-x-auto whitespace-nowrap" dir="ltr">
           {value}
         </code>
