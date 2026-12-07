@@ -78,7 +78,7 @@ export function AdminIntegrations({ token }) {
             <h2 id={`g-${group}`} className="m-0 mb-4 text-[22px] font-extrabold">
               {title}
             </h2>
-            <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2 lg:items-start">
               {items.map((integration) => (
                 <IntegrationCard
                   key={integration.key}
@@ -180,7 +180,7 @@ function IntegrationCard({ integration, token, open, onToggle, onSaved, extra })
   };
 
   return (
-    <article className="panel p-5 grid gap-3">
+    <article className="panel p-5 grid gap-3 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h3 className="m-0 text-[19px] font-extrabold">{integration.name}</h3>
@@ -313,7 +313,7 @@ function CopyLine({ label, value }) {
     <div>
       <p className="label !mb-1.5">{label}</p>
       <div className="flex gap-2 items-stretch">
-        <code className="field !min-h-11 flex items-center text-[14px] overflow-x-auto whitespace-nowrap" dir="ltr">
+        <code className="field !min-h-11 min-w-0 flex-1 flex items-center text-[14px] overflow-x-auto whitespace-nowrap" dir="ltr">
           {value}
         </code>
         <button
