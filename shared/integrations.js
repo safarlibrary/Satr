@@ -43,6 +43,48 @@ export const INTEGRATION_DEFINITIONS = [
     }),
   },
   {
+    key: "tuwaiqpay",
+    group: "payments",
+    name: "طويق باي",
+    description: "الدفع الإلكتروني: مدى، فيزا، ماستركارد، أمريكان إكسبريس (وApple Pay في صفحة الدفع حسب الجهاز). العميل يدفع في صفحة طويق باي ويرجع لطلبه، والدفع يتأكد من إشعار (Webhook) يوصل من طويق باي. إذا فعّلت طويق باي وميسّر مع بعض، الموقع يستخدم طويق باي.",
+    docs: "https://tuwaiqpay.com.sa",
+    fields: [
+      {
+        name: "mode",
+        label: "وضع التشغيل",
+        type: "select",
+        default: "test",
+        options: [
+          ["test", "تجريبي (UAT)"],
+          ["live", "حقيقي (Production)"],
+        ],
+      },
+      {
+        name: "userNameType",
+        label: "نوع اسم المستخدم",
+        type: "select",
+        default: "MOBILE",
+        options: [
+          ["MOBILE", "رقم جوال"],
+          ["EMAIL", "إيميل"],
+        ],
+      },
+      { section: "live", name: "liveUsername", label: "اسم المستخدم — حقيقي", type: "text", placeholder: "+966500000000", help: "الجوال بصيغة دولية +966… أو الإيميل، حسب النوع" },
+      { section: "live", name: "livePassword", label: "الرقم السري — حقيقي", type: "secret" },
+      { section: "live", name: "liveWebhookSecret", label: "سر الإشعارات — حقيقي", type: "secret", help: "نفس القيمة اللي تعطيها لفريق طويق باي (أو اللي يصدرونها لك) في Webhook" },
+      { section: "test", name: "testUsername", label: "اسم المستخدم — تجريبي", type: "text", placeholder: "+966500000000" },
+      { section: "test", name: "testPassword", label: "الرقم السري — تجريبي", type: "secret" },
+      { section: "test", name: "testWebhookSecret", label: "سر الإشعارات — تجريبي", type: "secret" },
+      { name: "webhookHeader", label: "اسم هيدر السر في الإشعارات", type: "text", default: "x-signature", help: "اتركه x-signature إلا إذا اتفقت مع طويق باي على اسم ثاني" },
+    ],
+    isReady: (v) => Boolean(v.mode === "live" ? v.liveUsername && v.livePassword : v.testUsername && v.testPassword),
+    derive: (v) => ({
+      username: v.mode === "live" ? v.liveUsername : v.testUsername,
+      password: v.mode === "live" ? v.livePassword : v.testPassword,
+      webhookSecret: v.mode === "live" ? v.liveWebhookSecret : v.testWebhookSecret,
+    }),
+  },
+  {
     key: "applepay",
     group: "payments",
     name: "أبل باي وسجلات الدومين",

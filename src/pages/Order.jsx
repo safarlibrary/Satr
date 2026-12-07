@@ -44,6 +44,23 @@ export function OrderPage({ number: c }) {
       f = false;
     };
   }, [c]);
+  // الدفع يتأكد من إشعار يوصل السيرفر، وممكن يتأخر ثواني بعد رجوع العميل: نحدّث الحالة شوي
+  const pending = r.status === "ready" && r.order.paymentMethod === "online" && r.order.paymentStatus === "awaiting_payment";
+  useEffect(() => {
+    if (!pending) return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      api(`/api/orders/${encodeURIComponent(c)}`)
+        .then((g) => {
+          purchased(g);
+          o({ status: "ready", order: g });
+        })
+        .catch(() => {});
+      if (tries >= 20) clearInterval(timer);
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [pending, c]);
   return (
     <section className="wrap pt-10 max-w-[640px]">
       {r.status === "loading" && (

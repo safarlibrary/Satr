@@ -90,6 +90,8 @@ export function AdminIntegrations({ token }) {
                   extra={
                     integration.key === "feed" ? (
                       <CopyLine label="رابط ملف المنتجات" value={data.feedUrl} />
+                    ) : integration.key === "tuwaiqpay" ? (
+                      <CopyLine label="رابط الإشعارات (Webhook) — أرسله لفريق طويق باي مع اسم الهيدر وسر الإشعارات" value={data.tuwaiqWebhookUrl} />
                     ) : integration.key === "moyasar" ? (
                       <CopyLine label="رابط الإشعارات — حطه في لوحة ميسّر ← Webhooks مع نفس سر الإشعارات" value={data.callbackUrl} />
                     ) : null

@@ -8,12 +8,13 @@ import * as moyasar from "./moyasar.js";
 import * as sms from "./sms.js";
 import * as smtp from "./smtp.js";
 import * as tabby from "./tabby.js";
+import * as tuwaiqpay from "./tuwaiqpay.js";
 import * as telegram from "./telegram.js";
 import * as webhook from "./webhook.js";
 import * as whatsapp from "./whatsapp.js";
 
 // اختبار كل تكامل (زر «احفظ واختبر»)
-const TESTS = { moyasar: moyasar.test, tabby: tabby.test, whatsapp: whatsapp.test, sms: sms.test, telegram: telegram.test, smtp: smtp.test, gemini: gemini.test, openai: openai.test, email: email.test, webhook: webhook.test };
+const TESTS = { moyasar: moyasar.test, tuwaiqpay: tuwaiqpay.test, tabby: tabby.test, whatsapp: whatsapp.test, sms: sms.test, telegram: telegram.test, smtp: smtp.test, gemini: gemini.test, openai: openai.test, email: email.test, webhook: webhook.test };
 
 export const INTEGRATIONS = INTEGRATION_DEFINITIONS.map((def) => ({ ...def, test: TESTS[def.key] }));
 
@@ -103,6 +104,13 @@ export function trackingUrl(carrierName, number) {
   return carrier?.url ? carrier.url.replace("{number}", encodeURIComponent(number)) : null;
 }
 
+// بوابة الدفع الإلكتروني المستخدمة: طويق باي إذا مفعّلة، وإلا ميسّر
+export function onlineProvider() {
+  if (getConfig("tuwaiqpay").active) return "tuwaiqpay";
+  if (getConfig("moyasar").active) return "moyasar";
+  return null;
+}
+
 export function publicConfig() {
   const analytics = getConfig("analytics");
   const tracking = analytics.enabled
@@ -115,7 +123,7 @@ export function publicConfig() {
   if (legalValues.freelanceUrl && !/^https:\/\//i.test(legalValues.freelanceUrl)) delete legalValues.freelanceUrl;
   return {
     legal: legalValues,
-    onlinePayment: getConfig("moyasar").active,
+    onlinePayment: Boolean(onlineProvider()),
     tabby: getConfig("tabby").active,
     tracking,
   };

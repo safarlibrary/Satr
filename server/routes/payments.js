@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { getOrderByNumber, getOrderByPaymentRef, updateOrder } from "../db.js";
+import { addLog, getOrderByNumber, getOrderByPaymentRef, updateOrder } from "../db.js";
 import { getConfig } from "../integrations/index.js";
 import * as moyasar from "../integrations/moyasar.js";
 import * as tabby from "../integrations/tabby.js";
-import { orderPaid } from "../notify.js";
+import { orderPaid, payRequestPaid } from "../notify.js";
+import { markPayRequestPaid } from "../payrequests.js";
 import { safeEqual } from "../util.js";
 import { getPayRequestByCode, getPayRequestByRef } from "../payrequests.js";
 import { verifyPayRequest } from "./pay.js";
@@ -70,6 +71,65 @@ paymentsRouter.post(
     if (order) await verifyMoyasar(order);
     const payRequest = typeof invoiceId === "string" ? getPayRequestByRef(invoiceId) : null;
     if (payRequest) await verifyPayRequest(payRequest).catch((e) => console.error(`[moyasar] ${e.message}`));
+    res.json({ ok: true });
+  }),
+);
+
+// ───────── طويق باي ─────────
+// الرجوع من صفحة الدفع بس يرجّع العميل لموقعنا. ما نعتبر الطلب مدفوع إلا من الـ Webhook (المصدر الوحيد للتأكيد).
+paymentsRouter.get("/tuwaiqpay/return", (req, res) => {
+  const order = getOrderByNumber(String(req.query.order ?? "").toUpperCase());
+  res.redirect(`/#/order/${encodeURIComponent(order?.number ?? "")}`);
+});
+paymentsRouter.get("/tuwaiqpay/pay-return", (req, res) => {
+  const request = getPayRequestByCode(String(req.query.code ?? ""));
+  res.redirect(`/#/pay/${encodeURIComponent(request?.code ?? "")}`);
+});
+
+const TUWAIQ_PAID = new Set(["PENDING_SETTLEMENT", "SETTLED"]);
+const sameAmount = (a, b) => Math.round(Number(a) * 100) === Math.round(Number(b) * 100);
+
+// Webhook طويق باي: يوصل لما تندفع فاتورة. نتحقق من السر في الهيدر، ونطابق المعرّفين والمبلغ مع الطلب، ونتعامل معه مرة وحدة
+paymentsRouter.post(
+  "/tuwaiqpay/webhook",
+  handle(async (req, res) => {
+    const { webhookSecret, webhookHeader } = getConfig("tuwaiqpay").values;
+    const header = /^[A-Za-z0-9_-]{1,64}$/.test(String(webhookHeader ?? "").trim()) ? String(webhookHeader).trim() : "x-signature";
+    const got = req.get(header);
+    if (!webhookSecret || typeof got !== "string" || !safeEqual(got, webhookSecret)) {
+      addLog("tuwaiqpay", "webhook", false, "مرفوض: السر في الهيدر غير صحيح أو غير محفوظ");
+      return res.status(401).json({ error: "unauthorized" });
+    }
+    const details = req.body?.transactionDetails;
+    const bill = details?.bill;
+    if (!details || !bill || typeof details.transactionId !== "string") {
+      addLog("tuwaiqpay", "webhook", false, "إشعار بصيغة غير مفهومة");
+      return res.status(400).json({ error: "bad payload" });
+    }
+    if (bill.status !== "PAID" || !TUWAIQ_PAID.has(details.transactionStatus)) {
+      addLog("tuwaiqpay", "webhook", true, `تجاهلنا إشعار حالته ${bill.status}/${details.transactionStatus}`);
+      return res.json({ ok: true });
+    }
+    const ref = `${details.transactionId}:${bill.id}`;
+    const order = getOrderByPaymentRef(ref);
+    const payRequest = order ? null : getPayRequestByRef(ref);
+    const target = order ?? payRequest;
+    if (!target) {
+      addLog("tuwaiqpay", "webhook", false, `ما لقينا طلب للفاتورة ${bill.id}`);
+      return res.json({ ok: true });
+    }
+    const currencyOk = !bill.currency?.code || bill.currency.code === "SAR";
+    if (!sameAmount(bill.amount, target.total) || !currencyOk) {
+      addLog("tuwaiqpay", "webhook", false, `المبلغ ما يطابق (${bill.amount} مقابل ${target.total}) للفاتورة ${bill.id}، ما اعتمدنا الدفع`);
+      return res.json({ ok: true });
+    }
+    if (order) {
+      markPaid(order);
+      addLog("tuwaiqpay", "webhook", true, `دفع الطلب ${order.number}`);
+    } else if (payRequest.status !== "paid") {
+      payRequestPaid(markPayRequestPaid(payRequest, "online"));
+      addLog("tuwaiqpay", "webhook", true, `دفع رابط الدفع ${payRequest.code}`);
+    }
     res.json({ ok: true });
   }),
 );

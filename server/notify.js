@@ -15,7 +15,7 @@ function ownerEmail(event, task) {
 }
 
 const STAGES = { kg: "روضة", primary: "ابتدائي", middle: "متوسط", high: "ثانوي" };
-const PAYMENT = { cod: "عند الاستلام", online: "إلكتروني (ميسّر)", tabby: "تابي" };
+const PAYMENT = { cod: "عند الاستلام", online: "إلكتروني", moyasar: "ميسّر", tuwaiqpay: "طويق باي", tabby: "تابي" };
 
 // يشغّل كل الإرسالات بالخلفية، وأي فشل ينكتب في سجل التكاملات بدون ما يوقف الطلب
 function run(integration, event, task) {

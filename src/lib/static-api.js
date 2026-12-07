@@ -409,7 +409,7 @@ export function staticApi(c, r) {
       return { ok: true, signedOut: true };
     }
     if (o === "GET" && g === "/api/admin/integrations") {
-      return { integrations: previewIntegrations(), logs: [], feedUrl: "https://satr.sa/feed/products.xml", callbackUrl: "https://satr.sa/api/payments/moyasar/webhook" };
+      return { integrations: previewIntegrations(), logs: [], feedUrl: "https://satr.sa/feed/products.xml", callbackUrl: "https://safarlibrary.com/api/payments/moyasar/webhook", tuwaiqWebhookUrl: "https://safarlibrary.com/api/payments/tuwaiqpay/webhook" };
     }
     const it = /^\/api\/admin\/integrations\/(\w+)(\/test)?$/.exec(g);
     if (it) {

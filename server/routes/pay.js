@@ -1,5 +1,7 @@
 import { Router } from "express";
-import { getConfig } from "../integrations/index.js";
+import { getConfig, onlineProvider } from "../integrations/index.js";
+import * as tuwaiqpay from "../integrations/tuwaiqpay.js";
+import { internationalPhone } from "../util.js";
 import * as moyasar from "../integrations/moyasar.js";
 import { payRequestPaid } from "../notify.js";
 import { getPayRequestByCode, markPayRequestPaid, publicPayRequest, updatePayRequest } from "../payrequests.js";
@@ -17,6 +19,8 @@ function mine(req) {
 // نسأل ميسّر مباشرة (ما نصدّق أي بيانات من المتصفح)
 export async function verifyPayRequest(request) {
   if (!request?.paymentRef || request.status === "paid") return request;
+  // مرجع طويق باي (معرّفان بينهم «:») يتأكد من الـ Webhook بس، ما نسأل ميسّر عنه
+  if (request.paymentRef.includes(":") || !getConfig("moyasar").active) return request;
   const invoice = await moyasar.getInvoice(getConfig("moyasar").values, request.paymentRef);
   if (invoice.status === "paid" && invoice.amount === Math.round(request.total * 100) && invoice.currency === "SAR") {
     const updated = markPayRequestPaid(request, "online");
@@ -32,7 +36,7 @@ payRouter.get(
   handle(async (req, res) => {
     let request = mine(req);
     if (request.status !== "paid") request = await verifyPayRequest(request).catch(() => request);
-    res.json({ ...publicPayRequest(request), onlineAvailable: getConfig("moyasar").active });
+    res.json({ ...publicPayRequest(request), onlineAvailable: Boolean(onlineProvider()) });
   }),
 );
 
@@ -65,8 +69,22 @@ payRouter.post(
     if (request.status === "paid") fail(400, "الطلب مدفوع");
     if (request.status === "cancelled") fail(400, "هذا الطلب ملغي");
     if (request.mode === "after" && request.status !== "received") fail(400, "اضغط «وصلني الطلب» بعد ما يوصلك، وبعدها تقدر تدفع");
+    const provider = onlineProvider();
+    if (!provider) fail(503, "الدفع الإلكتروني غير متاح حالياً");
+    if (provider === "tuwaiqpay") {
+      // فاتورة طويق باي تنتهي، فنسوّي جديدة كل مرة. التأكيد من الـ Webhook
+      const base = baseUrl(req);
+      const bill = await tuwaiqpay.createBill(getConfig("tuwaiqpay").values, {
+        amount: request.total,
+        description: request.title,
+        customerName: request.name,
+        customerPhone: `+${internationalPhone(request.phone)}`,
+        redirectUrl: `${base}/api/payments/tuwaiqpay/pay-return?code=${encodeURIComponent(request.code)}`,
+      });
+      updatePayRequest(request.id, { paymentRef: bill.ref });
+      return res.json({ url: bill.url });
+    }
     const moyasarConfig = getConfig("moyasar");
-    if (!moyasarConfig.active) fail(503, "الدفع الإلكتروني غير متاح حالياً");
     const cfg = moyasarConfig.values;
     // لو فيه فاتورة سابقة لسا ما اندفعت نرجّع نفس الرابط
     if (request.paymentRef) {

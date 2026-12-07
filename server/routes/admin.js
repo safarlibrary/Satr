@@ -351,7 +351,7 @@ adminRouter.put("/settings", (req, res) => {
 
 // ───────── التكاملات ─────────
 adminRouter.get("/integrations", (req, res) => {
-  res.json({ integrations: adminView(), logs: listLogs(40), feedUrl: `${baseUrl(req)}/feed/products.xml`, callbackUrl: `${baseUrl(req)}/api/payments/moyasar/webhook` });
+  res.json({ integrations: adminView(), logs: listLogs(40), feedUrl: `${baseUrl(req)}/feed/products.xml`, callbackUrl: `${baseUrl(req)}/api/payments/moyasar/webhook`, tuwaiqWebhookUrl: `${baseUrl(req)}/api/payments/tuwaiqpay/webhook` });
 });
 
 adminRouter.put("/integrations/:key", (req, res) => {

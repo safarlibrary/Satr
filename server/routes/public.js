@@ -3,8 +3,8 @@ import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { Router } from "express";
 import { categories, changeStock, markCartOrdered, publicProduct, ratingSummary, upsertCustomer, publicStoreInfo, getOrderByNumber, getProduct, getSettings, insertOrder, insertSchoolList, listProducts, updateOrder, UPLOADS_DIR } from "../db.js";
-import { carriers, getConfig, publicConfig, trackingUrl } from "../integrations/index.js";
-import * as moyasar from "../integrations/moyasar.js";
+import { carriers, getConfig, onlineProvider, publicConfig, trackingUrl } from "../integrations/index.js";
+import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
 import { orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
@@ -69,7 +69,7 @@ publicRouter.post(
     if (!Array.isArray(body.items) || !body.items.length) fail(400, "السلة فاضية");
     if (body.items.length > 60) fail(400, "الطلب فيه منتجات كثيرة");
     const payment = ["cod", "online", "tabby"].includes(body.payment) ? body.payment : fail(400, "اختر طريقة الدفع");
-    if (payment === "online" && !getConfig("moyasar").active) fail(400, "الدفع الإلكتروني غير مفعّل حالياً، اختر الدفع عند الاستلام.");
+    if (payment === "online" && !onlineProvider()) fail(400, "الدفع الإلكتروني غير مفعّل حالياً، اختر الدفع عند الاستلام.");
     if (payment === "tabby" && !getConfig("tabby").active) fail(400, "تابي غير مفعّل حالياً، اختر طريقة ثانية.");
     const customer = validCustomer(body.customer);
     if (payment === "cod" && !isRiyadh(customer.city)) fail(400, DELIVERY.codOnlyRiyadh);
@@ -107,7 +107,7 @@ publicRouter.post(
       number: orderNumber(),
       paymentMethod: payment === "cod" ? "cod" : "online",
       paymentStatus: payment === "cod" ? "cod" : "awaiting_payment",
-      paymentProvider: payment === "cod" ? null : payment === "tabby" ? "tabby" : "moyasar",
+      paymentProvider: payment === "cod" ? null : payment === "tabby" ? "tabby" : onlineProvider(),
       customer,
       items,
       customerId: currentCustomer(req)?.id ?? null,
@@ -125,16 +125,9 @@ publicRouter.post(
     const base = baseUrl(req);
     try {
       if (payment === "online") {
-        const invoice = await moyasar.createInvoice(getConfig("moyasar").values, {
-          amount: order.total,
-          description: `طلب ${order.number} من متجر سفر`,
-          callbackUrl: `${base}/api/payments/moyasar/callback`,
-          successUrl: `${base}/api/payments/moyasar/return?order=${encodeURIComponent(order.number)}`,
-          backUrl: `${base}/#/order/${encodeURIComponent(order.number)}`,
-          metadata: { order: order.number },
-        });
-        order = updateOrder(order.id, { paymentRef: invoice.id });
-        paymentUrl = invoice.url;
+        const opened = await openOrderPayment(base, order, `${base}/#/order/${encodeURIComponent(order.number)}`);
+        order = updateOrder(order.id, { paymentRef: opened.ref, paymentProvider: opened.provider });
+        paymentUrl = opened.url;
       }
       if (payment === "tabby") {
         const back = (result) => `${base}/api/payments/tabby/return?order=${encodeURIComponent(order.number)}&result=${result}`;
@@ -191,19 +184,12 @@ publicRouter.post(
     if (order.status === "cancelled") fail(400, "هذا الطلب ملغي.");
     if (order.paymentStatus === "paid") fail(400, "الطلب مدفوع من قبل.");
     if (!["cod", "awaiting_payment"].includes(order.paymentStatus)) fail(400, "ما نقدر نفتح الدفع لهذا الطلب.");
-    if (!getConfig("moyasar").active) fail(400, "الدفع الإلكتروني غير مفعّل حالياً، ادفع للمندوب عند الاستلام.");
+    if (!onlineProvider()) fail(400, "الدفع الإلكتروني غير مفعّل حالياً، ادفع للمندوب عند الاستلام.");
     const base = baseUrl(req);
     try {
-      const invoice = await moyasar.createInvoice(getConfig("moyasar").values, {
-        amount: order.total,
-        description: `طلب ${order.number} من متجر سفر`,
-        callbackUrl: `${base}/api/payments/moyasar/callback`,
-        successUrl: `${base}/api/payments/moyasar/return?order=${encodeURIComponent(order.number)}`,
-        backUrl: `${base}/#/track`,
-        metadata: { order: order.number },
-      });
-      order = updateOrder(order.id, { paymentRef: invoice.id, paymentProvider: "moyasar", paymentStatus: "awaiting_payment" });
-      res.json({ paymentUrl: invoice.url });
+      const opened = await openOrderPayment(base, order, `${base}/#/track`);
+      order = updateOrder(order.id, { paymentRef: opened.ref, paymentProvider: opened.provider, paymentStatus: "awaiting_payment" });
+      res.json({ paymentUrl: opened.url });
     } catch (error) {
       console.error(`[payment] ${order.number}: ${error.message}`);
       fail(502, "ما قدرنا نفتح صفحة الدفع، جرّب مرة ثانية أو ادفع للمندوب.");

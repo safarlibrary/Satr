@@ -140,7 +140,7 @@ export function AdminOrders({ token: c }) {
                         ? "مدفوع"
                         : "بانتظار الدفع"}
                   </b>
-                  {E.paymentProvider && ` (${E.paymentProvider === "tabby" ? "تابي" : "ميسّر"})`}
+                  {E.paymentProvider && ` (${E.paymentProvider === "tabby" ? "تابي" : E.paymentProvider === "tuwaiqpay" ? "طويق باي" : "ميسّر"})`}
                 </span>
                 {E.paymentMethod === "cod" &&
                   E.paymentStatus !== "paid" &&
