@@ -24,8 +24,7 @@ import { Puzzle } from "../components/Puzzle";
 import { paymentMethods } from "../lib/format";
 import { useStore } from "../lib/store";
 
-import mishmishVideo from "../assets/media/mishmish-polaroid.mp4";
-import guardVideo from "../assets/media/mishmish-guard.mp4";
+import mishmishVideo from "../assets/media/mishmish-guard.mp4";
 import guardPoster from "../assets/media/mishmish-guard-poster.webp";
 
 export function HomePage() {
@@ -354,7 +353,7 @@ function ListNote() {
   );
 }
 
-function MishmishVideo({ src = mishmishVideo, poster, label = "مشمش القطو يمشي داخل صورة بولارويد" }) {
+function MishmishVideo({ src = mishmishVideo, poster = guardPoster, label = "مشمش القطو يمشي بين رفوف وصناديق المنتجات كأنه يحرسها" }) {
   const c = useRef(null);
   useEffect(() => {
     const r = c.current;
@@ -390,7 +389,7 @@ function MishmishVideo({ src = mishmishVideo, poster, label = "مشمش القط
   return (
     <video
       ref={c}
-      className="block w-full h-auto"
+      className="block w-full h-auto mix-blend-multiply"
       preload="none"
       poster={poster}
       muted
@@ -405,15 +404,17 @@ function About() {
   const [c, r] = useState(false);
   return (
     <section className="wrap pt-16 grid gap-8 lg:grid-cols-2 lg:items-center">
-      <figure className="m-0 mx-auto w-[min(72vw,300px)] -rotate-[4deg] relative">
-        <span
-          className="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-mint/80 border border-ink/20 rotate-[3deg] z-10"
-          aria-hidden="true"
-        />
+      <figure className={c ? "m-0 mx-auto w-[min(72vw,300px)] -rotate-[4deg] relative" : "m-0 mx-auto w-full max-w-[560px]"}>
         {c ? (
-          <div className="bg-card border-2 border-ink rounded-[10px] shadow-[6px_6px_0_var(--color-ink)] p-3">
-            <Puzzle onDone={() => r(false)} />
-          </div>
+          <>
+            <span
+              className="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-mint/80 border border-ink/20 rotate-[3deg] z-10"
+              aria-hidden="true"
+            />
+            <div className="bg-card border-2 border-ink rounded-[10px] shadow-[6px_6px_0_var(--color-ink)] p-3">
+              <Puzzle onDone={() => r(false)} />
+            </div>
+          </>
         ) : (
           <MishmishVideo />
         )}
@@ -439,12 +440,6 @@ function About() {
         </button>
         <p className="mt-3 mb-0 text-[15px] text-ink-soft">— فريق سطر</p>
       </div>
-      <figure className="m-0 lg:col-span-2 mx-auto w-full max-w-[760px]">
-        <div className="panel overflow-hidden !rounded-[22px]">
-          <MishmishVideo src={guardVideo} poster={guardPoster} label="مشمش القطو يمشي بين رفوف وصناديق المنتجات كأنه يحرسها" />
-        </div>
-        <figcaption className="text-center text-[17px] font-bold pt-2">مشمش يحرس المنتجات</figcaption>
-      </figure>
     </section>
   );
 }
