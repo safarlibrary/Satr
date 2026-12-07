@@ -157,6 +157,7 @@ publicRouter.post("/orders/track", rateLimit("track", 30, 10 * 60 * 1000), (req,
   if (!order || order.customer.phone !== normalizePhone(phone)) fail(404, "ما لقينا طلب بهذا الرقم والجوال");
   res.json({
     number: order.number,
+    customerName: order.customer.name,
     status: order.status,
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,

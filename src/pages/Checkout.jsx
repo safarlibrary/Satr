@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { rememberOrder } from "../components/receipt/OrderReceipt";
 import { ProductArt } from "../components/Art";
 import { SleepingCat } from "../components/Cat";
 import { CatalogState } from "../components/CatalogState";
@@ -160,6 +161,7 @@ export function CheckoutPage() {
         },
       });
       o();
+      rememberOrder(K.number, m.phone);
       if (K.paymentUrl) {
         window.location.href = K.paymentUrl;
         return;

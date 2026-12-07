@@ -6,6 +6,7 @@ import { OrderSummary } from "../components/Order";
 import { CreditCard } from "lucide-react";
 import { ApiError, api } from "../lib/api";
 import { useStore } from "../lib/store";
+import { rememberOrder } from "../components/receipt/OrderReceipt";
 import { canPayOnline, payErrorText, startOnlinePayment } from "../lib/payOrder";
 
 export function TrackPage({ prefill: c }) {
@@ -101,6 +102,17 @@ export function TrackPage({ prefill: c }) {
       {m && (
         <div className="mt-8">
           <OrderSummary order={m} />
+          {m.paymentStatus === "paid" && (
+            <div className="mt-5 text-center">
+              <a
+                href={`#/order/${encodeURIComponent(m.number)}`}
+                className="btn btn-paper justify-center"
+                onClick={() => rememberOrder(m.number, f.trim())}
+              >
+                عرض الفاتورة وحفظها PDF
+              </a>
+            </div>
+          )}
           {canPay && (
             <div className="panel mt-5 p-5 grid gap-3 text-center">
               <p className="m-0 font-bold text-[17px]">وصلك الطلب؟ تقدر تدفع الحين بدل الكاش.</p>

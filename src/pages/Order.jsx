@@ -3,6 +3,7 @@ import { track } from "../lib/tracking";
 import { Squiggle } from "../components/Decor";
 import { OrderProgress } from "../components/Order";
 import { api } from "../lib/api";
+import { OrderReceipt, rememberedPhone } from "../components/receipt/OrderReceipt";
 
 // حدث "شراء" للتحليلات — مرة وحدة لكل طلب (حتى لو العميل حدّث الصفحة)
 function purchased(order) {
@@ -61,6 +62,22 @@ export function OrderPage({ number: c }) {
     }, 4000);
     return () => clearInterval(timer);
   }, [pending, c]);
+  // الطلب مدفوع وهذا نفس المتصفح اللي سوّاه: نجيب تفاصيله (بالجوال المحفوظ) ونعرض الفاتورة بالطابعة
+  const paid = r.status === "ready" && r.order.paymentStatus === "paid";
+  const [receipt, setReceipt] = useState(null);
+  useEffect(() => {
+    if (!paid) return;
+    const phone = rememberedPhone(c);
+    if (!phone) return;
+    let alive = true;
+    api("/api/orders/track", { method: "POST", json: { number: c, phone } })
+      .then((full) => alive && setReceipt(full))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [paid, c]);
+  if (receipt) return <OrderReceipt order={receipt} />;
   return (
     <section className="wrap pt-10 max-w-[640px]">
       {r.status === "loading" && (
