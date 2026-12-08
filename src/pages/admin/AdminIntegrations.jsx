@@ -125,7 +125,7 @@ export function AdminIntegrations({ token }) {
                 <span className="text-ink-soft text-[13px]" dir="ltr">
                   {new Date(log.at).toLocaleString("ar-SA", { dateStyle: "short", timeStyle: "short" })}
                 </span>
-                {!log.ok && <span className="basis-full text-[13px] text-[#b0354f] break-all" dir="auto">{log.message}</span>}
+                {log.message && <span className={`basis-full text-[13px] break-all ${log.ok ? "text-ink-soft" : "text-[#b0354f]"}`} dir="auto">{log.message}</span>}
               </li>
             ))}
           </ul>

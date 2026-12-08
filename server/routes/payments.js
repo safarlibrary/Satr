@@ -89,7 +89,8 @@ paymentsRouter.get("/tuwaiqpay/pay-return", (req, res) => {
   res.redirect(`/#/pay/${encodeURIComponent(request?.code ?? "")}`);
 });
 
-const TUWAIQ_PAID = new Set(["PENDING_SETTLEMENT", "SETTLED"]);
+// الفاتورة «PAID» هي المرجع. حالة العملية تختلف حسب طريقة الدفع (بطاقة، محفظة طويق باي...)، فنرفض فقط الحالات الفاشلة الصريحة
+const TUWAIQ_FAILED = new Set(["FAILED", "DECLINED", "REJECTED", "CANCELLED", "CANCELED", "VOIDED", "VOID", "REFUNDED", "REVERSED", "EXPIRED"]);
 const sameAmount = (a, b) => Math.round(Number(a) * 100) === Math.round(Number(b) * 100);
 
 // Webhook طويق باي: يوصل لما تندفع فاتورة. نتحقق من السر في الهيدر، ونطابق المعرّفين والمبلغ مع الطلب، ونتعامل معه مرة وحدة
@@ -109,7 +110,7 @@ paymentsRouter.post(
       addLog("tuwaiqpay", "webhook", false, "إشعار بصيغة غير مفهومة");
       return res.status(400).json({ error: "bad payload" });
     }
-    if (bill.status !== "PAID" || !TUWAIQ_PAID.has(details.transactionStatus)) {
+    if (String(bill.status).toUpperCase() !== "PAID" || TUWAIQ_FAILED.has(String(details.transactionStatus ?? "").toUpperCase())) {
       addLog("tuwaiqpay", "webhook", true, `تجاهلنا إشعار حالته ${bill.status}/${details.transactionStatus}`);
       return res.json({ ok: true });
     }
@@ -128,7 +129,7 @@ paymentsRouter.post(
     }
     if (order) {
       markPaid(order);
-      addLog("tuwaiqpay", "webhook", true, `دفع الطلب ${order.number}`);
+      addLog("tuwaiqpay", "webhook", true, `دفع الطلب ${order.number} (${bill.status}/${details.transactionStatus})`);
     } else if (payRequest.status !== "paid") {
       payRequestPaid(markPayRequestPaid(payRequest, "online"));
       addLog("tuwaiqpay", "webhook", true, `دفع رابط الدفع ${payRequest.code}`);
