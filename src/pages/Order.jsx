@@ -47,7 +47,18 @@ export function OrderPage({ number: c }) {
     };
   }, [c]);
   // الدفع يتأكد من إشعار يوصل السيرفر، وممكن يتأخر ثواني بعد رجوع العميل: نحدّث الحالة شوي
-  const pending = r.status === "ready" && r.order.paymentMethod === "online" && r.order.paymentStatus === "awaiting_payment";
+  const unpaidOnline = r.status === "ready" && r.order.paymentMethod === "online" && r.order.paymentStatus === "awaiting_payment";
+  // رجع من طويق باي (بعد الدفع الناجح) وننتظر تأكيد الإشعار. اللي ما رجع منها ما دفع: ما نعرض له فاتورة.
+  const pending = unpaidOnline && Boolean(r.order.paymentReturned);
+  const notPaid = unpaidOnline && !r.order.paymentReturned;
+  useEffect(() => {
+    // الدفع ما اكتمل (انرفض أو انقطع): نرجّعه لصفحة تعبئة البيانات وبياناته محفوظة
+    if (!notPaid) return;
+    try {
+      sessionStorage.setItem("satr-pay-failed", String(Date.now()));
+    } catch {}
+    window.location.hash = "#/checkout";
+  }, [notPaid]);
   useEffect(() => {
     if (!pending) return;
     let tries = 0;
@@ -73,6 +84,7 @@ export function OrderPage({ number: c }) {
     try {
       if (localStorage.getItem("satr-clear-after") === c) {
         localStorage.removeItem("satr-clear-after");
+        localStorage.removeItem("satr-checkout-v1");
         clear();
       }
     } catch {}

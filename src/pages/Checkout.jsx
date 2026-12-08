@@ -39,6 +39,21 @@ function validateAddress(c) {
   return r;
 }
 
+const CHECKOUT_KEY = "satr-checkout-v1";
+function readSavedCheckout() {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHECKOUT_KEY) || "null");
+    return v && typeof v === "object" ? v : {};
+  } catch {
+    return {};
+  }
+}
+export function clearSavedCheckout() {
+  try {
+    localStorage.removeItem(CHECKOUT_KEY);
+  } catch {}
+}
+
 export function CheckoutPage() {
   const {
     lines: c,
@@ -53,6 +68,7 @@ export function CheckoutPage() {
     cartId,
     syncCartContact,
   } = useStore();
+  const saved = readSavedCheckout();
   const [m, b] = useState({
     name: "",
     phone: "",
@@ -60,9 +76,10 @@ export function CheckoutPage() {
     city: "",
     district: "",
     address: "",
+    ...(saved.m ?? {}),
   });
   const [S, y] = useState({});
-  const [h, E] = useState("cod");
+  const [h, E] = useState(saved.h === "online" || saved.h === "tabby" ? saved.h : "cod");
   // خارج الرياض: شحن ودفع إلكتروني فقط (الدفع عند الاستلام داخل الرياض بس)
   const outside = Boolean(m.city) && !isRiyadh(m.city);
   useEffect(() => {
@@ -70,8 +87,23 @@ export function CheckoutPage() {
   }, [outside]);
   const [z, Q] = useState(false);
   const [Z, O] = useState("");
-  const [note, setNote] = useState("");
-  const [location, setLocation] = useState(null);
+  const [note, setNote] = useState(saved.note ?? "");
+  const [location, setLocation] = useState(saved.location ?? null);
+  // لو رجع من صفحة دفع ما اكتملت: نعلمه ونقوله إن بياناته محفوظة
+  const [payFailed] = useState(() => {
+    try {
+      // نقرأ الوقت بدون ما نمسحه (الصفحة ممكن تنرسم مرتين)، ونعتبره صالح دقيقة
+      return Date.now() - Number(sessionStorage.getItem("satr-pay-failed") || 0) < 60_000;
+    } catch {
+      return false;
+    }
+  });
+  // نحفظ بيانات الطلب أول بأول عشان ما تضيع لو انقطع الدفع
+  useEffect(() => {
+    try {
+      localStorage.setItem(CHECKOUT_KEY, JSON.stringify({ m, h, note, location }));
+    } catch {}
+  }, [m, h, note, location]);
   // العميل المسجّل: نعبّي اسمه وجواله وبريده تلقائيًا
   const account = useAccount();
   useEffect(() => {
@@ -168,6 +200,7 @@ export function CheckoutPage() {
         window.location.href = K.paymentUrl;
         return;
       }
+      clearSavedCheckout();
       o();
       window.location.hash = `#/order/${K.number}`;
     } catch (K) {
@@ -181,6 +214,11 @@ export function CheckoutPage() {
         <h1 className="section-title !text-[36px]">إتمام الطلب</h1>
         <Squiggle />
       </div>
+      {payFailed && (
+        <p role="alert" className="panel mt-6 mb-0 p-4 font-bold text-center">
+          ما اكتمل الدفع، وما انسحب منك شي. بياناتك محفوظة، تأكد منها وجرّب الدفع من جديد.
+        </p>
+      )}
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
         <form
           id="checkout-form"

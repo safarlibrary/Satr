@@ -80,6 +80,7 @@ paymentsRouter.post(
 paymentsRouter.get("/tuwaiqpay/return", (req, res) => {
   const order = getOrderByNumber(String(req.query.order ?? "").toUpperCase());
   // طويق باي ترجّع العميل بعد الدفع الناجح. نسجّله في السجل عشان تتأكد من تطبيقهم وتأكّد الطلب يدويًا لو تأخر الإشعار
+  if (order && order.paymentStatus !== "paid") updateOrder(order.id, { paymentReturnedAt: new Date().toISOString() });
   if (order && order.paymentStatus !== "paid") addLog("tuwaiqpay", "return", true, `العميل رجع من صفحة الدفع للطلب ${order.number} (${order.total} ر.س) وما وصل إشعار التأكيد بعد`);
   res.redirect(`/#/order/${encodeURIComponent(order?.number ?? "")}`);
 });

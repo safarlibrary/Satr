@@ -92,6 +92,8 @@ addColumn("orders", "customer_id", "INTEGER");
 addColumn("orders", "location", "TEXT");
 // بصمة رمز المطالبة: الطلب كضيف يرجع لحساب العميل لو سجّل دخوله من نفس المتصفح اللي طلب منه
 addColumn("orders", "claim_hash", "TEXT");
+// رجع العميل من صفحة البوابة (طويق باي ترجّعه بعد الدفع الناجح فقط). ما يعني إن الدفع تأكد.
+addColumn("orders", "payment_returned_at", "TEXT");
 addColumn("orders", "vat", "REAL NOT NULL DEFAULT 0");
 
 db.exec(`
@@ -274,6 +276,7 @@ function rowToOrder(row) {
     stockReleased: row.stock_released === 1,
     note: row.note ?? "",
     customerId: row.customer_id ?? null,
+    paymentReturned: Boolean(row.payment_returned_at),
     location: row.location ? JSON.parse(row.location) : null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
@@ -313,7 +316,7 @@ export function insertOrder(order) {
   return getOrder(Number(result.lastInsertRowid));
 }
 
-const ORDER_COLUMNS = { status: "status", paymentStatus: "payment_status", paymentRef: "payment_ref", carrier: "carrier", trackingNumber: "tracking_number", stockReleased: "stock_released" };
+const ORDER_COLUMNS = { status: "status", paymentStatus: "payment_status", paymentRef: "payment_ref", carrier: "carrier", trackingNumber: "tracking_number", stockReleased: "stock_released", paymentReturnedAt: "payment_returned_at" };
 export function updateOrder(id, changes) {
   const entries = Object.entries(changes).filter(([k]) => ORDER_COLUMNS[k]);
   if (!entries.length) return getOrder(id);

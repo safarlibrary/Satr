@@ -203,7 +203,7 @@ publicRouter.post(
 publicRouter.get("/orders/:number", (req, res) => {
   const order = getOrderByNumber(String(req.params.number).toUpperCase());
   if (!order) fail(404, "ما لقينا طلب بهذا الرقم");
-  res.json({ number: order.number, status: order.status, paymentStatus: order.paymentStatus, paymentMethod: order.paymentMethod, total: order.total, createdAt: order.createdAt });
+  res.json({ number: order.number, status: order.status, paymentStatus: order.paymentStatus, paymentMethod: order.paymentMethod, paymentReturned: order.paymentReturned, total: order.total, createdAt: order.createdAt });
 });
 
 publicRouter.post("/school-lists", rateLimit("lists", 10, 10 * 60 * 1000), (req, res) => {
