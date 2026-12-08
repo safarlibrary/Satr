@@ -14,7 +14,8 @@ import { aiRouter } from "./routes/ai.js";
 import { convertRouter } from "./routes/convert.js";
 import { payRouter } from "./routes/pay.js";
 import { trafficCounter } from "./usage.js";
-import { getSettings } from "./db.js";
+import { getOrderByInvoiceToken, getSettings } from "./db.js";
+import { invoicePage } from "./messages.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
 
@@ -34,7 +35,7 @@ app.use((req, res, next) => {
   next();
 });
 // حجم الطلب: صغير للجميع، وأكبر فقط للمسارات اللي ترفع صور (data URL)
-const BIG_BODY = [/^\/api\/school-lists$/, /^\/api\/admin\/products\/[^/]+\/image$/];
+const BIG_BODY = [/^\/api\/school-lists$/, /^\/api\/admin\/orders\/\d+\/invoice-image$/, /^\/api\/admin\/products\/[^/]+\/image$/];
 const jsonSmall = express.json({ limit: "200kb" });
 const jsonBig = express.json({ limit: "12mb" });
 app.use((req, res, next) => (BIG_BODY.some((re) => re.test(req.path)) ? jsonBig : jsonSmall)(req, res, next));
@@ -54,6 +55,31 @@ app.get("/.well-known/apple-developer-merchantid-domain-association", (req, res)
   const { active, values } = getConfig("applepay");
   if (!active) return res.status(404).send("Not found");
   res.type("text/plain").send(values.association.trim());
+});
+
+// فاتورة الطلب برابط سري (يرسله المسؤول بالواتساب): الصفحة نفسها فاتورة قابلة للطباعة، وصورتها للمعاينة في الشات
+const INVOICE_TOKEN = /^[A-Za-z0-9_-]{20,40}$/;
+app.get("/invoice/:token.jpg", (req, res) => {
+  const { token } = req.params;
+  const file = path.join(UPLOADS_DIR, "invoices", `${token}.jpg`);
+  if (!INVOICE_TOKEN.test(token) || !getOrderByInvoiceToken(token) || !existsSync(file)) return res.status(404).send("Not found");
+  res.set("Cache-Control", "private, max-age=300").sendFile(file);
+});
+app.get("/invoice/:token", (req, res) => {
+  const { token } = req.params;
+  const order = INVOICE_TOKEN.test(token) ? getOrderByInvoiceToken(token) : null;
+  if (!order) return res.status(404).type("text/plain").send("الفاتورة غير موجودة");
+  const image = `${baseUrl(req)}/invoice/${token}.jpg`;
+  const title = `فاتورة طلبك ${order.number} من ${getSettings().storeName}`;
+  const head = [
+    `<meta name="robots" content="noindex,nofollow">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:title" content="${escapeHtml(title)}">`,
+    `<meta property="og:image" content="${escapeHtml(image)}">`,
+    `<meta property="og:image:type" content="image/jpeg">`,
+    `<title>${escapeHtml(title)}</title>`,
+  ].join("");
+  res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }).type("html").send(invoicePage(order).replace("</head>", `${head}</head>`));
 });
 
 // صور المنتجات المرفوعة من لوحة التحكم (ملفات قوائم المدارس خاصة وما تنعرض هنا)

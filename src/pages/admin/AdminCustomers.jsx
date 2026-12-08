@@ -3,6 +3,7 @@ import { ORDER_STATUS } from "../../components/Order";
 import { api } from "../../lib/api";
 import { formatPrice } from "../../lib/format";
 import { useAdminData } from "./useAdminData";
+import { invoiceMessage, prepareInvoiceLink, whatsappLink } from "./whatsappInvoice";
 
 const date = (iso) => new Date(iso).toLocaleDateString("ar-SA", { year: "numeric", month: "short", day: "numeric" });
 
@@ -69,7 +70,7 @@ export function AdminCustomers({ token }) {
               <ul className="list-none p-0 m-0 grid gap-3">
                 {c.orders.length === 0 && <li className="text-ink-soft">سجّل وما طلب لين الحين.</li>}
                 {c.orders.map((o) => (
-                  <CustomerOrder key={o.id} token={token} order={o} email={c.email} />
+                  <CustomerOrder key={o.id} token={token} order={o} customer={c} />
                 ))}
               </ul>
               </div>
@@ -132,7 +133,7 @@ function PasswordReset({ token, customer }) {
   );
 }
 
-function CustomerOrder({ token, order, email }) {
+function CustomerOrder({ token, order, customer }) {
   const [compose, setCompose] = useState(false);
   return (
     <li className="grid gap-2">
@@ -144,12 +145,53 @@ function CustomerOrder({ token, order, email }) {
           {compose ? "إغلاق" : "فاتورة ورسائل"}
         </button>
       </div>
-      {compose && <MessageComposer token={token} order={{ ...order, customer: { email } }} />}
+      {compose && <MessageComposer token={token} order={{ ...order, customer: { email: customer.email, phone: customer.phone, name: customer.name } }} />}
     </li>
   );
 }
 
-// إرسال رسالة بالبريد من القوالب لطلب معيّن
+// إرسال الفاتورة بالواتساب يدويًا: نجهّز صورتها برابط سري أول ما ينفتح الصندوق، والزر يفتح محادثة العميل والرسالة مكتوبة
+function WhatsAppInvoice({ token, order }) {
+  const phone = order.customer?.phone;
+  const [link, setLink] = useState({ status: phone ? "busy" : "nophone", url: "" });
+  useEffect(() => {
+    if (!phone) return;
+    let alive = true;
+    prepareInvoiceLink(token, order.id)
+      .then((url) => alive && setLink({ status: "ready", url }))
+      .catch(() => alive && setLink({ status: "error", url: "" }));
+    return () => {
+      alive = false;
+    };
+  }, [token, order.id, phone]);
+  if (!phone) return null;
+  const text = invoiceMessage({ name: order.customer?.name, number: order.number, url: link.url });
+  return (
+    <div className="grid gap-2 min-w-0 border-t-2 border-dashed border-ink/25 pt-3">
+      <span className="label !mb-0">واتساب العميل</span>
+      <div className="rounded-xl bg-card border border-ink/20 p-3 text-[14px] whitespace-pre-line [overflow-wrap:anywhere]" dir="auto">
+        {text}
+      </div>
+      {link.status === "error" && (
+        <p className="m-0 text-[14px] font-bold text-[#b0354f]">ما قدرنا نجهّز صورة الفاتورة، الرسالة بتنرسل بدون رابطها.</p>
+      )}
+      {link.status === "busy" ? (
+        <button className="btn btn-sm justify-self-start" disabled>
+          نجهّز صورة الفاتورة…
+        </button>
+      ) : (
+        <a className="btn btn-sm justify-self-start" href={whatsappLink(phone, text)} target="_blank" rel="noopener noreferrer">
+          أرسل بالواتساب
+        </a>
+      )}
+      <p className="m-0 text-[13px] text-ink-soft">
+        يفتح محادثة الرقم <span dir="ltr">{phone}</span> والرسالة جاهزة، وصورة الفاتورة تطلع معاينة فوق الرابط. الرابط سري وخاص بهذا الطلب.
+      </p>
+    </div>
+  );
+}
+
+// إرسال رسالة بالبريد من القوالب لطلب معيّن، أو الفاتورة بالواتساب
 export function MessageComposer({ token, order }) {
   const { data } = useAdminData("/api/admin/templates", token);
   const [templateId, setTemplateId] = useState("");
@@ -179,7 +221,7 @@ export function MessageComposer({ token, order }) {
   };
 
   return (
-    <div className="rounded-[18px] border-2 border-ink bg-mint-soft p-4 grid gap-3">
+    <div className="rounded-[18px] border-2 border-ink bg-mint-soft p-4 grid gap-3 min-w-0 grid-cols-1">
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="grid gap-1.5">
           <span className="label !mb-0">نوع الرسالة</span>
@@ -199,7 +241,7 @@ export function MessageComposer({ token, order }) {
       {preview && (
         <div className="rounded-xl bg-card border border-ink/20 p-3 text-[14px] max-h-64 overflow-y-auto">
           <b className="block mb-1">{preview.subject}</b>
-          <div className="whitespace-pre-line">{preview.text}</div>
+          <div className="whitespace-pre-line [overflow-wrap:anywhere]">{preview.text}</div>
         </div>
       )}
       {state.text && <p className={`m-0 font-bold text-[15px] ${state.ok ? "text-leaf" : "text-[#b0354f]"}`}>{state.text}</p>}
@@ -211,6 +253,7 @@ export function MessageComposer({ token, order }) {
           افتح الفاتورة للطباعة
         </button>
       </div>
+      <WhatsAppInvoice token={token} order={order} />
     </div>
   );
 }

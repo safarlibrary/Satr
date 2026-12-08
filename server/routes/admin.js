@@ -5,7 +5,7 @@ import { Router } from "express";
 import {
   categories, changeStock, deleteAlert, deleteCart, deleteReview, deleteTemplate, getTemplate, listAbandonedCarts, listCustomers, getCustomerByPhone, upsertCustomer, setPasswordHash, deleteSessionsOfCustomer, listReviews,
   listStockAlerts, listTemplates, markAlertNotified, markCartReminded, saveTemplate, setReviewHidden, findDevice, insertDevice, listDevices, revokeDevice, getOrder, getProduct, getSchoolList, getSettings, insertProduct, listLogs, listOrders, listProducts,
-  listSchoolLists, addLog, saveSettings, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
+  listSchoolLists, addLog, invoiceTokenFor, saveSettings, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
 } from "../db.js";
 import { ENV } from "../env.js";
 import { usageReport } from "../usage.js";
@@ -594,6 +594,17 @@ adminRouter.post(
     res.json({ ok: true });
   }),
 );
+
+// صورة الفاتورة (تنرسم في متصفح المسؤول) تنحفظ برابط عام سري، عشان تطلع معاينتها في الواتساب تحت رسالة العميل
+adminRouter.post("/orders/:id/invoice-image", (req, res) => {
+  const order = getOrder(Number(req.params.id)) ?? fail(404, "الطلب غير موجود");
+  const parsed = parseDataUrl(req.body?.file, ["image/jpeg"]);
+  if (!parsed) fail(400, "الصورة لازم تكون JPG");
+  if (parsed.buffer.length > 3 * 1024 * 1024) fail(400, "الصورة أكبر من 3 ميجا");
+  const token = invoiceTokenFor(order.id, () => randomBytes(16).toString("base64url"));
+  writeFileSync(path.join(UPLOADS_DIR, "invoices", `${token}.jpg`), parsed.buffer);
+  res.json({ url: `${baseUrl(req)}/invoice/${token}` });
+});
 
 adminRouter.get("/orders/:id/invoice", (req, res) => {
   const order = getOrder(Number(req.params.id)) ?? fail(404, "الطلب غير موجود");

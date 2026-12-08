@@ -10,6 +10,7 @@ mkdirSync(ENV.dataDir, { recursive: true });
 export const UPLOADS_DIR = path.join(ENV.dataDir, "uploads");
 mkdirSync(path.join(UPLOADS_DIR, "products"), { recursive: true });
 mkdirSync(path.join(UPLOADS_DIR, "school-lists"), { recursive: true });
+mkdirSync(path.join(UPLOADS_DIR, "invoices"), { recursive: true });
 
 // قاعدة بيانات SQLite — ملف واحد satr.db داخل DATA_DIR. انسخه احتياطيًا وتكون محتفظ بكل شي.
 export const db = new DatabaseSync(path.join(ENV.dataDir, "satr.db"));
@@ -94,6 +95,8 @@ addColumn("orders", "location", "TEXT");
 addColumn("orders", "claim_hash", "TEXT");
 // رجع العميل من صفحة البوابة (طويق باي ترجّعه بعد الدفع الناجح فقط). ما يعني إن الدفع تأكد.
 addColumn("orders", "payment_returned_at", "TEXT");
+// رابط عام للفاتورة (يرسله المسؤول للعميل بالواتساب): رمز عشوائي طويل ما ينخمّن
+addColumn("orders", "invoice_token", "TEXT");
 addColumn("orders", "vat", "REAL NOT NULL DEFAULT 0");
 
 db.exec(`
@@ -286,6 +289,15 @@ function rowToOrder(row) {
 export const listOrders = () => db.prepare("SELECT * FROM orders ORDER BY id DESC").all().map(rowToOrder);
 export const getOrder = (id) => rowToOrder(db.prepare("SELECT * FROM orders WHERE id = ?").get(id));
 export const getOrderByNumber = (number) => rowToOrder(db.prepare("SELECT * FROM orders WHERE number = ?").get(number));
+export const getOrderByInvoiceToken = (token) => rowToOrder(db.prepare("SELECT * FROM orders WHERE invoice_token = ?").get(token));
+export function invoiceTokenFor(orderId, makeToken) {
+  const row = db.prepare("SELECT invoice_token FROM orders WHERE id = ?").get(orderId);
+  if (!row) return null;
+  if (row.invoice_token) return row.invoice_token;
+  const token = makeToken();
+  db.prepare("UPDATE orders SET invoice_token = ? WHERE id = ?").run(token, orderId);
+  return token;
+}
 export const getOrderByPaymentRef = (ref) => rowToOrder(db.prepare("SELECT * FROM orders WHERE payment_ref = ?").get(ref));
 
 // يربط طلبات الضيف بحساب العميل: لازم رمز المطالبة (يثبت إنه نفس المتصفح) وتطابق الجوال. الرمز يُستخدم مرة وحدة.
