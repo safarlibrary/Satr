@@ -43,7 +43,7 @@ const PAGES = {
 export default function ToolsRouter({ path }) {
   const Page = PAGES[path.replace(/\/+$/, "")] ?? NotFound;
   return (
-    <Suspense fallback={<p className="lead text-center py-20 m-0">جاري تحميل الأداة…</p>}>
+    <Suspense fallback={<div className="min-h-[100svh] grid place-items-start justify-items-center pt-24"><p className="lead m-0">جاري تحميل الأداة…</p></div>}>
       <Page />
     </Suspense>
   );

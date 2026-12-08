@@ -13,7 +13,7 @@ const BADGE_COLORS = {
   "الأكثر طلبًا": "var(--color-mint)",
 };
 
-export function ProductCard({ product: c }) {
+export function ProductCard({ product: c, priority = false }) {
   const { add: r, ratings } = useStore();
   const rating = ratings[c.id];
   const [o, f] = useState(false);
@@ -46,7 +46,7 @@ export function ProductCard({ product: c }) {
           aria-label={c.name}
           tabIndex={-1}
         >
-          <ProductGallery product={c} />
+          <ProductGallery product={c} priority={priority} />
           {c.badge && (
             <span
               className="tag absolute top-3 right-3 max-w-[60%] !text-[13px] !whitespace-normal leading-snug text-center -rotate-3"

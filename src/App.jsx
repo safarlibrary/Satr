@@ -21,7 +21,7 @@ export function App() {
   }, [r]);
   return (
     <Layout route={r}>
-      <Suspense fallback={<p className="lead text-center py-20 m-0">جاري التحميل…</p>}>
+      <Suspense fallback={<Loading />}>
         <Routes path={r} query={new URLSearchParams(o)} />
       </Suspense>
     </Layout>
@@ -39,12 +39,21 @@ const SchoolListPage = lazy(() => import("./pages/SchoolList").then((m) => ({ de
 const OrderPage = lazy(() => import("./pages/Order").then((m) => ({ default: m.OrderPage })));
 const ToolsRouter = lazy(() => import("./pages/tools/ToolsRouter"));
 
+// مكان الانتظار يحجز ارتفاع الشاشة عشان الفوتر ما يقفز لما توصل الصفحة
+function Loading() {
+  return (
+    <div className="min-h-[100svh] grid place-items-start justify-items-center pt-24">
+      <p className="lead m-0">جاري التحميل…</p>
+    </div>
+  );
+}
+
 function Routes({ path: c, query: r }) {
   const { categories: o } = useStore();
   // أدوات الطالب: تنحمّل بس لما يفتحها الطالب
   if (isToolsPath(c)) {
     return (
-      <Suspense fallback={<p className="lead text-center py-20 m-0">جاري التحميل…</p>}>
+      <Suspense fallback={<Loading />}>
         <ToolsRouter path={c} />
       </Suspense>
     );

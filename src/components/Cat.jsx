@@ -24,6 +24,8 @@ export function Cat({
         src={catImage}
         alt=""
         className="block w-full h-full"
+        fetchPriority="high"
+        decoding="async"
         draggable={false}
       />
       <svg

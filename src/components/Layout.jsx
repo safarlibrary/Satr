@@ -6,7 +6,9 @@ import { TopLoader } from "./TopLoader";
 import { useStore } from "../lib/store";
 
 export function Layout({ route: c, children: r }) {
-  const { panel: o } = useStore();
+  const { panel: o, catalog } = useStore();
+  // لين يوصل الكتالوج نحجز ارتفاع الشاشة عشان الفوتر ما يقفز من الأعلى للأسفل لما يظهر المحتوى
+  const loading = catalog?.status !== "ready";
   return (
     <>
       <div
@@ -26,7 +28,7 @@ export function Layout({ route: c, children: r }) {
           تخطَّ إلى المحتوى
         </a>
         <Header route={c} />
-        <main id="main" tabIndex={-1} className="outline-none">
+        <main id="main" tabIndex={-1} className={`outline-none${loading ? " min-h-[100svh]" : ""}`}>
           <TopLoader route={c} />
           {r}
         </main>
