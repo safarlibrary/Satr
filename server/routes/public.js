@@ -1,4 +1,4 @@
-import { randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { Router } from "express";
@@ -103,6 +103,7 @@ publicRouter.post(
     const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     const shipping = subtotal >= Number(settings.freeShippingMin) ? 0 : Number(settings.shippingFee);
     const vat = vatAmount(subtotal + shipping, settings.vatRate);
+    const claimToken = randomBytes(24).toString("base64url");
     let order = insertOrder({
       number: orderNumber(),
       paymentMethod: payment === "cod" ? "cod" : "online",
@@ -111,6 +112,7 @@ publicRouter.post(
       customer,
       items,
       customerId: currentCustomer(req)?.id ?? null,
+      claimHash: currentCustomer(req) ? null : createHash("sha256").update(claimToken).digest("hex"),
       note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",
       location: Number.isFinite(body.location?.lat) && Number.isFinite(body.location?.lng) ? { lat: Number(body.location.lat.toFixed(6)), lng: Number(body.location.lng.toFixed(6)) } : null,
       subtotal,
@@ -147,7 +149,7 @@ publicRouter.post(
     // نحفظ العميل (اسمه وبريده) عشان يطلع في قسم العملاء
     upsertCustomer(customer.phone, { name: customer.name, ...(customer.email ? { email: customer.email } : {}) });
     orderCreated(order);
-    res.json({ number: order.number, total: order.total, paymentUrl });
+    res.json({ number: order.number, total: order.total, paymentUrl, ...(order.customerId ? {} : { claimToken }) });
   }),
 );
 

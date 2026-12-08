@@ -37,3 +37,31 @@ export function useAccount() {
   }, []);
   return { ...state, reload: load, logout };
 }
+
+// ───── ربط طلبات الضيف بالحساب ─────
+// كل طلب كضيف يرجع برمز مطالبة سرّي نحفظه في هذا المتصفح بس. لما العميل يسجّل أو يدخل من نفس المتصفح
+// نرسل الرموز للسيرفر، وهو يربط الطلبات بحسابه بشرط تطابق الجوال. من جوال ثاني ما يلقى الرمز فما يتربط شي.
+const CLAIMS_KEY = "satr-claims";
+const CLAIM_TTL = 90 * 24 * 60 * 60 * 1000;
+export function readClaims() {
+  try {
+    const list = JSON.parse(localStorage.getItem(CLAIMS_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((c) => c?.number && c?.token && Date.now() - c.at < CLAIM_TTL) : [];
+  } catch {
+    return [];
+  }
+}
+export function addClaim(number, token) {
+  if (!number || !token) return;
+  try {
+    const list = readClaims().filter((c) => c.number !== number);
+    list.push({ number, token, at: Date.now() });
+    localStorage.setItem(CLAIMS_KEY, JSON.stringify(list.slice(-20)));
+  } catch {}
+}
+export function dropClaims(numbers) {
+  try {
+    const gone = new Set(numbers ?? []);
+    localStorage.setItem(CLAIMS_KEY, JSON.stringify(readClaims().filter((c) => !gone.has(c.number))));
+  } catch {}
+}

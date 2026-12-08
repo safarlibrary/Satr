@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual
 import { promisify } from "node:util";
 import { Router } from "express";
 import {
-  addReview, addStockAlert, createCustomerSession, deleteCustomerSession, deleteOtp, findCustomerSession, getCustomer, getCustomerByPhone, getOrderByNumber,
+  addReview, addStockAlert, claimOrders, createCustomerSession, deleteCustomerSession, deleteOtp, findCustomerSession, getCustomer, getCustomerByPhone, getOrderByNumber,
   getOtp, bumpOtp, getPasswordHash, setPasswordHash, ordersForSession, getProduct, getSettings, listReviews, ordersByPhone, reviewsByPhone, saveCart, saveOtp, upsertCustomer,
 } from "../db.js";
 import { ENV } from "../env.js";
@@ -123,7 +123,7 @@ customerRouter.post(
     if (existing && getPasswordHash(existing.id)) fail(409, "هذا الرقم مسجّل من قبل، سجّل دخولك برمزك السري");
     const customer = upsertCustomer(phone, { ...(name ? { name } : {}), login: true });
     setPasswordHash(customer.id, await hashPassword(password));
-    res.json({ token: startSession(customer, false), customer });
+    res.json({ token: startSession(customer, false), customer, claimed: claimOrders(customer, req.body?.claims, sha256, safeEqual) });
   }),
 );
 
@@ -141,7 +141,7 @@ customerRouter.post(
       fail(401, "الجوال أو الرمز السري غلط");
     }
     upsertCustomer(phone, { login: true });
-    res.json({ token: startSession(customer, false), customer });
+    res.json({ token: startSession(customer, false), customer, claimed: claimOrders(customer, req.body?.claims, sha256, safeEqual) });
   }),
 );
 

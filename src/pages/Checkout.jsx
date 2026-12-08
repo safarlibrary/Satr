@@ -10,7 +10,7 @@ import { formatPrice } from "../lib/format";
 import { track } from "../lib/tracking";
 import { useStore } from "../lib/store";
 import { isSaudiMobile } from "../lib/validate";
-import { useAccount } from "../lib/account";
+import { addClaim, useAccount } from "../lib/account";
 import { DELIVERY, isRiyadh } from "../../shared/delivery";
 import { vatAmount, vatNote, round2 } from "../../shared/tax";
 import { MapPicker } from "../components/MapPicker";
@@ -161,6 +161,7 @@ export function CheckoutPage() {
         },
       });
       rememberOrder(K.number, m.phone);
+      addClaim(K.number, K.claimToken);
       if (K.paymentUrl) {
         // الدفع الإلكتروني: نبقي السلة لين يتأكد الدفع، عشان لو رجع العميل من صفحة الدفع ما تضيع
         try { localStorage.setItem("satr-clear-after", K.number); } catch {}

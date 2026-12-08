@@ -90,6 +90,8 @@ function addColumn(table, column, type) {
 addColumn("orders", "note", "TEXT");
 addColumn("orders", "customer_id", "INTEGER");
 addColumn("orders", "location", "TEXT");
+// بصمة رمز المطالبة: الطلب كضيف يرجع لحساب العميل لو سجّل دخوله من نفس المتصفح اللي طلب منه
+addColumn("orders", "claim_hash", "TEXT");
 addColumn("orders", "vat", "REAL NOT NULL DEFAULT 0");
 
 db.exec(`
@@ -283,14 +285,31 @@ export const getOrder = (id) => rowToOrder(db.prepare("SELECT * FROM orders WHER
 export const getOrderByNumber = (number) => rowToOrder(db.prepare("SELECT * FROM orders WHERE number = ?").get(number));
 export const getOrderByPaymentRef = (ref) => rowToOrder(db.prepare("SELECT * FROM orders WHERE payment_ref = ?").get(ref));
 
+// يربط طلبات الضيف بحساب العميل: لازم رمز المطالبة (يثبت إنه نفس المتصفح) وتطابق الجوال. الرمز يُستخدم مرة وحدة.
+export function claimOrders(customer, claims, hashFn, equalFn) {
+  const claimed = [];
+  for (const claim of (Array.isArray(claims) ? claims : []).slice(0, 20)) {
+    const number = String(claim?.number ?? "");
+    const token = String(claim?.token ?? "");
+    if (!number || !token) continue;
+    const row = db.prepare("SELECT id, customer, customer_id, claim_hash FROM orders WHERE number = ?").get(number);
+    if (!row || row.customer_id !== null || !row.claim_hash) continue;
+    if (!equalFn(hashFn(token), row.claim_hash)) continue;
+    if (JSON.parse(row.customer).phone !== customer.phone) continue;
+    db.prepare("UPDATE orders SET customer_id = ?, claim_hash = NULL WHERE id = ? AND customer_id IS NULL").run(customer.id, row.id);
+    claimed.push(number);
+  }
+  return claimed;
+}
+
 export function insertOrder(order) {
   const at = now();
   const result = db
     .prepare(
-      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, vat, total, note, location, customer_id, created_at, updated_at)
-       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, vat, total, note, location, customer_id, claim_hash, created_at, updated_at)
+       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.vat ?? 0, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, order.customerId ?? null, at, at);
+    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.vat ?? 0, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, order.customerId ?? null, order.claimHash ?? null, at, at);
   return getOrder(Number(result.lastInsertRowid));
 }
 

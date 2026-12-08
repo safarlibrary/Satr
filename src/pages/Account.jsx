@@ -5,7 +5,7 @@ import { Cat } from "../components/Cat";
 import { OrderProgress, PAYMENT_STATUS } from "../components/Order";
 import { StarPicker, Stars } from "../components/Stars";
 import { ApiError, api } from "../lib/api";
-import { saveCustomerToken, useAccount } from "../lib/account";
+import { dropClaims, readClaims, saveCustomerToken, useAccount } from "../lib/account";
 import { formatPrice } from "../lib/format";
 import { isSaudiMobile } from "../lib/validate";
 import { CreditCard } from "lucide-react";
@@ -53,7 +53,11 @@ function PasswordForm({ mode, setMode, intro }) {
     setBusy(true);
     setError("");
     try {
-      const r = await api(register ? "/api/auth/register" : "/api/auth/login", { method: "POST", json: register ? form : { phone: form.phone, password: form.password } });
+      const r = await api(register ? "/api/auth/register" : "/api/auth/login", { method: "POST", json: { ...(register ? form : { phone: form.phone, password: form.password }), claims: readClaims() } });
+      dropClaims(r.claimed);
+      if (r.claimed?.length) {
+        try { sessionStorage.setItem("satr-claimed", String(r.claimed.length)); } catch {}
+      }
       saveCustomerToken(r.token);
     } catch (err) {
       setError(errorText(err));
@@ -188,6 +192,16 @@ function Dashboard({ account }) {
   const { customer, orders, reviews } = account;
   const [form, setForm] = useState({ name: customer.name, email: customer.email });
   const [msg, setMsg] = useState({ ok: true, text: "" });
+  // لو ربطنا طلبات الضيف بحسابه وقت التسجيل نقول له
+  const [linked] = useState(() => {
+    try {
+      const n = Number(sessionStorage.getItem("satr-claimed") || 0);
+      sessionStorage.removeItem("satr-claimed");
+      return n;
+    } catch {
+      return 0;
+    }
+  });
   const save = async (e) => {
     e.preventDefault();
     try {
@@ -200,6 +214,11 @@ function Dashboard({ account }) {
   };
   return (
     <div className="grid gap-8 mt-8">
+      {linked > 0 && (
+        <p role="status" className="panel m-0 p-4 font-bold">
+          ربطنا {linked === 1 ? "طلبك السابق" : `${linked.toLocaleString("ar-SA")} طلبات سابقة`} من هذا الجهاز بحسابك ✓
+        </p>
+      )}
       <form className="panel p-6 grid gap-4 sm:grid-cols-2" onSubmit={save} noValidate>
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
           <h2 className="m-0 text-[22px] font-extrabold">هلا {customer.name || ""} 👋</h2>
