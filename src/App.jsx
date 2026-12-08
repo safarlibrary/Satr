@@ -73,8 +73,9 @@ function Routes({ path: c, query: r }) {
     return <SchoolListPage />;
   } else if (c === "/checkout") {
     return <CheckoutPage />;
-  } else if (c === "/track") {
-    return <TrackPage />;
+  } else if (c === "/track" || c.startsWith("/track/")) {
+    const number = decodeURIComponent(c.slice(7));
+    return <TrackPage key={number} prefill={number} />;
   } else if (c.startsWith("/order/")) {
     return <OrderPage number={decodeURIComponent(c.slice(7))} />;
   } else if (c === "/print") {

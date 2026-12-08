@@ -61,7 +61,7 @@ export function OrderReceipt({ order }) {
         <div className="col-span-2 grid">
           <SavePdfButton name={`safarlibrary-${order.number}`} />
         </div>
-        <a href="#/track" className="btn btn-sm btn-paper justify-center">
+        <a href={`#/track/${encodeURIComponent(order.number)}`} className="btn btn-sm btn-paper justify-center">
           تتبع الطلب
         </a>
         <a href="#/shop" className="btn btn-sm justify-center">

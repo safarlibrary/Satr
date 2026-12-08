@@ -127,7 +127,7 @@ export function OrderPage({ number: c }) {
             </p>
           </div>
           <div className="text-center">
-            <a href="#/track" className="btn btn-paper">
+            <a href={`#/track/${encodeURIComponent(r.order.number)}`} className="btn btn-paper">
               تابع طلبك لاحقاً بالجوال
             </a>
           </div>

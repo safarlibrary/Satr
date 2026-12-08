@@ -55,7 +55,9 @@ export function TrackPage({ prefill: c }) {
       <div className="text-center">
         <h1 className="section-title !text-[36px]">تتبع طلبك</h1>
         <Squiggle />
-        <p className="lead mt-2 mb-0">اكتب رقم الطلب والجوال اللي طلبت فيه.</p>
+        <p className="lead mt-2 mb-0">
+          {c ? "رقم طلبك معبّى لك. اكتب الجوال اللي طلبت فيه وتابع." : "اكتب رقم الطلب والجوال اللي طلبت فيه."}
+        </p>
       </div>
       <form
         className="panel p-6 sm:p-8 mt-8 grid gap-5 sm:grid-cols-2"
@@ -83,6 +85,7 @@ export function TrackPage({ prefill: c }) {
           inputMode="tel"
           value={f}
           onChange={(Q) => g(Q.target.value)}
+          autoFocus={Boolean(c)}
           required
         />
         <div className="sm:col-span-2">
