@@ -319,7 +319,7 @@ export function CheckoutPage() {
                 checked={h === "online"}
                 disabled={!g && !demoPayment}
                 onSelect={() => E("online")}
-                title={demoPayment && !g ? "مدى، Apple Pay (تجريبي)" : "مدى، Apple Pay، STC Pay"}
+                title={demoPayment && !g ? "مدى، Apple Pay (تجريبي)" : "مدى، Apple Pay، بطاقات"}
                 note={
                   g
                     ? "تنتقل لصفحة الدفع الآمنة وترجع للطلب"
