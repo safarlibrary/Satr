@@ -1,6 +1,6 @@
 import { request } from "./http.js";
 
-// طويق باي: مدى، Apple Pay، فيزا، ماستركارد، أمريكان إكسبريس. Apple Pay يطلع على أجهزة آبل بس (أكّدت طويق باي تفعيله على الحساب).
+// طويق باي: مدى، Apple Pay، STC Pay، فيزا، ماستركارد، أمريكان إكسبريس. Apple Pay يطلع على أجهزة آبل بس (أكّدت طويق باي تفعيل Apple Pay وSTC Pay على الحساب).
 // الدخول بحساب التاجر ← توكن ← إنشاء فاتورة (رابط دفع) ← العميل يدفع ويرجع ← إشعار Webhook هو اللي يأكّد الدفع.
 const BASES = { live: "https://onboarding-prod.tuwaiqpay.com.sa", test: "https://onboarding-uat.tuwaiqpay.com.sa" };
 // للاختبار المحلي فقط (سيرفر وهمي)
@@ -46,7 +46,7 @@ export async function createBill(cfg, { amount, description, customerName, custo
     method: "POST",
     json: {
       amount: Math.round(Number(amount) * 100) / 100,
-      supportedPaymentMethods: ["MADA", "APPLE_PAY", "VISA", "MASTER", "AMEX"],
+      supportedPaymentMethods: ["MADA", "APPLE_PAY", "STC_PAY", "VISA", "MASTER", "AMEX"],
       description: String(description).slice(0, 255),
       customerName: String(customerName || "عميل").slice(0, 100),
       customerMobilePhone: customerPhone,
