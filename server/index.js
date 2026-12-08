@@ -58,18 +58,18 @@ app.get("/.well-known/apple-developer-merchantid-domain-association", (req, res)
 });
 
 // فاتورة الطلب برابط سري (يرسله المسؤول بالواتساب): الصفحة نفسها فاتورة قابلة للطباعة، وصورتها للمعاينة في الشات
-const INVOICE_TOKEN = /^[A-Za-z0-9_-]{20,40}$/;
-app.get("/invoice/:token.jpg", (req, res) => {
+const INVOICE_TOKEN = /^[A-Za-z0-9_-]{10,40}$/;
+app.get("/i/:token.jpg", (req, res) => {
   const { token } = req.params;
   const file = path.join(UPLOADS_DIR, "invoices", `${token}.jpg`);
   if (!INVOICE_TOKEN.test(token) || !getOrderByInvoiceToken(token) || !existsSync(file)) return res.status(404).send("Not found");
   res.set("Cache-Control", "private, max-age=300").sendFile(file);
 });
-app.get("/invoice/:token", (req, res) => {
+app.get("/i/:token", (req, res) => {
   const { token } = req.params;
   const order = INVOICE_TOKEN.test(token) ? getOrderByInvoiceToken(token) : null;
   if (!order) return res.status(404).type("text/plain").send("الفاتورة غير موجودة");
-  const image = `${baseUrl(req)}/invoice/${token}.jpg`;
+  const image = `${baseUrl(req)}/i/${token}.jpg`;
   const title = `فاتورة طلبك ${order.number} من ${getSettings().storeName}`;
   const head = [
     `<meta name="robots" content="noindex,nofollow">`,

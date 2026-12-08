@@ -595,15 +595,17 @@ adminRouter.post(
   }),
 );
 
+const ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 // صورة الفاتورة (تنرسم في متصفح المسؤول) تنحفظ برابط عام سري، عشان تطلع معاينتها في الواتساب تحت رسالة العميل
 adminRouter.post("/orders/:id/invoice-image", (req, res) => {
   const order = getOrder(Number(req.params.id)) ?? fail(404, "الطلب غير موجود");
   const parsed = parseDataUrl(req.body?.file, ["image/jpeg"]);
   if (!parsed) fail(400, "الصورة لازم تكون JPG");
   if (parsed.buffer.length > 3 * 1024 * 1024) fail(400, "الصورة أكبر من 3 ميجا");
-  const token = invoiceTokenFor(order.id, () => randomBytes(16).toString("base64url"));
+  // رمز قصير من حروف وأرقام فقط (١٠ خانات) عشان ما ينقطع الرابط في الواتساب عند - أو _
+  const token = invoiceTokenFor(order.id, () => Array.from(randomBytes(10), (b) => ALNUM[b % 62]).join(""));
   writeFileSync(path.join(UPLOADS_DIR, "invoices", `${token}.jpg`), parsed.buffer);
-  res.json({ url: `${baseUrl(req)}/invoice/${token}` });
+  res.json({ url: `${baseUrl(req)}/i/${token}` });
 });
 
 adminRouter.get("/orders/:id/invoice", (req, res) => {
