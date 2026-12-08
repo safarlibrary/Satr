@@ -6,7 +6,7 @@ const BASES = { live: "https://onboarding-prod.tuwaiqpay.com.sa", test: "https:/
 // للاختبار المحلي فقط (سيرفر وهمي)
 const baseOf = (cfg) => (process.env.TUWAIQPAY_API_BASE || BASES[cfg.mode === "live" ? "live" : "test"]).replace(/\/$/, "");
 
-const TOKEN_TTL = 10 * 60 * 1000;
+const TOKEN_TTL = 3 * 60 * 1000; // صلاحية التوكن عندهم قصيرة، فنحدّثه بسرعة
 const tokens = new Map(); // base|username → { token, at }
 
 async function login(cfg, force = false) {
@@ -32,7 +32,10 @@ async function authed(cfg, path, options) {
   try {
     return await run(false);
   } catch (error) {
-    if (!String(error.message).startsWith("401")) throw error;
+    // انتهاء التوكن عندهم يرجع 401 أو 403 مع EXPIRED_TOKEN: نجدد الدخول مرة وحدة ونعيد
+    const msg = String(error.message);
+    const expired = msg.startsWith("401") || (msg.startsWith("403") && /token/i.test(msg));
+    if (!expired) throw error;
     return run(true);
   }
 }
