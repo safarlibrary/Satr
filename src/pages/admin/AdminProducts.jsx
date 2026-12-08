@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import { formatPrice } from "../../lib/format";
 import { ProductForm } from "./ProductForm";
@@ -7,7 +7,9 @@ import { useAdminData } from "./useAdminData";
 export function AdminProducts({ token: c }) {
   const [r, o] = useState(0);
   const { data: f, error: g } = useAdminData("/api/admin/products", c, r);
-  const [m, b] = useState(null);
+  const [adding, setAdding] = useState(false);
+  // المنتجات المفتوحة للتعديل: كل واحد ينفتح تحت بطاقته مباشرة، وتقدر تفتح أكثر من واحد
+  const [openIds, setOpenIds] = useState([]);
   if (g) {
     return (
       <p role="alert" className="font-bold text-[#b0354f]">
@@ -18,57 +20,66 @@ export function AdminProducts({ token: c }) {
   if (!f) {
     return <p className="lead">جاري التحميل…</p>;
   }
-  const S = () => {
-    b(null);
-    o((y) => y + 1);
-  };
+  const closeEdit = (id) => setOpenIds((l) => l.filter((x) => x !== id));
+  const toggleEdit = (id) => setOpenIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   return (
     <div className="grid gap-6">
-      {m ? (
+      {adding ? (
         <ProductForm
           token={c}
           categories={f.categories}
-          product={
-            m.mode === "edit"
-              ? f.products.find((y) => y.id === m.id)
-              : undefined
-          }
-          onDone={S}
-          onCancel={() => b(null)}
+          onDone={() => {
+            setAdding(false);
+            o((y) => y + 1);
+          }}
+          onCancel={() => setAdding(false)}
         />
       ) : (
-        <button
-          className="btn justify-self-start"
-          onClick={() =>
-            b({
-              mode: "new",
-            })
-          }
-        >
+        <button className="btn justify-self-start" onClick={() => setAdding(true)}>
           منتج جديد
         </button>
       )}
       <div className="grid gap-3">
         {f.products.map((y) => (
-          <AdminProductRow
-            key={y.id}
-            product={y}
-            token={c}
-            onEdit={() =>
-              b({
-                mode: "edit",
-                id: y.id,
-              })
-            }
-            onChanged={() => o((h) => h + 1)}
-          />
+          <div key={y.id} className="grid gap-3 min-w-0">
+            <AdminProductRow
+              product={y}
+              token={c}
+              editing={openIds.includes(y.id)}
+              onEdit={() => toggleEdit(y.id)}
+              onChanged={() => o((h) => h + 1)}
+            />
+            {openIds.includes(y.id) && (
+              <EditSlot>
+                <ProductForm
+                  token={c}
+                  categories={f.categories}
+                  product={y}
+                  onDone={() => {
+                    closeEdit(y.id);
+                    o((h) => h + 1);
+                  }}
+                  onCancel={() => closeEdit(y.id)}
+                />
+              </EditSlot>
+            )}
+          </div>
         ))}
       </div>
     </div>
   );
 }
 
-function AdminProductRow({ product: c, token: r, onEdit: o, onChanged: f }) {
+// يمرّر الصفحة لنموذج التعديل أول ما ينفتح عشان يكون قدام عين المسؤول
+function EditSlot({ children }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, []);
+  return <div ref={ref} className="min-w-0">{children}</div>;
+}
+
+function AdminProductRow({ product: c, token: r, editing, onEdit: o, onChanged: f }) {
   const [g, m] = useState(false);
   const [b, S] = useState("");
   const y = async () => {
@@ -111,8 +122,8 @@ function AdminProductRow({ product: c, token: r, onEdit: o, onChanged: f }) {
         </p>
         {b && <p className="m-0 text-[14px] font-bold text-[#b0354f]">{b}</p>}
       </div>
-      <button className="btn btn-sm btn-paper" onClick={o}>
-        تعديل
+      <button className="btn btn-sm btn-paper" onClick={o} aria-expanded={editing}>
+        {editing ? "إغلاق" : "تعديل"}
       </button>
       <button className="btn btn-sm" disabled={g} onClick={y}>
         {h ? "إظهار" : "إخفاء"}

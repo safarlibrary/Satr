@@ -150,7 +150,7 @@ export function ProductForm({
   };
   return (
     <form
-      className="panel p-6 grid gap-4 sm:grid-cols-2"
+      className="panel p-6 grid gap-4 grid-cols-1 sm:grid-cols-2 min-w-0"
       onSubmit={O}
       noValidate
     >
@@ -320,7 +320,7 @@ export function ProductForm({
         </span>
       </label>
       {colorList.length > 0 && (
-        <fieldset className="sm:col-span-2 border-2 border-dashed border-ink/25 rounded-[18px] p-4 m-0 grid gap-3">
+        <fieldset className="min-w-0 sm:col-span-2 border-2 border-dashed border-ink/25 rounded-[18px] p-4 m-0 grid gap-3">
           <legend className="label !mb-0 px-1">الكمية والصورة لكل لون</legend>
           {colorList.map((col) => (
             <div key={col} className="grid gap-2 sm:grid-cols-[8rem_7rem_1fr] sm:items-center">
