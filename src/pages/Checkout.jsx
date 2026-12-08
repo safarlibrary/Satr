@@ -386,17 +386,17 @@ export function CheckoutPage() {
           </ul>
           <dl className="m-0 mt-5 pt-4 border-t-2 border-dashed border-ink/30 grid grid-cols-2 gap-y-1.5 text-[16px]">
             <dt>المنتجات</dt>
-            <dd className="m-0 text-left">{formatPrice(r)}</dd>
+            <dd className="m-0 text-end">{formatPrice(r)}</dd>
             <dt>التوصيل</dt>
-            <dd className="m-0 text-left">{C ? formatPrice(C) : "مجاني"}</dd>
+            <dd className="m-0 text-end">{C ? formatPrice(C) : "مجاني"}</dd>
             {vat > 0 && (
               <>
                 <dt>ضريبة القيمة المضافة ({vatRate.toLocaleString("ar-SA")}٪)</dt>
-                <dd className="m-0 text-left">{formatPrice(vat)}</dd>
+                <dd className="m-0 text-end">{formatPrice(vat)}</dd>
               </>
             )}
             <dt className="font-extrabold text-[19px] pt-2">الإجمالي</dt>
-            <dd className="m-0 text-left font-extrabold text-[19px] pt-2">
+            <dd className="m-0 text-end font-extrabold text-[19px] pt-2">
               {formatPrice(grandTotal)}
             </dd>
           </dl>

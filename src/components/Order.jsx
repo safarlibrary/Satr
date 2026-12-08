@@ -93,11 +93,11 @@ export function OrderSummary({ order: c }) {
       </ul>
       <dl className="m-0 grid grid-cols-2 gap-y-1.5 text-[16px] border-t-2 border-dashed border-ink/20 pt-4">
         <dt>التوصيل</dt>
-        <dd className="m-0 text-left">
+        <dd className="m-0 text-end">
           {c.shipping ? formatPrice(c.shipping) : "مجاني"}
         </dd>
         <dt className="font-extrabold text-[18px]">الإجمالي</dt>
-        <dd className="m-0 text-left font-extrabold text-[18px]">
+        <dd className="m-0 text-end font-extrabold text-[18px]">
           {formatPrice(c.total)}
         </dd>
       </dl>

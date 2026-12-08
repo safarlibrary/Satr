@@ -7,7 +7,8 @@ export function WhatsAppButton() {
   const { store, panel, catalog } = useStore();
   const route = useRoute().split("?")[0];
   const number = String(store.supportWhatsapp ?? "").replace(/\D/g, "").replace(/^05/, "9665");
-  if (!number || panel) return null;
+  // صفحات الدفع والطلب: الزر العائم يغطي المبالغ والأزرار فنخفيه فيها
+  if (!number || panel || /^\/(checkout|order|pay)(\/|$)/.test(route)) return null;
   // الرسالة الجاهزة (من الإعدادات)، ولو العميل في صفحة منتج نضيف اسم المنتج
   const productId = route.startsWith("/product/") ? decodeURIComponent(route.slice(9)) : "";
   const product = productId ? catalog?.products?.find((p) => p.id === productId) : null;

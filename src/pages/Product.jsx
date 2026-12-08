@@ -99,7 +99,7 @@ export function ProductPage({ id: c }) {
           <p className="mt-2 mb-0 text-[26px] font-extrabold">
             {formatPrice(E.price * b)}
             {E.oldPrice && (
-              <s className="text-[17px] text-ink-soft font-normal mr-3">
+              <s className="text-[17px] text-ink-soft font-normal ms-3">
                 {formatPrice(E.oldPrice * b)}
               </s>
             )}

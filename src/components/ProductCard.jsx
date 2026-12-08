@@ -44,6 +44,7 @@ export function ProductCard({ product: c }) {
             background: c.tint,
           }}
           aria-label={c.name}
+          tabIndex={-1}
         >
           <ProductGallery product={c} />
           {c.badge && (

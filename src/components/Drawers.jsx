@@ -34,7 +34,7 @@ export function MenuDrawer({ route: c }) {
   } else {
     return (
       <>
-        <div className="drawer-backdrop" onClick={f} />
+        <div className="drawer-backdrop" aria-hidden="true" onClick={f} />
         <div
           className="drawer drawer-right"
           role="dialog"
@@ -99,7 +99,7 @@ export function CartDrawer() {
   const S = Math.max(0, FREE_SHIPPING_MIN - f);
   return (
     <>
-      <div className="drawer-backdrop" onClick={b} />
+      <div className="drawer-backdrop" aria-hidden="true" onClick={b} />
       <div
         className="drawer drawer-left"
         role="dialog"
