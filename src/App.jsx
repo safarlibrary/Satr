@@ -5,12 +5,9 @@ import { recordVisit } from "./lib/visits";
 import { Suspense, lazy } from "react";
 import { isToolsPath, useRoute } from "./lib/router";
 import { useStore } from "./lib/store";
-import { CheckoutPage } from "./pages/Checkout";
 import { HomePage } from "./pages/Home";
-import { NotFoundPage } from "./pages/NotFound";
 import { ProductPage } from "./pages/Product";
 import { ShopPage } from "./pages/Shop";
-import { ContactPage, ReturnsPage } from "./pages/Info";
 
 export function App() {
   const c = useRoute();
@@ -28,6 +25,10 @@ export function App() {
   );
 }
 
+const CheckoutPage = lazy(() => import("./pages/Checkout").then((m) => ({ default: m.CheckoutPage })));
+const NotFoundPage = lazy(() => import("./pages/NotFound").then((m) => ({ default: m.NotFoundPage })));
+const ContactPage = lazy(() => import("./pages/Info").then((m) => ({ default: m.ContactPage })));
+const ReturnsPage = lazy(() => import("./pages/Info").then((m) => ({ default: m.ReturnsPage })));
 const AccountPage = lazy(() => import("./pages/Account").then((m) => ({ default: m.AccountPage })));
 const PayPage = lazy(() => import("./pages/Pay").then((m) => ({ default: m.PayPage })));
 const ReceiptDemo = lazy(() => import("./pages/ReceiptDemo").then((m) => ({ default: m.ReceiptDemo })));

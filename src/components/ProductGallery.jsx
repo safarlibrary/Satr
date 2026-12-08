@@ -102,7 +102,7 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
       >
         {slides.map((s, i) => (
           <div key={s.name} className="relative shrink-0 w-full h-full snap-start" aria-label={s.color ? `اللون ${s.color}` : `صورة ${i + 1}`}>
-            <Slide product={product} name={s.name} small={small} />
+            <Slide product={product} name={s.name} small={small} priority={priority && i === 0} />
           </div>
         ))}
       </div>

@@ -22,6 +22,23 @@ const YARN = {
   crevice: "#2c4f27",
 };
 
+// حركة الغرز تبدأ بعد ما تستقر الصفحة (بعد الحمل بثانيتين) عشان ما تزاحم أول عرض على الجوال
+let motionReady = typeof window === "undefined";
+const motionWaiters = new Set();
+function whenMotionReady(fn) {
+  if (motionReady) return fn();
+  motionWaiters.add(fn);
+}
+if (typeof window !== "undefined") {
+  const start = () => window.setTimeout(() => {
+    motionReady = true;
+    motionWaiters.forEach((fn) => fn());
+    motionWaiters.clear();
+  }, 2500);
+  if (document.readyState === "complete") start();
+  else window.addEventListener("load", start, { once: true });
+}
+
 function knitTrack(c, r) {
   const o = KNIT_INSET;
   const f = KNIT_INSET;
@@ -278,11 +295,24 @@ function KnitBorder({ id: c, w: r, h: o, reduced: f }) {
     if (!Z || f) {
       return;
     }
-    const O = new IntersectionObserver(([C]) =>
-      C.isIntersecting ? Z.unpauseAnimations() : Z.pauseAnimations(),
-    );
+    let visible = false;
+    let ready = motionReady;
+    Z.pauseAnimations();
+    const apply = () => (visible && ready ? Z.unpauseAnimations() : Z.pauseAnimations());
+    const O = new IntersectionObserver(([C]) => {
+      visible = C.isIntersecting;
+      apply();
+    });
     O.observe(Z);
-    return () => O.disconnect();
+    const onReady = () => {
+      ready = true;
+      apply();
+    };
+    if (!ready) whenMotionReady(onReady);
+    return () => {
+      O.disconnect();
+      motionWaiters.delete(onReady);
+    };
   }, [f]);
   const z = (Z, O) =>
     f ? null : (

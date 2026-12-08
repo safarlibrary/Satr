@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { SleepingCat } from "../components/Cat";
 import { CatalogState } from "../components/CatalogState";
@@ -10,6 +10,17 @@ export function ShopPage({ initialCategory: c }) {
   const { products: r, categories: o, catalog: f } = useStore();
   const [g, m] = useState(c);
   const [b, S] = useState("");
+  // نرسم أول ٨ بطاقات فورًا والباقي بعد ما تستقر الصفحة، عشان أول عرض على الجوال يطلع أسرع
+  const [limit, setLimit] = useState(8);
+  useEffect(() => {
+    const show = () => setLimit(Infinity);
+    const t = window.setTimeout(() => ("requestIdleCallback" in window ? window.requestIdleCallback(show, { timeout: 1500 }) : show()), 400);
+    window.addEventListener("scroll", show, { once: true, passive: true });
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener("scroll", show);
+    };
+  }, []);
   const [y, h] = useState("new");
   const E = useMemo(() => {
     const Q = b.trim();
@@ -106,8 +117,8 @@ export function ShopPage({ initialCategory: c }) {
       </p>
       {E.length ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
-          {E.map((Q, i) => (
-            <ProductCard key={Q.id} product={Q} priority={i < 6} />
+          {E.slice(0, limit).map((Q, i) => (
+            <ProductCard key={Q.id} product={Q} priority={i < 8} />
           ))}
         </div>
       ) : (
