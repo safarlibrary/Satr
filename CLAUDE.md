@@ -11,6 +11,9 @@
 - الخصوصية: أدوات الطالب تشتغل داخل المتصفح بدون رفع ملفات. الاستثناءان: زر الاقتراحات الذكية (يرسل النص للسيرفر ثم للمزوّد)، وأداة «Word وPowerPoint إلى PDF» (`server/routes/convert.js`، ترفع الملف للسيرفر وتمسحه فور التحويل، وعليها تنبيه خصوصية ظاهر). تحتاج LibreOffice على السيرفر: `deploy/install-converter.sh`. لا تضيف شي يرفع ملفات الطالب بدون ما تغيّر عبارة الخصوصية.
 - الصدق: قل بوضوح حدود أي أداة (مثلًا PDF القوالب صور، الضغط القوي يحوّل النص لصور). لا تقل «اشتغل» إلا بعد اختبار فعلي.
 
+## أدوات مساعدة (مهارات)
+- `.claude/skills/unslop-anything/`: مهارة «Dr. Unslopovich» لكشف وإصلاح الواجهات اللي تبدو مولّدة بالذكاء الاصطناعي (مصدرها `erkamyaman/unslop-anything` v3.5.0، رخصة MIT، نسخة بدون خطّاف التثبيت `cli/hook.js`). لها مرجع للغات RTL. الأوامر: `review` و`treat` و`scan`. الفاحص الثابت: `node .claude/skills/unslop-anything/scripts/detect.js <مسار>`. ما تنفّذ اتصالًا بالإنترنت. راجع ما تقترحه قبل التطبيق، وهوية سفر (الأخضر، Baloo، الظل الصلب) تبقى ثابتة.
+
 ## المكدّس والتشغيل
 React 19 + Vite 7 + Tailwind 4 (JS بدون TS) · Express 4 · SQLite المدمج في Node 22 (`node:sqlite`) · lucide-react.
 - `npm run dev` للتطوير، و`npm run build` ثم `npm start` للإنتاج (يحتاج `.env`: `ADMIN_TOKEN` و`SETTINGS_SECRET`).
