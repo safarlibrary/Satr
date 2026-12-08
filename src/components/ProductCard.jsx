@@ -46,7 +46,7 @@ export function ProductCard({ product: c, priority = false }) {
           aria-label={c.name}
           tabIndex={-1}
         >
-          <ProductGallery product={c} priority={priority} />
+          <ProductGallery product={c} priority={priority} small />
           {c.badge && (
             <span
               className="tag absolute top-3 right-3 max-w-[60%] !text-[13px] !whitespace-normal leading-snug text-center -rotate-3"

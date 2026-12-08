@@ -1,4 +1,4 @@
-import boyImage from "../../assets/brand/boy.png";
+import boyImage from "../../assets/brand/boy.webp";
 import wordPath from "../../assets/brand/wordmark.path?raw";
 import wordMeta from "../../assets/brand/wordmark.meta?raw";
 import { code39Bars } from "./barcode";

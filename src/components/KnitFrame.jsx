@@ -213,6 +213,8 @@ function Clip() {
 export function KnitFrame({ children: c, className: r = "" }) {
   const o = useRef(null);
   const [f, g] = useState(null);
+  // الإطار المحبوك ~٤٨٠ عنصر SVG لكل بطاقة: نركّبه فقط لما تقرّب البطاقة من الشاشة
+  const [near, setNear] = useState(false);
   const m = useReducedMotion();
   const b = `knit-${useId().replace(/:/g, "")}`;
   useLayoutEffect(() => {
@@ -237,6 +239,16 @@ export function KnitFrame({ children: c, className: r = "" }) {
     h.observe(S);
     return () => h.disconnect();
   }, []);
+  useEffect(() => {
+    const S = o.current;
+    if (!S || typeof IntersectionObserver === "undefined") {
+      setNear(true);
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "700px 0px" });
+    io.observe(S);
+    return () => io.disconnect();
+  }, []);
   return (
     <div
       ref={o}
@@ -245,7 +257,7 @@ export function KnitFrame({ children: c, className: r = "" }) {
         padding: KNIT_PAD,
       }}
     >
-      {f && f.w > KNIT_PAD * 4 && f.h > KNIT_PAD * 4 && (
+      {near && f && f.w > KNIT_PAD * 4 && f.h > KNIT_PAD * 4 && (
         <KnitBorder id={b} w={f.w} h={f.h} reduced={m} />
       )}
       {c}

@@ -107,7 +107,7 @@ export function ShopPage({ initialCategory: c }) {
       {E.length ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6">
           {E.map((Q, i) => (
-            <ProductCard key={Q.id} product={Q} priority={i < 4} />
+            <ProductCard key={Q.id} product={Q} priority={i < 6} />
           ))}
         </div>
       ) : (

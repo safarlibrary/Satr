@@ -17,7 +17,7 @@ function assets() {
   const face = (weight, file) => `@font-face{font-family:"Baloo Bhaijaan 2";font-weight:${weight};src:url(data:font/woff2;base64,${b64(path.join(FONTS, file))}) format("woff2")}`;
   cache = {
     fonts: [face(400, "baloo-bhaijaan-2-1-400.woff2"), face(700, "baloo-bhaijaan-2-4-700.woff2"), face(800, "baloo-bhaijaan-2-5-800.woff2")].join(""),
-    boy: `data:image/png;base64,${b64(path.join(ASSETS, "boy.png"))}`,
+    boy: `data:image/webp;base64,${b64(path.join(ASSETS, "boy.webp"))}`,
     wordPath: readFileSync(path.join(ASSETS, "wordmark.path"), "utf8"),
     wordWidth: Number(readFileSync(path.join(ASSETS, "wordmark.meta"), "utf8")),
   };

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Art } from "./Art";
-import { resolveProductImage } from "../lib/product-images";
+import { resolveProductImage, resolveProductThumb } from "../lib/product-images";
 
 // كل صور المنتج بالترتيب: الأساسية، صورة كل لون، وبعدها الصور الإضافية (زوايا ثانية)
 export function galleryOf(product) {
@@ -19,8 +19,8 @@ export function galleryOf(product) {
   return list;
 }
 
-function Slide({ product, name, priority = false }) {
-  const src = resolveProductImage(name);
+function Slide({ product, name, priority = false, small = false }) {
+  const src = small ? resolveProductThumb(name) : resolveProductImage(name);
   if (!src) return <Art kind={product.art} className="absolute inset-[17%] w-[66%] h-[66%]" />;
   const cover = /-cover\./.test(name);
   return (
@@ -30,6 +30,8 @@ function Slide({ product, name, priority = false }) {
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       decoding="async"
+      width={small ? 480 : 1000}
+      height={small ? 480 : 1000}
       draggable={false}
       className={cover ? "block w-full h-full object-cover" : "block w-full h-full object-contain p-[12%]"}
     />
@@ -37,7 +39,7 @@ function Slide({ product, name, priority = false }) {
 }
 
 // صور المنتج تتقلّب بالسحب بالإصبع (أو الأسهم في الكمبيوتر). ما تفتح المنتج إلا بالضغط.
-export function ProductGallery({ product, color, onColor, rounded = "", priority = false }) {
+export function ProductGallery({ product, color, onColor, rounded = "", priority = false, small = false }) {
   const slides = galleryOf(product);
   const track = useRef(null);
   const [index, setIndex] = useState(0);
@@ -79,7 +81,7 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
   if (slides.length <= 1) {
     return (
       <div className={`relative w-full h-full overflow-hidden ${rounded}`}>
-        <Slide product={product} name={slides[0]?.name} priority={priority} />
+        <Slide product={product} name={slides[0]?.name} priority={priority} small={small} />
       </div>
     );
   }
@@ -100,7 +102,7 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
       >
         {slides.map((s, i) => (
           <div key={s.name} className="relative shrink-0 w-full h-full snap-start" aria-label={s.color ? `اللون ${s.color}` : `صورة ${i + 1}`}>
-            <Slide product={product} name={s.name} />
+            <Slide product={product} name={s.name} small={small} />
           </div>
         ))}
       </div>

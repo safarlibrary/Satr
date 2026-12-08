@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 
-import puzzleImage from "../assets/media/puzzle-mishmish.jpg";
+import puzzleImage from "../assets/media/puzzle-mishmish.webp";
 
 const PZ_INK = "#3b3242";
 
