@@ -79,7 +79,7 @@ customerRouter.post("/auth/verify", rateLimit("otp-verify", 20, 15 * 60 * 1000),
 
 // ───────── حساب بالجوال والرقم السري (بدون رمز) ─────────
 const scrypt = promisify(scryptCb);
-async function hashPassword(password) {
+export async function hashPassword(password) {
   const salt = randomBytes(16);
   const key = await scrypt(password, salt, 32);
   return `${salt.toString("hex")}:${key.toString("hex")}`;
@@ -108,6 +108,7 @@ const lockedOut = (phone) => (loginFails.get(phone) ?? []).filter((t) => Date.no
 setInterval(() => {
   for (const [phone, times] of loginFails) if (!times.some((t) => Date.now() - t < 15 * 60 * 1000)) loginFails.delete(phone);
 }, 10 * 60 * 1000).unref();
+export const clearLoginFails = (phone) => loginFails.delete(phone);
 const noteFail = (phone) => loginFails.set(phone, [...(loginFails.get(phone) ?? []).filter((t) => Date.now() - t < 15 * 60 * 1000), Date.now()]);
 
 customerRouter.post(

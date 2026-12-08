@@ -403,7 +403,7 @@ export const revokeDevice = (id) => db.prepare("UPDATE admin_devices SET revoked
 // حساب بالرقم السري (بدون رمز SMS): الجلسة اللي بدون تحقق من الجوال ما تشوف إلا طلباتها هي
 addColumn("customers", "password_hash", "TEXT");
 addColumn("customer_sessions", "verified", "INTEGER NOT NULL DEFAULT 1");
-const rowToCustomer = (r) => r && { id: r.id, phone: r.phone, name: r.name, email: r.email, createdAt: r.created_at, lastLoginAt: r.last_login_at };
+const rowToCustomer = (r) => r && { id: r.id, phone: r.phone, name: r.name, email: r.email, createdAt: r.created_at, lastLoginAt: r.last_login_at, hasPassword: Boolean(r.password_hash) };
 export const getCustomer = (id) => rowToCustomer(db.prepare("SELECT * FROM customers WHERE id = ?").get(id));
 export const getCustomerByPhone = (phone) => rowToCustomer(db.prepare("SELECT * FROM customers WHERE phone = ?").get(phone));
 export const listCustomers = () => db.prepare("SELECT * FROM customers").all().map(rowToCustomer);
@@ -430,6 +430,7 @@ export const findCustomerSession = (tokenHash) => {
 };
 export const getPasswordHash = (id) => db.prepare("SELECT password_hash FROM customers WHERE id = ?").get(id)?.password_hash ?? null;
 export const setPasswordHash = (id, hash) => db.prepare("UPDATE customers SET password_hash = ? WHERE id = ?").run(hash, id);
+export const deleteSessionsOfCustomer = (customerId) => db.prepare("DELETE FROM customer_sessions WHERE customer_id = ?").run(customerId);
 export const deleteCustomerSession = (tokenHash) => db.prepare("DELETE FROM customer_sessions WHERE token_hash = ?").run(tokenHash);
 export const ordersByPhone = (phone) => listOrders().filter((o) => o.customer.phone === phone);
 // طلبات العميل: الجلسة الموثّقة برمز SMS تشوف كل طلبات رقمها، وجلسة الرقم السري بس تشوف الطلبات اللي سوّتها وهي داخلة

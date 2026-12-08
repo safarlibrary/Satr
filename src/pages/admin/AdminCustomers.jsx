@@ -52,7 +52,7 @@ export function AdminCustomers({ token }) {
             >
               <span className="grid">
                 <b className="text-[17px]">
-                  {c.name || "بدون اسم"} {c.registered && <span className="tag !text-[12px] !bg-mint align-middle">مسجّل</span>}
+                  {c.name || "بدون اسم"} {c.hasPassword ? <span className="tag !text-[12px] !bg-mint align-middle">عنده حساب</span> : c.registered && <span className="tag !text-[12px] !bg-mint align-middle">مسجّل</span>}
                 </b>
                 <span className="text-[14px] text-ink-soft" dir="ltr">
                   {c.phone}
@@ -64,16 +64,70 @@ export function AdminCustomers({ token }) {
               </span>
             </button>
             {open === c.phone && (
-              <ul className="list-none p-0 m-0 grid gap-3 border-t-2 border-dashed border-ink/15 pt-3">
+              <div className="grid gap-3 border-t-2 border-dashed border-ink/15 pt-3">
+              <PasswordReset token={token} customer={c} />
+              <ul className="list-none p-0 m-0 grid gap-3">
                 {c.orders.length === 0 && <li className="text-ink-soft">سجّل وما طلب لين الحين.</li>}
                 {c.orders.map((o) => (
                   <CustomerOrder key={o.id} token={token} order={o} email={c.email} />
                 ))}
               </ul>
+              </div>
             )}
           </article>
         ))}
       </div>
+    </div>
+  );
+}
+
+// تغيير الرقم السري للعميل لو نسيه: تكتب رقم جديد أو يتولّد لك، وترسله له واتساب بنفسك
+function PasswordReset({ token, customer }) {
+  const [custom, setCustom] = useState("");
+  const [state, setState] = useState({ busy: false, error: "", result: null, copied: false });
+  const run = async () => {
+    const label = customer.hasPassword ? "تغيّر الرقم السري لهذا العميل؟ بتنطرد جلساته المفتوحة." : "تسوّي له حساب برقم سري؟";
+    if (!window.confirm(label)) return;
+    setState({ busy: true, error: "", result: null, copied: false });
+    try {
+      const r = await api("/api/admin/customers/reset-password", { method: "POST", json: { phone: customer.phone, password: custom }, token });
+      setCustom("");
+      setState({ busy: false, error: "", result: r, copied: false });
+    } catch (err) {
+      setState({ busy: false, error: err?.message || "ما قدرنا نغيّره", result: null, copied: false });
+    }
+  };
+  const text = state.result
+    ? `هلا ${state.result.name || ""}، رقمك السري الجديد لحسابك في مكتبة سفر:\n${state.result.password}\nادخل برقم جوالك وهذا الرقم السري.`
+    : "";
+  const link = `https://wa.me/966${customer.phone.replace(/^0/, "")}?text=${encodeURIComponent(text)}`;
+  return (
+    <div className="grid gap-2">
+      <p className="m-0 text-[15px]">
+        <b>الرقم السري:</b> {customer.hasPassword ? "عنده حساب برقم سري" : "ما سوّى حساب لين الحين"}
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex-1 min-w-[200px]">
+          <span className="sr-only">رقم سري جديد (اختياري)</span>
+          <input className="field" dir="ltr" placeholder="رقم سري جديد (أو اتركه فاضي يتولّد لك)" value={custom} onChange={(e) => setCustom(e.target.value)} autoComplete="off" />
+        </label>
+        <button type="button" className="btn btn-sm btn-butter" disabled={state.busy} onClick={run}>
+          {state.busy ? "جاري…" : customer.hasPassword ? "غيّر الرقم السري" : "سوّ له حساب"}
+        </button>
+      </div>
+      {state.error && <p role="alert" className="m-0 font-bold text-[#b0354f]">{state.error}</p>}
+      {state.result && (
+        <div role="status" className="panel p-3 grid gap-2">
+          <p className="m-0">الرقم السري الجديد (يظهر لك هالمرة بس):</p>
+          <b className="text-[22px] tracking-wider" dir="ltr">{state.result.password}</b>
+          <div className="flex flex-wrap gap-2">
+            <a className="btn btn-sm" href={link} target="_blank" rel="noopener noreferrer">أرسله واتساب</a>
+            <button type="button" className="btn btn-sm btn-paper" onClick={() => navigator.clipboard?.writeText(state.result.password).then(() => setState((s) => ({ ...s, copied: true })))}>
+              {state.copied ? "اننسخ ✓" : "انسخ الرقم"}
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

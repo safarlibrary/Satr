@@ -38,6 +38,8 @@ export function Login({ intro } = {}) {
 }
 
 function PasswordForm({ mode, setMode, intro }) {
+  const { store } = useStore();
+  const waNumber = String(store?.supportWhatsapp ?? "").replace(/\D/g, "").replace(/^05/, "9665");
   const register = mode === "register";
   const [form, setForm] = useState({ name: "", phone: "", password: "" });
   const [busy, setBusy] = useState(false);
@@ -94,9 +96,19 @@ function PasswordForm({ mode, setMode, intro }) {
           <button className="btn" disabled={busy}>
             {busy ? "لحظة…" : register ? "سجّل حسابي" : "دخول"}
           </button>
-          <button type="button" className="bg-transparent border-0 p-0 underline text-[14px] cursor-pointer" onClick={() => setMode("otp")}>
-            نسيت الرمز؟ ادخل برمز SMS
-          </button>
+          {/* نسيان الرقم السري: يتواصل مع المتجر واتساب ونغيّره له من لوحة التحكم (بدون SMS) */}
+          {waNumber ? (
+            <a
+              className="underline text-[14px]"
+              href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`هلا، نسيت الرقم السري لحسابي${form.phone ? ` (جوالي ${form.phone})` : ""}، ممكن تغيّرونه لي؟`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              نسيت الرقم السري؟ كلّمنا واتساب ونغيّره لك
+            </a>
+          ) : (
+            <span className="text-[14px] text-ink-soft">نسيت الرقم السري؟ تواصل معنا ونغيّره لك.</span>
+          )}
         </div>
       </form>
       <Cat awake className="relative w-32 mx-auto hidden sm:block" />

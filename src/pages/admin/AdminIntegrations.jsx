@@ -14,6 +14,7 @@ const GROUPS = [
 ];
 
 const EVENTS = {
+  resetCustomerPassword: "تغيير رقم سري عميل",
   "order.created": "طلب جديد",
   "stock.back": "رجع متوفر",
   "order.confirmed": "تأكيد للعميل",

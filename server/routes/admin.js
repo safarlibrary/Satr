@@ -3,7 +3,7 @@ import { existsSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Router } from "express";
 import {
-  categories, changeStock, deleteAlert, deleteCart, deleteReview, deleteTemplate, getTemplate, listAbandonedCarts, listCustomers, listReviews,
+  categories, changeStock, deleteAlert, deleteCart, deleteReview, deleteTemplate, getTemplate, listAbandonedCarts, listCustomers, getCustomerByPhone, upsertCustomer, setPasswordHash, deleteSessionsOfCustomer, listReviews,
   listStockAlerts, listTemplates, markAlertNotified, markCartReminded, saveTemplate, setReviewHidden, findDevice, insertDevice, listDevices, revokeDevice, getOrder, getProduct, getSchoolList, getSettings, insertProduct, listLogs, listOrders, listProducts,
   listSchoolLists, addLog, saveSettings, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
 } from "../db.js";
@@ -16,6 +16,7 @@ import * as sms from "../integrations/sms.js";
 import { getConfig } from "../integrations/index.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit, safeEqual } from "../util.js";
 import { request } from "../integrations/http.js";
+import { clearLoginFails, hashPassword } from "./customer.js";
 import { visitorStats } from "../analytics.js";
 import { createPayRequest, deletePayRequest, getPayRequest, listPayRequests, markPayRequestPaid, updatePayRequest } from "../payrequests.js";
 import { payRequestPaid } from "../notify.js";
@@ -522,7 +523,7 @@ adminRouter.delete("/reviews/:id", (req, res) => { deleteReview(Number(req.param
 // ───────── العملاء ─────────
 adminRouter.get("/customers", (req, res) => {
   const map = new Map();
-  for (const c of listCustomers()) map.set(c.phone, { phone: c.phone, name: c.name, email: c.email, registered: Boolean(c.lastLoginAt), orders: [] });
+  for (const c of listCustomers()) map.set(c.phone, { phone: c.phone, name: c.name, email: c.email, registered: Boolean(c.lastLoginAt), hasPassword: c.hasPassword, orders: [] });
   for (const o of listOrders()) {
     const row = map.get(o.customer.phone) ?? { phone: o.customer.phone, name: o.customer.name, email: o.customer.email ?? "", registered: false, orders: [] };
     if (!row.name) row.name = o.customer.name;
@@ -534,6 +535,31 @@ adminRouter.get("/customers", (req, res) => {
   list.sort((a, b) => (b.orders[0]?.createdAt ?? "").localeCompare(a.orders[0]?.createdAt ?? ""));
   res.json(list);
 });
+
+// تغيير الرقم السري للعميل (لو نسيه وتواصل معك): تكتب له رقم جديد أو نولّد لك واحد، وتوصله بنفسك (واتساب مثلًا).
+// نطلّع كل جلساته المفتوحة ونفك قفل المحاولات الغلط. الرقم يظهر لك مرة وحدة بس ولا ينحفظ نصًا.
+adminRouter.post(
+  "/customers/reset-password",
+  handle(async (req, res) => {
+    if (!isSaudiMobile(req.body?.phone)) fail(400, "رقم الجوال مو صحيح");
+    const phone = normalizePhone(req.body.phone);
+    let password = String(req.body?.password ?? "").trim();
+    if (password) {
+      if (password.length < 6 || password.length > 72) fail(400, "الرقم السري لازم يكون من ٦ إلى ٧٢ خانة");
+    } else {
+      // ٨ خانات بدون الحروف المتشابهة (0/O و1/l/I) عشان ما يغلط فيها العميل
+      const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+      password = Array.from({ length: 8 }, () => chars[randomInt(chars.length)]).join("");
+    }
+    const known = getCustomerByPhone(phone) ?? (listOrders().some((o) => o.customer.phone === phone) ? upsertCustomer(phone, { name: listOrders().find((o) => o.customer.phone === phone).customer.name }) : null);
+    if (!known) fail(404, "ما لقينا عميل بهذا الرقم");
+    setPasswordHash(known.id, await hashPassword(password));
+    deleteSessionsOfCustomer(known.id);
+    clearLoginFails(phone);
+    addLog("admin", "resetCustomerPassword", true, `تغيير الرقم السري للعميل ${phone}`);
+    res.json({ password, phone, name: known.name });
+  }),
+);
 
 // ───────── قوالب الرسائل والفواتير ─────────
 adminRouter.get("/templates", (req, res) => res.json({ templates: listTemplates(), placeholders: PLACEHOLDERS }));
