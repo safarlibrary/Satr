@@ -8,6 +8,7 @@ const SECTIONS = [
   { title: "تحويل", slugs: ["images", "to-images", "office"] },
   { title: "تحرير", slugs: ["page-numbers", "watermark", "sign"] },
   { title: "تصغير الحجم", slugs: ["compress"] },
+  { title: "الحماية", slugs: ["protect", "unlock"] },
 ];
 
 export default function PdfHub() {

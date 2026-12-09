@@ -6,7 +6,7 @@ export const TOOLS_HOME = {
   name: "أدوات الطالب",
   title: "أدوات الطالب المجانية: غلاف واجبات، سيرة ذاتية، وأدوات PDF",
   description:
-    "أدوات مجانية للطلاب بدون تسجيل: صانع غلاف واجبات، سيرة ذاتية، تنسيق تقارير، وأدوات PDF (دمج وتقسيم وضغط وتحويل الصور). ملفاتك ما تطلع من جهازك.",
+    "أدوات مجانية للطلاب بدون تسجيل: صانع غلاف واجبات، سيرة ذاتية، تنسيق تقارير، أدوات PDF، ضغط الصور، توقيع بدون خلفية، وعدّاد كلمات. أغلبها يشتغل داخل جهازك بدون رفع.",
 };
 
 export const COVER_TOOL = {
@@ -37,6 +37,36 @@ export const REPORT_TOOL = {
   title: "تنسيق تقرير أو بحث بقالب احترافي مجانًا (PDF)",
   description:
     "الصق نص تقريرك أو بحثك واختر قالب فخم: يقسّمه لعناوين وفقرات وصفحات A4 مرقّمة، وتحمّله PDF. مجاني وبدون تسجيل، والتقسيم الذكي اختياري.",
+};
+
+export const IMAGE_TOOL = {
+  slug: "image",
+  path: "/tools/image",
+  name: "ضغط وتحويل الصور",
+  short: "صغّر حجم صورك، أو نزّلها تحت حجم معيّن، أو حوّل HEIC وPNG إلى JPG. دفعة وحدة.",
+  title: "ضغط الصور وتصغير حجمها وتحويل HEIC إلى JPG مجانًا",
+  description:
+    "صغّر حجم الصور أو نزّلها تحت ٢٠٠ ك.ب للمواقع اللي تطلب كذا، وحوّل صور الآيفون HEIC وPNG وWebP إلى JPG. عدة صور مرة وحدة، داخل جهازك بدون رفع.",
+};
+
+export const SIGNATURE_TOOL = {
+  slug: "signature",
+  path: "/tools/signature",
+  name: "توقيع بدون خلفية",
+  short: "صوّر توقيعك على ورقة، ونشيل الخلفية ويطلع لك PNG شفاف تحطه في أي ملف.",
+  title: "إزالة خلفية التوقيع وتحويله PNG شفاف مجانًا",
+  description:
+    "صوّر توقيعك على ورقة بيضاء وحوّله لصورة PNG بخلفية شفافة، بلون أسود أو أزرق، وحطه مباشرة في ملف PDF. داخل جهازك بدون رفع.",
+};
+
+export const WORDS_TOOL = {
+  slug: "words",
+  path: "/tools/words",
+  name: "عدّاد الكلمات",
+  short: "الصق نصك أو افتح ملف Word أو PDF، ونعدّ لك الكلمات والحروف ووقت القراءة.",
+  title: "عداد كلمات عربي مجاني (Word وPDF)",
+  description:
+    "عدّاد كلمات وحروف وجمل وفقرات للنص العربي والإنجليزي، مع وقت القراءة والإلقاء وأكثر الكلمات تكرارًا. يقرأ ملفات Word وPDF داخل جهازك.",
 };
 
 export const PDF_HUB = {
@@ -158,14 +188,33 @@ export const PDF_TOOLS = [
     description:
       "ارسم توقيعك بإصبعك أو الماوس وضعه على صفحة أو كل صفحات ملف PDF. بدون تسجيل وبدون رفع.",
   },
+  {
+    slug: "protect",
+    path: "/tools/pdf/protect",
+    name: "قفل PDF بكلمة سر",
+    short: "حط كلمة سر على ملفك (AES-256) عشان ما ينفتح إلا لمن تعطيه.",
+    title: "حماية PDF بكلمة سر مجانًا (تشفير AES-256)",
+    description:
+      "اقفل ملف PDF بكلمة سر بتشفير AES-256 داخل جهازك: ما يرتفع الملف لأي سيرفر. مجاني وبدون تسجيل.",
+  },
+  {
+    slug: "unlock",
+    path: "/tools/pdf/unlock",
+    name: "فك كلمة سر PDF",
+    short: "عندك كلمة السر؟ شيلها من الملف عشان ينفتح بدون ما يسألك كل مرة.",
+    title: "إزالة كلمة سر PDF مجانًا (لو تعرفها)",
+    description:
+      "شيل كلمة السر من ملف PDF تعرف كلمة سره، داخل جهازك بدون رفع. الأداة ما تكسر كلمات السر. مجانية وبدون تسجيل.",
+  },
 ];
 
 // أقسام صفحة /tools: كل قسم له عنوان وأدواته
 export const TOOL_GROUPS = [
   { id: "pdf", title: "ملفات PDF", note: "دمج وتقسيم وضغط وتحويل الصور", tools: [PDF_HUB] },
   { id: "cv", title: "السيرة الذاتية", note: "قوالب جاهزة واقتراحات ذكية", tools: [CV_TOOL] },
+  { id: "everyday", title: "صور وكتابة", note: "ضغط الصور، التوقيع، وعدّ الكلمات", tools: [IMAGE_TOOL, SIGNATURE_TOOL, WORDS_TOOL] },
   { id: "templates", title: "القوالب وتعبئة البيانات", note: "أغلفة وتقارير بتنسيق جاهز", tools: [COVER_TOOL, REPORT_TOOL] },
 ];
 
-export const ALL_TOOL_PAGES = [TOOLS_HOME, COVER_TOOL, CV_TOOL, REPORT_TOOL, PDF_HUB, ...PDF_TOOLS];
+export const ALL_TOOL_PAGES = [TOOLS_HOME, COVER_TOOL, CV_TOOL, REPORT_TOOL, IMAGE_TOOL, SIGNATURE_TOOL, WORDS_TOOL, PDF_HUB, ...PDF_TOOLS];
 export const toolMeta = (path) => ALL_TOOL_PAGES.find((t) => t.path === path) ?? null;

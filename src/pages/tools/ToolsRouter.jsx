@@ -6,6 +6,9 @@ const ToolsHome = lazy(() => import("./ToolsHome"));
 const CoverMaker = lazy(() => import("./CoverMaker"));
 const CvMaker = lazy(() => import("./CvMaker"));
 const ReportMaker = lazy(() => import("./ReportMaker"));
+const ImageTool = lazy(() => import("./ImageTool"));
+const SignatureTool = lazy(() => import("./SignatureTool"));
+const WordCount = lazy(() => import("./WordCount"));
 const PdfHub = lazy(() => import("./PdfHub"));
 const PdfImages = lazy(() => import("./PdfImages"));
 const PdfMerge = lazy(() => import("./PdfMerge"));
@@ -19,12 +22,17 @@ const PdfOrganize = lazy(() => import("./PdfPages").then((m) => ({ default: m.Pd
 const PdfNumbers = lazy(() => import("./PdfStamp").then((m) => ({ default: m.PdfNumbers })));
 const PdfWatermark = lazy(() => import("./PdfStamp").then((m) => ({ default: m.PdfWatermark })));
 const PdfSign = lazy(() => import("./PdfSign"));
+const PdfProtect = lazy(() => import("./PdfLock").then((m) => ({ default: m.PdfProtect })));
+const PdfUnlock = lazy(() => import("./PdfLock").then((m) => ({ default: m.PdfUnlock })));
 
 const PAGES = {
   "/tools": ToolsHome,
   "/tools/cover": CoverMaker,
   "/tools/cv": CvMaker,
   "/tools/report": ReportMaker,
+  "/tools/image": ImageTool,
+  "/tools/signature": SignatureTool,
+  "/tools/words": WordCount,
   "/tools/pdf": PdfHub,
   "/tools/pdf/images": PdfImages,
   "/tools/pdf/merge": PdfMerge,
@@ -38,6 +46,8 @@ const PAGES = {
   "/tools/pdf/page-numbers": PdfNumbers,
   "/tools/pdf/watermark": PdfWatermark,
   "/tools/pdf/sign": PdfSign,
+  "/tools/pdf/protect": PdfProtect,
+  "/tools/pdf/unlock": PdfUnlock,
 };
 
 export default function ToolsRouter({ path }) {

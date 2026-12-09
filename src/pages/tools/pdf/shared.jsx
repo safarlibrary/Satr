@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { takeHandoff } from "../handoff";
 import { baseName, formatBytes, isPdf, loadPdfJs, loadPdfLib, MAX_TOTAL_BYTES, num, pdfErrorMessage } from "./engine";
 
 // ملف PDF واحد: نقرأ عدد صفحاته بـ pdf-lib ونجهّز pdf.js للمعاينة (المعاينة اختيارية)
@@ -34,6 +35,13 @@ export function useSinglePdf() {
       setLoading(false);
     }
   };
+
+  // ملف جاي من «ارمِ أي ملف»
+  useEffect(() => {
+    const h = takeHandoff();
+    if (h?.files[0] && isPdf(h.files[0])) choose([h.files[0]]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const reset = () => {
     setFile(null);

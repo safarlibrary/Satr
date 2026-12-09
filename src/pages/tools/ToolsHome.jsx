@@ -6,6 +6,7 @@ import { useSeo } from "../../lib/seo";
 import { PrivacyPill } from "./ToolShell";
 import { ToolCards } from "./ToolCards";
 import { SuggestedProducts } from "./SuggestedProducts";
+import { DropAnyFile } from "./DropAnyFile";
 
 // صفحة /tools: كل أدوات الطالب المجانية
 export default function ToolsHome() {
@@ -20,6 +21,9 @@ export default function ToolsHome() {
           <PrivacyPill />
           <span className="tag !bg-butter">مجاني · بدون تسجيل</span>
         </div>
+      </div>
+      <div className="mt-8">
+        <DropAnyFile />
       </div>
       {TOOL_GROUPS.map((g) => (
         <section key={g.id} className="mt-10" aria-labelledby={`g-${g.id}`}>
@@ -49,7 +53,7 @@ export default function ToolsHome() {
         </h2>
         <p className="relative m-0 mt-2">
           كل أداة تشتغل داخل متصفحك أنت. لما تختار ملف أو صورة، المعالجة تصير في جوالك أو جهازك، وما ننرفع لأي سيرفر ولا ننحفظ عندنا.
-          تقدر تغلق الصفحة وكل شي يختفي. الاستثناء الوحيد زر «الاقتراحات الذكية» في السيرة الذاتية وتنسيق التقارير: لما تضغطه نرسل نصك فقط لخدمة الذكاء الاصطناعي عشان تعطيك الاقتراح، وما نخزّنه.
+          تقدر تغلق الصفحة وكل شي يختفي. فيه استثناءين واضحين: زر «الاقتراحات الذكية» في السيرة الذاتية وتنسيق التقارير (لما تضغطه نرسل نصك فقط لخدمة الذكاء الاصطناعي عشان تعطيك الاقتراح، وما نخزّنه)، وأداة «Word وPowerPoint إلى PDF» اللي ترفع الملف للسيرفر عشان يتحوّل ثم يُمسح فورًا.
         </p>
       </div>
 

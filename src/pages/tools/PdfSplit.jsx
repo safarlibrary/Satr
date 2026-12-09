@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useHandoff } from "./handoff";
 import { Check } from "lucide-react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { Field } from "../../components/Field";
@@ -202,6 +203,7 @@ export default function PdfSplit() {
   const busy = loading || progress !== null;
   const current = MODES.find((m) => m.id === mode);
 
+  useHandoff(choose);
   return (
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">

@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useHandoff } from "./handoff";
 import { Trash2 } from "lucide-react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
@@ -69,6 +70,7 @@ export default function PdfMerge() {
   const busy = reading || progress !== null;
   const pages = items.reduce((s, i) => s + i.pages, 0);
 
+  useHandoff(addFiles);
   return (
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">

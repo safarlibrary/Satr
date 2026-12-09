@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useHandoff } from "./handoff";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
 import { LEVELS, compressPdf } from "./pdf/compress";
@@ -45,6 +46,7 @@ export default function PdfCompress() {
   const busy = progress !== null;
   const saved = result?.blob ? Math.round((1 - result.blob.size / file.size) * 100) : 0;
 
+  useHandoff(choose);
   return (
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">

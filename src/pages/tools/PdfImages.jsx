@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useHandoff } from "./handoff";
 import { RotateCw, Trash2 } from "lucide-react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { SelectField } from "../../components/Field";
@@ -68,6 +69,7 @@ export default function PdfImages() {
   const busy = preparing || building !== null;
   const total = items.reduce((s, i) => s + i.size, 0);
 
+  useHandoff(addFiles);
   return (
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">

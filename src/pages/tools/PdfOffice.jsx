@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useHandoff } from "./handoff";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
 import { baseName, downloadBlob, formatBytes } from "./pdf/engine";
@@ -54,6 +55,7 @@ export default function PdfOffice() {
     }
   };
 
+  useHandoff(choose);
   return (
     <ToolShell meta={META} parent={PDF_HUB} privacy="upload">
       <div className="grid gap-5">
