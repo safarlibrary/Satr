@@ -57,6 +57,7 @@ export function AdminOrders({ token: c }) {
               ))}
             </select>
           </label>
+          <DeleteTestOrders token={c} onDone={() => o((Z) => Z + 1)} />
           {f.filter((E) => filter === "all" || E.status === filter).map((E) => (
             <article key={E.id} className="panel p-5 grid gap-3">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -240,5 +241,71 @@ function ShipmentEditor({ order, carriers, busy, onSave }) {
         </a>
       )}
     </div>
+  );
+}
+
+// حذف الطلبات التجريبية برقم جوال: نعرضها أول، وبعد التأكيد تنحذف نهائيًا وترجع كمياتها للمخزون
+function DeleteTestOrders({ token, onDone }) {
+  const [phone, setPhone] = useState("");
+  const [found, setFound] = useState(null);
+  const [state, setState] = useState({ busy: false, ok: true, text: "" });
+  const run = async (confirm) => {
+    setState({ busy: true, ok: true, text: "" });
+    try {
+      const r = await api("/api/admin/orders/delete-by-phone", { method: "POST", json: { phone, confirm }, token });
+      if (confirm) {
+        setFound(null);
+        setState({ busy: false, ok: true, text: `انحذف ${r.deleted.toLocaleString("ar-SA")} طلب ورجعت كمياتها للمخزون ✓` });
+        onDone();
+      } else {
+        setFound(r.orders);
+        setState({ busy: false, ok: true, text: r.orders.length ? "" : "ما فيه طلبات بهذا الرقم." });
+      }
+    } catch (err) {
+      setState({ busy: false, ok: false, text: err.message });
+    }
+  };
+  return (
+    <details className="panel p-4 text-[15px]">
+      <summary className="cursor-pointer font-bold">حذف طلبات تجريبية برقم جوال</summary>
+      <div className="grid gap-3 mt-3">
+        <p className="m-0 text-ink-soft text-[14px]">يحذف كل طلبات الرقم نهائيًا (مع تقييماتها وفاتورتها)، ويرجّع كمياتها للمخزون إذا كانت محجوزة. ما ينفع تتراجع بعدها.</p>
+        <div className="flex flex-wrap gap-2">
+          <input
+            className="field !min-h-11 !w-auto flex-1 min-w-[10rem]"
+            dir="ltr"
+            inputMode="tel"
+            placeholder="05xxxxxxxx"
+            value={phone}
+            onChange={(e) => {
+              setPhone(e.target.value);
+              setFound(null);
+            }}
+          />
+          <button className="btn btn-sm btn-paper" disabled={state.busy || !phone} onClick={() => run(false)}>
+            اعرض طلباته
+          </button>
+        </div>
+        {found?.length > 0 && (
+          <>
+            <ul className="m-0 ps-5 grid gap-1 text-[14px]">
+              {found.map((o) => (
+                <li key={o.number}>
+                  <b dir="ltr">{o.number}</b> · {ORDER_STATUS[o.status]} · {formatPrice(o.total)}
+                </li>
+              ))}
+            </ul>
+            <button
+              className="btn btn-sm justify-self-start !bg-[#f6d6dc]"
+              disabled={state.busy}
+              onClick={() => window.confirm(`متأكد تحذف ${found.length.toLocaleString("ar-SA")} طلب نهائيًا؟`) && run(true)}
+            >
+              احذفها نهائيًا ({found.length.toLocaleString("ar-SA")})
+            </button>
+          </>
+        )}
+        {state.text && <p className={`m-0 font-bold ${state.ok ? "text-leaf" : "text-[#b0354f]"}`}>{state.text}</p>}
+      </div>
+    </details>
   );
 }

@@ -5,7 +5,7 @@ import { Router } from "express";
 import {
   categories, changeStock, deleteAlert, deleteCart, deleteReview, deleteTemplate, getTemplate, listAbandonedCarts, listCustomers, getCustomerByPhone, upsertCustomer, setPasswordHash, deleteSessionsOfCustomer, listReviews,
   listStockAlerts, listTemplates, markAlertNotified, markCartReminded, saveTemplate, setReviewHidden, findDevice, insertDevice, listDevices, revokeDevice, getOrder, getProduct, getSchoolList, getSettings, insertProduct, listLogs, listOrders, listProducts,
-  listSchoolLists, addLog, invoiceTokenFor, saveSettings, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
+  listSchoolLists, addLog, invoiceTokenFor, deleteOrdersPermanently, saveSettings, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
 } from "../db.js";
 import { ENV } from "../env.js";
 import { usageReport } from "../usage.js";
@@ -165,6 +165,18 @@ adminRouter.patch("/orders/:id", (req, res) => {
   const updated = updateOrder(order.id, changes);
   if (status !== undefined && status !== order.status) orderStatusChanged(updated, order.status);
   res.json({ ok: true });
+});
+
+// حذف الطلبات التجريبية برقم جوال: أول طلب يعرضها (preview)، والثاني يحذفها نهائيًا ويرجّع مخزونها
+adminRouter.post("/orders/delete-by-phone", (req, res) => {
+  const phone = normalizePhone(req.body?.phone);
+  if (!isSaudiMobile(phone)) fail(400, "اكتب رقم جوال سعودي صحيح (05xxxxxxxx)");
+  const orders = listOrders().filter((o) => normalizePhone(o.customer?.phone) === phone);
+  const summary = orders.map((o) => ({ number: o.number, total: o.total, status: o.status, paymentStatus: o.paymentStatus, createdAt: o.createdAt }));
+  if (req.body?.confirm !== true) return res.json({ orders: summary });
+  deleteOrdersPermanently(orders);
+  addLog("admin", "deleteOrders", true, `حذف ${orders.length} طلب للرقم ${phone}: ${orders.map((o) => o.number).join("، ")}`);
+  res.json({ deleted: summary.length });
 });
 
 adminRouter.post("/orders/:id/mark-paid", (req, res) => {

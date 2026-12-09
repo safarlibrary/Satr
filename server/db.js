@@ -1,4 +1,4 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { CATEGORIES, SEED_PRODUCTS } from "../shared/catalog.js";
@@ -289,6 +289,24 @@ function rowToOrder(row) {
 export const listOrders = () => db.prepare("SELECT * FROM orders ORDER BY id DESC").all().map(rowToOrder);
 export const getOrder = (id) => rowToOrder(db.prepare("SELECT * FROM orders WHERE id = ?").get(id));
 export const getOrderByNumber = (number) => rowToOrder(db.prepare("SELECT * FROM orders WHERE number = ?").get(number));
+// حذف نهائي لطلبات (تجريبية مثلًا): يرجّع كمياتها للمخزون إذا كانت محجوزة، ويمسح تقييماتها وسلّتها وصورة فاتورتها
+export function deleteOrdersPermanently(orders) {
+  db.exec("BEGIN");
+  try {
+    for (const order of orders) {
+      if (!order.stockReleased) for (const item of order.items) changeStock(item.id, item.qty, item.color);
+      const token = db.prepare("SELECT invoice_token FROM orders WHERE id = ?").get(order.id)?.invoice_token;
+      db.prepare("DELETE FROM reviews WHERE order_number = ?").run(order.number);
+      db.prepare("DELETE FROM carts WHERE order_number = ?").run(order.number);
+      db.prepare("DELETE FROM orders WHERE id = ?").run(order.id);
+      if (token) rmSync(path.join(UPLOADS_DIR, "invoices", `${token}.jpg`), { force: true });
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
 export const getOrderByInvoiceToken = (token) => rowToOrder(db.prepare("SELECT * FROM orders WHERE invoice_token = ?").get(token));
 export function invoiceTokenFor(orderId, makeToken) {
   const row = db.prepare("SELECT invoice_token FROM orders WHERE id = ?").get(orderId);
