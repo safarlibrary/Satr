@@ -1,6 +1,8 @@
 import "./cv.css";
+import { AtsTemplate } from "./AtsTemplate";
 
 export const CV_TEMPLATES = [
+  { id: "ats", name: "ATS للوظائف" },
   { id: "classic", name: "كلاسيكي" },
   { id: "modern", name: "عصري" },
   { id: "minimal", name: "بسيط" },
@@ -11,6 +13,7 @@ const items = (s) => String(s ?? "").split(/[\n,،؛;]/).map((x) => x.trim()).fi
 
 // ex = نسخة التصدير: بدون الخانات التجريبية الباهتة
 export function CvTemplate({ id, d, ex }) {
+  if (id === "ats") return <AtsTemplate d={d} ex={ex} />;
   const jobs = d.experience.filter((j) => j.title || j.company || j.details);
   const edu = d.education.filter((e) => e.degree || e.school);
   const skills = items(d.skills);

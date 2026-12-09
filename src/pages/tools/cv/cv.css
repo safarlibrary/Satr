@@ -44,3 +44,35 @@
 .cv-minimal .sec { margin-top: 20px; }
 .cv-minimal .sec > h2 { font-size: 18px; font-weight: 700; letter-spacing: 0.03em; margin-bottom: 6px; padding-bottom: 2px; border-bottom: 1px solid #c9d2ce; }
 .cv-minimal .chips { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+/* ATS: عمود واحد ونص أسود بخط قياسي، وطوله حسب المحتوى (يتقسّم صفحات وقت الطباعة) */
+.cv-ats { width: 794px; min-height: 1123px; padding: 46px 54px; background: #fff; color: #111; font-family: "Cairo", Arial, sans-serif; font-size: 13.5px; line-height: 1.5; }
+.cv-ats.en { font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 13.3px; line-height: 1.45; }
+.cv-ats * { box-sizing: border-box; }
+.cv-ats h1, .cv-ats h2, .cv-ats p, .cv-ats ul { margin: 0; padding: 0; }
+.cv-ats .ph { opacity: 0.4; }
+.cv-ats h1 { font-size: 27px; font-weight: 800; line-height: 1.2; }
+.cv-ats.en h1 { text-transform: uppercase; letter-spacing: 0.01em; }
+.cv-ats .ti { font-weight: 700; margin-top: 4px; }
+.cv-ats .ct { margin-top: 2px; color: #333; }
+.cv-ats header { padding-bottom: 8px; border-bottom: 1.5px solid #111; }
+.cv-ats section { margin-top: 13px; }
+.cv-ats h2 { font-size: 14.5px; font-weight: 800; padding-bottom: 2px; border-bottom: 1px solid #111; margin-bottom: 6px; break-after: avoid; }
+.cv-ats.en h2 { text-transform: uppercase; }
+.cv-ats ul { padding-inline-start: 20px; list-style: disc; }
+.cv-ats li { margin-top: 2px; break-inside: avoid; }
+.cv-ats .job { margin-top: 8px; }
+.cv-ats .job:first-of-type { margin-top: 0; }
+.cv-ats .jh { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; break-after: avoid; }
+.cv-ats .dt { white-space: nowrap; }
+.cv-ats b { font-weight: 700; }
+
+/* طباعة السيرة كـ PDF نصي: نخفي الصفحة كلها ونطبع قالب ATS بس */
+#satr-print { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm 13mm; }
+  body.satr-printing { background: #fff !important; }
+  body.satr-printing > *:not(#satr-print) { display: none !important; }
+  body.satr-printing #satr-print { display: block !important; }
+  #satr-print .cv-ats { width: auto; min-height: 0; padding: 0; }
+}

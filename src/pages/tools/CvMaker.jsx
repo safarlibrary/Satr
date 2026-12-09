@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Plus, Sparkles, Trash2 } from "lucide-react";
+import { createPortal } from "react-dom";
+import { FileUp, Plus, Sparkles, Trash2 } from "lucide-react";
 import "./fonts";
 import { CV_TOOL } from "../../../shared/tools";
 import { Field } from "../../components/Field";
@@ -8,11 +9,14 @@ import { CV_TEMPLATES, CvTemplate } from "./cv/CvTemplates";
 import { PAGE_H, PAGE_W, exportPages, frames, safeName } from "./export";
 import { aiPost, useAiStatus } from "./ai";
 import { ErrorNote } from "./pdf/ui";
+import { AtsTemplate } from "./cv/AtsTemplate";
+import { parseCv, pdfToLines, textToLines } from "./cv/parse";
+import { isPdf } from "./pdf/engine";
 
 const STORAGE_KEY = "satr-cv-v1";
 const blankJob = () => ({ title: "", company: "", period: "", details: "" });
 const blankEdu = () => ({ degree: "", school: "", period: "" });
-const EMPTY = { name: "", title: "", phone: "", email: "", city: "", links: "", summary: "", skills: "", languages: "", experience: [blankJob()], education: [blankEdu()] };
+const EMPTY = { lang: "ar", name: "", title: "", phone: "", email: "", city: "", links: "", summary: "", skills: "", languages: "", projects: "", certs: "", experience: [blankJob()], education: [blankEdu()] };
 
 function loadSaved() {
   try {
@@ -27,7 +31,9 @@ const skillList = (s) => String(s ?? "").split(/[\n,،؛;]/).map((x) => x.trim()
 export default function CvMaker() {
   const saved = useRef(loadSaved()).current;
   const [d, setD] = useState({ ...EMPTY, ...(saved?.d ?? {}), experience: saved?.d?.experience?.length ? saved.d.experience : [blankJob()], education: saved?.d?.education?.length ? saved.d.education : [blankEdu()] });
-  const [template, setTemplate] = useState(CV_TEMPLATES.some((t) => t.id === saved?.template) ? saved.template : "classic");
+  const [template, setTemplate] = useState(CV_TEMPLATES.some((t) => t.id === saved?.template) ? saved.template : "ats");
+  const ats = template === "ats";
+  const [pageH, setPageH] = useState(PAGE_H);
   const [tab, setTab] = useState("form");
   const [busy, setBusy] = useState(null);
   const [error, setError] = useState("");
@@ -69,9 +75,16 @@ export default function CvMaker() {
   useLayoutEffect(() => {
     const el = pageRef.current?.firstElementChild;
     if (!el) return;
+    if (ats) {
+      // قالب ATS يطول حسب المحتوى وينقسم صفحات وقت الطباعة
+      setPageH(Math.max(PAGE_H, el.scrollHeight));
+      setOverflow(false);
+      return;
+    }
+    setPageH(PAGE_H);
     const inner = [...el.children].some((c) => c.scrollHeight > c.clientHeight + 2 && c.clientHeight > 0 && c.scrollHeight > PAGE_H);
     setOverflow(el.scrollHeight > PAGE_H + 2 || inner);
-  }, [d, template]);
+  }, [d, template, ats]);
 
   const exportCv = async (kind) => {
     setError("");
@@ -86,6 +99,56 @@ export default function CvMaker() {
       setError("ما قدرنا نجهّز الملف على جهازك. جرّب مرة ثانية، أو من جهاز أقوى.");
     } finally {
       setMounted(false);
+      setBusy(null);
+    }
+  };
+
+  // PDF نصي لقالب ATS: نطبع القالب بس، والمستخدم يختار «حفظ كـ PDF»
+  const printAts = () => {
+    setError("");
+    const title = document.title;
+    document.title = `CV-${safeName(d.name) || "resume"}`;
+    document.body.classList.add("satr-printing");
+    const done = () => {
+      document.body.classList.remove("satr-printing");
+      document.title = title;
+      window.removeEventListener("afterprint", done);
+    };
+    window.addEventListener("afterprint", done);
+    try {
+      window.print();
+    } catch {
+      done();
+      setError("المتصفح ما سمح بالطباعة. جرّب من Chrome أو Safari.");
+    }
+  };
+
+  const [importMsg, setImportMsg] = useState("");
+  const [pasteOpen, setPasteOpen] = useState(false);
+  const [pasteText, setPasteText] = useState("");
+  const applyImport = (parsed) => {
+    const filled = Object.entries(parsed).filter(([k, v]) => k !== "lang" && (Array.isArray(v) ? v.length : String(v ?? "").trim())).length;
+    if (filled < 2) {
+      setImportMsg("");
+      setError("ما قدرنا نقرأ أقسام السيرة. إذا الـ PDF صورة (مصوّر)، الصق النص بدلًا منه.");
+      return;
+    }
+    setD((x) => ({ ...x, ...parsed, experience: parsed.experience ?? x.experience, education: parsed.education ?? x.education }));
+    setSuggest(null);
+    setPasteOpen(false);
+    setImportMsg(`عبّينا ${filled.toLocaleString("ar-SA")} قسم من سيرتك. راجعها وعدّل اللي تحتاجه.`);
+  };
+  const importFile = async (file) => {
+    if (!file) return;
+    setError("");
+    setImportMsg("");
+    if (!isPdf(file)) return setError("ارفع السيرة بصيغة PDF، أو الصق نصها.");
+    setBusy("import");
+    try {
+      applyImport(parseCv(await pdfToLines(file)));
+    } catch {
+      setError("ما قدرنا نقرأ الملف. تأكد إنه PDF سليم، أو الصق النص.");
+    } finally {
       setBusy(null);
     }
   };
@@ -121,6 +184,44 @@ export default function CvMaker() {
             </button>
           ))}
         </div>
+
+        {ats && (
+          <div role="group" aria-label="لغة السيرة" className="flex flex-wrap items-center gap-2.5">
+            <span className="font-bold text-[15px]">لغة السيرة:</span>
+            <button type="button" className="chip" aria-pressed={d.lang !== "en"} onClick={() => setD((x) => ({ ...x, lang: "ar" }))}>
+              عربي
+            </button>
+            <button type="button" className="chip" aria-pressed={d.lang === "en"} onClick={() => setD((x) => ({ ...x, lang: "en" }))}>
+              English
+            </button>
+          </div>
+        )}
+
+        <section className="panel p-5 sm:p-6 grid gap-3" aria-labelledby="cv-import">
+          <h2 id="cv-import" className="m-0 text-[20px] font-extrabold flex items-center gap-2">
+            <FileUp size={22} className="text-leaf" aria-hidden="true" /> عندك سيرة جاهزة؟
+          </h2>
+          <p className="m-0 text-[15px] text-ink-soft">ارفعها PDF أو الصق نصها، ونعبّي الخانات عنك. تنقرا داخل جهازك وما ترتفع لأي مكان.</p>
+          <div className="flex flex-wrap gap-2">
+            <label className="btn btn-sm cursor-pointer">
+              {busy === "import" ? "جاري القراءة…" : "ارفع PDF"}
+              <input type="file" accept="application/pdf,.pdf" className="sr-only" disabled={busy !== null} onChange={(e) => importFile(e.target.files?.[0]).finally?.(() => (e.target.value = ""))} />
+            </label>
+            <button type="button" className="btn btn-sm btn-paper" aria-expanded={pasteOpen} onClick={() => setPasteOpen((v) => !v)}>
+              الصق النص
+            </button>
+          </div>
+          {pasteOpen && (
+            <div className="grid gap-2">
+              <label className="sr-only" htmlFor="cv-paste">نص السيرة</label>
+              <textarea id="cv-paste" className="field min-h-40 resize-y leading-relaxed" dir="auto" value={pasteText} onChange={(e) => setPasteText(e.target.value)} placeholder="الصق سيرتك كاملة هنا (من Word أو لينكدإن)" />
+              <button type="button" className="btn btn-sm justify-self-start" disabled={!pasteText.trim()} onClick={() => applyImport(parseCv(textToLines(pasteText)))}>
+                عبّي الخانات
+              </button>
+            </div>
+          )}
+          {importMsg && <p role="status" className="m-0 font-bold text-leaf text-[15px]">{importMsg}</p>}
+        </section>
 
         <div className="flex gap-2 lg:hidden" role="tablist" aria-label="الأقسام">
           <button type="button" role="tab" aria-selected={tab === "form"} className="chip flex-1 justify-center" aria-pressed={tab === "form"} onClick={() => setTab("form")}>
@@ -162,6 +263,7 @@ export default function CvMaker() {
                     <label className="label" htmlFor={`cv-jd-${i}`}>
                       وش سويت؟ (سطر لكل نقطة)
                     </label>
+                    <p className="m-0 mb-1.5 text-[13px] text-ink-soft">تقدر تبدأ النقطة بعنوان قصير ونقطتين (مثل «إدارة العملاء: …») ويطلع عريض.</p>
                     <textarea id={`cv-jd-${i}`} className="field min-h-24 resize-y leading-relaxed" value={j.details} onChange={setRow("experience", i, "details")} />
                   </div>
                   <button type="button" className="btn btn-sm btn-paper justify-self-start sm:col-span-2" onClick={() => removeRow("experience", i, blankJob)}>
@@ -191,6 +293,25 @@ export default function CvMaker() {
                 <Plus size={16} aria-hidden="true" /> أضف تعليم
               </button>
             </fieldset>
+
+            {ats && (
+              <fieldset className="panel p-5 sm:p-6 grid gap-4 sm:grid-cols-2 m-0">
+                <legend className="sr-only">أقسام إضافية</legend>
+                <h2 className="m-0 sm:col-span-2 text-[20px] font-extrabold">أقسام إضافية (اختيارية)</h2>
+                <div>
+                  <label className="label" htmlFor="cv-projects">
+                    المشاريع (سطر لكل مشروع)
+                  </label>
+                  <textarea id="cv-projects" className="field min-h-24 resize-y leading-relaxed" dir="auto" value={d.projects} onChange={set("projects")} placeholder="اسم المشروع: وش سويت فيه" />
+                </div>
+                <div>
+                  <label className="label" htmlFor="cv-certs">
+                    الشهادات والدورات (سطر لكل وحدة)
+                  </label>
+                  <textarea id="cv-certs" className="field min-h-24 resize-y leading-relaxed" dir="auto" value={d.certs} onChange={set("certs")} placeholder="PMP – PMI" />
+                </div>
+              </fieldset>
+            )}
 
             <fieldset className="panel p-5 sm:p-6 grid gap-4 sm:grid-cols-2 m-0">
               <legend className="sr-only">المهارات واللغات</legend>
@@ -250,8 +371,8 @@ export default function CvMaker() {
 
           <div className={`grid gap-4 ${tab === "preview" ? "" : "hidden"} lg:grid lg:sticky lg:top-24`}>
             <div ref={wrapRef} className="w-full">
-              <div className="relative mx-auto bg-white border-2 border-ink shadow-[5px_5px_0_var(--color-ink)]" style={{ width: PAGE_W * scale, height: PAGE_H * scale }} role="img" aria-label="معاينة السيرة الذاتية بحجم A4">
-                <div ref={pageRef} className="absolute top-0 left-0" style={{ width: PAGE_W, height: PAGE_H, transform: `scale(${scale})`, transformOrigin: "top left" }}>
+              <div className="relative mx-auto bg-white border-2 border-ink shadow-[5px_5px_0_var(--color-ink)]" style={{ width: PAGE_W * scale, height: pageH * scale }} role="img" aria-label="معاينة السيرة الذاتية بحجم A4">
+                <div ref={pageRef} className="absolute top-0 left-0" style={{ width: PAGE_W, height: pageH, transform: `scale(${scale})`, transformOrigin: "top left" }}>
                   <CvTemplate id={template} d={d} />
                 </div>
               </div>
@@ -261,7 +382,17 @@ export default function CvMaker() {
                 المحتوى أطول من صفحة A4. اختصر بعض النقاط عشان ما ينقص شي من الطباعة.
               </p>
             )}
-            <div className="flex flex-wrap gap-3 justify-center">
+            {ats && (
+              <>
+                <div className="flex flex-wrap gap-3 justify-center">
+                  <button type="button" className="btn btn-pink" onClick={printAts}>
+                    حمّل PDF (ATS)
+                  </button>
+                </div>
+                <p className="m-0 text-center text-[14px] text-ink-soft">تنفتح نافذة الطباعة: اختر «حفظ كـ PDF». الملف يطلع نص حقيقي ينقرا في أنظمة التوظيف، ويتقسّم صفحات لحاله.</p>
+              </>
+            )}
+            <div className={`flex flex-wrap gap-3 justify-center ${ats ? "hidden" : ""}`}>
               <button type="button" className="btn btn-pink" disabled={busy === "pdf" || busy === "png"} onClick={() => exportCv("pdf")}>
                 {busy === "pdf" ? "جاري التجهيز…" : "حمّل PDF"}
               </button>
@@ -269,12 +400,19 @@ export default function CvMaker() {
                 {busy === "png" ? "جاري التجهيز…" : "حمّل صورة PNG"}
               </button>
             </div>
-            <p className="m-0 text-center text-[14px] text-ink-soft">بجودة طباعة عالية (A4). الـ PDF يكون صورة السيرة، فالنص ما ينحدد منه.</p>
+            {!ats && <p className="m-0 text-center text-[14px] text-ink-soft">بجودة طباعة عالية (A4). الـ PDF يكون صورة السيرة، فالنص ما ينحدد منه. للتقديم على الوظائف استخدم قالب ATS.</p>}
             <ErrorNote>{error}</ErrorNote>
           </div>
         </div>
       </div>
 
+      {ats &&
+        createPortal(
+          <div id="satr-print" aria-hidden="true">
+            <AtsTemplate d={d} ex />
+          </div>,
+          document.body,
+        )}
       {mounted && (
         <div ref={exportRef} aria-hidden="true" style={{ position: "fixed", left: -30000, top: 0, width: PAGE_W, height: PAGE_H, pointerEvents: "none" }}>
           <CvTemplate id={template} d={d} ex />
