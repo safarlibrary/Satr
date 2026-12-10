@@ -95,25 +95,55 @@ const frac = (v) => {
   return Number.isFinite(n) && n >= 0 && n <= 1 ? Math.round(n * 10000) / 10000 : null;
 };
 
+const PROBLEMS = ["stuck", "rage", "error", "fail"];
+const KINDS = new Set(["click", "add", ...PROBLEMS]);
+const alerted = new Map(); // اليوم ← المشاكل اللي نبّهنا عليها (ما نكرر التنبيه)
+export const PROBLEM_ALERT_VISITORS = 3;
+
+// يرجّع المشاكل اللي وصلت اليوم لـ ٣ زوار مختلفين (عشان ننبّه صاحب المتجر مرة وحدة)
 export function recordEvents({ vid, events, ua }) {
   const visitor = String(vid ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
-  if (visitor.length < 8 || !Array.isArray(events)) return 0;
+  if (visitor.length < 8 || !Array.isArray(events)) return [];
   const device = deviceOf(ua) === "desktop" ? "desktop" : "mobile";
   const at = new Date().toISOString();
   const today = day();
   const insert = db.prepare("INSERT INTO events (at, day, visitor, kind, path, label, product_id, color, x, y, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-  let n = 0;
+  const problems = new Map();
   for (const e of events.slice(0, 40)) {
-    const kind = e?.kind === "add" ? "add" : e?.kind === "click" ? "click" : null;
+    const kind = KINDS.has(e?.kind) ? e.kind : null;
     const path = clean(String(e?.path ?? "").split("?")[0], 120);
     if (!kind || !path || path.startsWith("/admin")) continue;
     // نشيل أي رقم طويل (جوال، رقم طلب) لو وصل بالغلط
-    const label = clean(String(e.label ?? "").replace(/\d{4,}/g, "…"), 50);
-    insert.run(at, today, visitor, kind, path, kind === "click" ? label : null, clean(e.product, 60), clean(e.color, 30), kind === "click" ? frac(e.x) : null, kind === "click" ? frac(e.y) : null, device);
-    n++;
+    const label = kind === "add" ? null : clean(String(e.label ?? "").replace(/\d{4,}/g, "…"), kind === "error" || kind === "fail" ? 80 : 50);
+    const click = kind === "click";
+    insert.run(at, today, visitor, kind, path, label, kind === "add" ? clean(e.product, 60) : null, kind === "add" ? clean(e.color, 30) : null, click ? frac(e.x) : null, click ? frac(e.y) : null, device);
+    if (PROBLEMS.includes(kind)) problems.set(`${kind}|${path}|${label ?? ""}`, { kind, path, label });
   }
   if (Math.random() < 0.01) db.prepare("DELETE FROM events WHERE day < ?").run(day(new Date(Date.now() - 180 * 86400_000)));
-  return n;
+  if (!problems.size) return [];
+  if (!alerted.has(today)) {
+    alerted.clear();
+    alerted.set(today, new Set());
+  }
+  const done = alerted.get(today);
+  const count = db.prepare("SELECT COUNT(DISTINCT visitor) n FROM events WHERE day = ? AND kind = ? AND path = ? AND label IS ?");
+  const out = [];
+  for (const [key, p] of problems) {
+    if (done.has(key)) continue;
+    const n = count.get(today, p.kind, p.path, p.label).n;
+    if (n >= PROBLEM_ALERT_VISITORS) {
+      done.add(key);
+      out.push({ ...p, visitors: n });
+    }
+  }
+  return out;
+}
+
+// المشاكل اللي واجهها العملاء، مرتبة بعدد الناس اللي واجهوها
+function problemStats(from) {
+  return db
+    .prepare(`SELECT kind, path, label, COUNT(*) n, COUNT(DISTINCT visitor) visitors, SUM(device = 'mobile') mobile, MAX(at) last FROM events WHERE day >= ? AND kind IN (${PROBLEMS.map(() => "?").join(",")}) GROUP BY kind, path, label ORDER BY visitors DESC, n DESC LIMIT 40`)
+    .all(from, ...PROBLEMS);
 }
 
 const fromDay = (days) => day(new Date(Date.now() - (Math.min(Math.max(Number(days) || 30, 1), 365) - 1) * 86400_000));
@@ -151,7 +181,7 @@ export function behaviorStats(days = 30, products = [], orders = []) {
   const clicks = all("SELECT label, path, COUNT(*) n FROM events WHERE day >= ? AND kind = 'click' AND label IS NOT NULL GROUP BY label, path ORDER BY n DESC LIMIT 15", from);
   const dead = all("SELECT path, COUNT(*) n FROM events WHERE day >= ? AND kind = 'click' AND label IS NULL GROUP BY path ORDER BY n DESC LIMIT 8", from);
   const pages = all("SELECT path, COUNT(*) n, SUM(device = 'mobile') mobile FROM events WHERE day >= ? AND kind = 'click' GROUP BY path ORDER BY n DESC LIMIT 20", from);
-  return { days: Number(days) || 30, products: rows, clicks, dead, pages, names: Object.fromEntries(products.map((p) => [p.id, p.name])) };
+  return { days: Number(days) || 30, problems: problemStats(from), products: rows, clicks, dead, pages, names: Object.fromEntries(products.map((p) => [p.id, p.name])) };
 }
 
 // نقاط خريطة النقرات لصفحة وحدة

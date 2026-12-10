@@ -118,7 +118,61 @@ function Heatmap({ token, days, path, device }) {
   );
 }
 
-// سلوك العملاء: وش اختاروا، ووين ضغطوا
+const PROBLEM = {
+  stuck: { name: "ضغطوه وما صار شي", tint: "!bg-butter", hint: "الزر ما استجاب خلال ثانية ونص. غالبًا خلل أو بطء." },
+  rage: { name: "ضغطوه كذا مرة ورا بعض", tint: "!bg-pink", hint: "ضغط متكرر بعصبية وما صار شي. هذا أوضح علامة على خلل." },
+  error: { name: "خطأ في الصفحة", tint: "!bg-pink", hint: "خطأ برمجي ظهر عند العميل. أرسل النص للمطوّر." },
+  fail: { name: "طلب للسيرفر فشل", tint: "!bg-lilac", hint: "السيرفر ما رد أو رد بخطأ من عنده." },
+};
+// العدد بالعربي: ١ و٢ لهم كلمة، ومن ٣ لـ ١٠ جمع، وفوقها مفرد
+const count = (v, one, two, few, many) => (v === 1 ? one : v === 2 ? two : `${n(v)} ${v <= 10 ? few : many}`);
+const ago = (iso) => {
+  const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+  if (m < 60) return `قبل ${count(m, "دقيقة", "دقيقتين", "دقائق", "دقيقة")}`;
+  const h = Math.round(m / 60);
+  if (m < 1440) return `قبل ${count(h, "ساعة", "ساعتين", "ساعات", "ساعة")}`;
+  return `قبل ${count(Math.round(m / 1440), "يوم", "يومين", "أيام", "يوم")}`;
+};
+
+// المشاكل اللي واجهها العملاء: نرتّبها بعدد الناس
+function Problems({ list }) {
+  return (
+    <section className="panel !rounded-[22px] p-4 sm:p-5 grid gap-4 min-w-0 [&>*]:min-w-0" aria-labelledby="b-problems">
+      <div>
+        <h2 id="b-problems" className="m-0 text-[22px] font-extrabold">مشاكل واجهها العملاء</h2>
+        <p className="m-0 text-[14px] text-ink-soft">زر ضغطوه وما فتح، ضغط متكرر، أخطاء في الصفحة، أو اتصال فشل. إذا واجه نفس المشكلة ٣ أشخاص في يوم يوصلك تنبيه (تيليجرام أو الإيميل لو مفعّلين).</p>
+      </div>
+      {list.length === 0 ? (
+        <p className="m-0 font-bold text-leaf">ما فيه مشاكل مسجّلة في الفترة هذي.</p>
+      ) : (
+        <ul className="list-none p-0 m-0 grid gap-2.5">
+          {list.map((p) => {
+            const k = PROBLEM[p.kind] ?? { name: p.kind, tint: "" };
+            return (
+              <li key={p.kind + p.path + p.label} className="rounded-[16px] border-2 border-ink bg-card p-3 grid gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`tag !text-[12px] !py-0.5 ${k.tint}`}>{k.name}</span>
+                  <span className="text-[13px] text-ink-soft">في {pageName(p.path)}</span>
+                </div>
+                {p.label && (
+                  <b className="break-words" dir="auto">
+                    {p.kind === "stuck" || p.kind === "rage" ? `«${p.label}»` : p.label}
+                  </b>
+                )}
+                <p className="m-0 text-[14px] text-ink-soft">
+                  {count(p.visitors, "شخص واحد", "شخصين", "أشخاص", "شخص")}، {count(p.n, "مرة وحدة", "مرتين", "مرات", "مرة")}، {p.mobile >= p.n / 2 ? "أغلبها من الجوال" : "أغلبها من الكمبيوتر"}، آخر مرة {ago(p.last)}
+                </p>
+                {k.hint && <p className="m-0 text-[13px] text-ink-soft">{k.hint}</p>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// سلوك العملاء: وش اختاروا، ووين ضغطوا، ووين تعطّلوا
 export function AdminBehavior({ token }) {
   const [days, setDays] = useState(30);
   const [page, setPage] = useState(null);
@@ -146,6 +200,8 @@ export function AdminBehavior({ token }) {
           </button>
         ))}
       </div>
+
+      <Problems list={data.problems ?? []} />
 
       <section className="panel !rounded-[22px] p-4 sm:p-5 grid gap-4 min-w-0 [&>*]:min-w-0" aria-labelledby="b-products">
         <div>

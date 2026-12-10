@@ -29,6 +29,7 @@ React 19 + Vite 7 + Tailwind 4 (JS بدون TS) · Express 4 · SQLite المد�
 | `server/integrations/*.js` | كل تكامل في ملف، و`index.js` فيه `getConfig/saveConfig` والاختبار |
 | `server/routes/` | `public.js` `customer.js` `admin.js` `payments.js` `feed.js` `ai.js` |
 | `src/pages/admin/` | تبويبات لوحة التحكم (الإحصائيات، السلات المتروكة، «نبّهني»، التقييمات، العملاء والقوالب، التكاملات، الإعدادات) |
+| `src/lib/behavior.js` | سلوك العملاء (نقرات، إضافة للسلة) ورصد المشاكل: `stuck` زر ما غيّر الصفحة خلال ١٫٥ ث، `rage` ٣ نقرات بنفس المكان خلال ١٫٢ ث، `error` أخطاء JS، `fail` طلب API رد ٥xx أو ما وصل. السيرفر (`recordEvents`) ينبّه بتيليجرام/الإيميل مرة باليوم لما تتكرر المشكلة عند ٣ زوار. العرض: لوحة التحكم ← سلوك العملاء. لاستثناء زر من «ما صار شي» حط `data-nostuck`. |
 | `src/pages/tools/` | أدوات الطالب (انظر تحت) |
 | `src/components/Cat.jsx` | القطة مشمش: صورة `mishmish.webp` والعيون تنرسم بـ SVG (نايمة = أقواس، صاحية = عيون تتحرك مع التمرير) |
 | `src/components/SpinFlower.jsx` | الورود اللي تلف على بطاقات الأدوات (`src/assets/media/flowers/`) |

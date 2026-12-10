@@ -1,5 +1,6 @@
 // سلوك الزوار: وين يضغطون، ووش يضيفون للسلة. يروح لسيرفرنا بس (لوحة التحكم ← سلوك العملاء).
 // ما نسجّل أي شي ينكتب في الحقول، ولا نصوص الصفحات الشخصية (حسابي، الطلب، الدفع).
+// ونرصد المشاكل عشان نصلحها: زر ضغطوه وما صار شي، ضغط متكرر من العصبية، خطأ في الصفحة، وطلب للسيرفر فشل.
 import { readRoute } from "./router";
 
 const PRIVATE = /^\/(account|order\/|pay|i\/)/;
@@ -24,25 +25,100 @@ const off = () =>
 
 const path = () => readRoute().split("?")[0] || "/";
 
-function flush() {
+// leaving = الصفحة تتسكّر أو تتحدّث: sendBeacon يوصل حتى بعد ما تروح الصفحة
+function flush(leaving = false) {
+  clearTimeout(timer);
   timer = null;
-  if (!queue.length) return;
   const vid = safe(() => localStorage.getItem("satr-vid"));
-  const events = queue.splice(0, 40);
-  if (!vid) return;
-  fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vid, events }), keepalive: true }).catch(() => {});
+  if (!queue.length || !vid) return;
+  while (queue.length) {
+    const body = JSON.stringify({ vid, events: queue.splice(0, 40) });
+    const sent = leaving && safe(() => navigator.sendBeacon("/api/events", new Blob([body], { type: "application/json" })), false);
+    if (!sent) fetch("/api/events", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+  }
 }
 
 function push(e) {
   if (off()) return;
   queue.push(e);
   if (queue.length >= 20) flush();
-  else if (!timer) timer = setTimeout(flush, 4000);
+  else if (!timer) timer = setTimeout(() => flush(), 4000);
 }
 
 function labelOf(el) {
   const text = el.getAttribute("data-track") || el.getAttribute("aria-label") || el.innerText || el.getAttribute("title") || el.getAttribute("alt") || "";
   return text.replace(/\s+/g, " ").trim().slice(0, 50) || el.tagName.toLowerCase();
+}
+
+// ── المشاكل ──
+// زر أو رابط داخلي ضغطوه وما تغيّر شي في الصفحة خلال ثانية ونص. نستثني اللي طبيعي ما يغيّر الصفحة
+// (رابط خارجي، تنزيل، اتصال، نموذج ناقص تنبّه عليه المتصفح).
+const RESPONSIVE = "button,[role=button],a[href]";
+function expectsChange(el) {
+  if (!el.matches(RESPONSIVE) || el.closest("[data-nostuck]")) return false;
+  if (el.matches("a[download],a[target=_blank]")) return false;
+  if (el.tagName === "A") {
+    const href = el.getAttribute("href") || "";
+    if (/^(tel:|mailto:|sms:|javascript:)/i.test(href)) return false;
+    if (safe(() => new URL(href, location.href).origin !== location.origin, true)) return false;
+  }
+  const form = el.form ?? el.closest("form");
+  if (form && el.matches("button:not([type=button]),[type=submit]") && !safe(() => form.checkValidity(), true)) return false;
+  return true;
+}
+
+let clicks = []; // آخر النقرات (للضغط المتكرر)
+const reported = new Map(); // ما نكرر نفس البلاغ خلال ٥ ثواني
+function report(e) {
+  const key = `${e.kind}|${e.path}|${e.label}`;
+  const now = Date.now();
+  if (now - (reported.get(key) ?? 0) < 5000) return;
+  reported.set(key, now);
+  push(e);
+  // المشاكل قليلة ومهمة: نرسلها بعد لحظة بدل ما ننتظر الدفعة
+  if (queue.length) {
+    clearTimeout(timer);
+    timer = setTimeout(() => flush(), 300);
+  }
+}
+
+function watchResponse(el, p, label, ev) {
+  const href = location.href;
+  const sy = scrollY;
+  let changed = false;
+  const mo = new MutationObserver(() => {
+    changed = true;
+    mo.disconnect();
+  });
+  mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+  setTimeout(() => {
+    mo.disconnect();
+    if (changed || location.href !== href || Math.abs(scrollY - sy) > 4 || document.visibilityState !== "visible") return;
+    report({ kind: rageAt(ev) ? "rage" : "stuck", path: p, label });
+  }, 1500);
+}
+
+// ٣ نقرات أو أكثر في نفس المكان خلال ثانية
+function rageAt(ev) {
+  const now = ev.timeStamp;
+  return clicks.filter((c) => now - c.t < 1200 && Math.hypot(c.x - ev.clientX, c.y - ev.clientY) < 40).length >= 3;
+}
+
+const seenErrors = new Set();
+function logError(message) {
+  const msg = String(message ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+  // أخطاء ما نقدر نسوي فيها شي (إضافات المتصفح، سكربتات خارجية)
+  if (!msg || /ResizeObserver loop|^Script error\.?$|extension:\/\//i.test(msg) || seenErrors.has(msg)) return;
+  seenErrors.add(msg);
+  const p = path();
+  if (!p.startsWith("/admin")) report({ kind: "error", path: p, label: msg });
+}
+
+// يُستدعى من api.js: السيرفر ما رد أو رد بخطأ من عنده (مو خطأ من العميل مثل رقم سري غلط)
+export function logRequestFailure(apiPath, status) {
+  const p = path();
+  if (p.startsWith("/admin") || String(apiPath).startsWith("/api/admin")) return;
+  report({ kind: "fail", path: p, label: `${status || "بدون اتصال"} ${String(apiPath).split("?")[0].replace(/\d{4,}/g, "…")}`.slice(0, 80) });
 }
 
 export function startBehavior() {
@@ -57,13 +133,20 @@ export function startBehavior() {
       const doc = document.documentElement;
       const x = ev.pageX / Math.max(1, doc.clientWidth);
       const y = ev.pageY / Math.max(1, doc.scrollHeight);
+      const label = el ? (PRIVATE.test(p) ? el.tagName.toLowerCase() : labelOf(el)) : null;
       // بدون اسم = نقرة على شي مو زر (تفيد نعرف وين الناس تظن فيه رابط)
-      push({ kind: "click", path: p, x, y, label: el ? (PRIVATE.test(p) ? el.tagName.toLowerCase() : labelOf(el)) : null });
+      push({ kind: "click", path: p, x, y, label });
+      clicks = clicks.filter((c) => ev.timeStamp - c.t < 1200);
+      clicks.push({ t: ev.timeStamp, x: ev.clientX, y: ev.clientY });
+      if (el && expectsChange(el)) watchResponse(el, p, label, ev);
+      else if (!el && rageAt(ev)) report({ kind: "rage", path: p, label: null });
     },
     { capture: true, passive: true },
   );
-  addEventListener("pagehide", flush);
-  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush());
+  addEventListener("error", (e) => logError(e.message || e.error?.message));
+  addEventListener("unhandledrejection", (e) => logError(e.reason?.message ?? e.reason));
+  addEventListener("pagehide", () => flush(true));
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush(true));
 }
 
 export const logAddToCart = (product, color) => push({ kind: "add", path: path(), product, color: color || null });

@@ -6,7 +6,7 @@ import { categories, changeStock, markCartOrdered, publicProduct, ratingSummary,
 import { carriers, getConfig, onlineProvider, publicConfig, trackingUrl } from "../integrations/index.js";
 import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
-import { orderCreated, schoolListCreated } from "../notify.js";
+import { customerProblem, orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
 import { isBot, recordEvents, recordVisit } from "../analytics.js";
 import { DELIVERY, isRiyadh } from "../../shared/delivery.js";
@@ -234,7 +234,7 @@ publicRouter.get("/carriers", (req, res) => res.json(carriers().map((c) => c.nam
 // نقرات الزوار والإضافة للسلة (لوحة التحكم ← سلوك العملاء)
 publicRouter.post("/events", rateLimit("events", 60, 60_000), (req, res) => {
   const ua = req.get("user-agent") ?? "";
-  if (!isBot(ua)) recordEvents({ vid: req.body?.vid, events: req.body?.events, ua });
+  if (!isBot(ua)) for (const p of recordEvents({ vid: req.body?.vid, events: req.body?.events, ua })) customerProblem(p);
   res.status(204).end();
 });
 

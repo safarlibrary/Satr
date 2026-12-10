@@ -1,3 +1,5 @@
+import { logRequestFailure } from "./behavior";
+
 // كل طلبات الواجهة للسيرفر تمر من هنا.
 // في وضع المعاينة (VITE_STATIC_PREVIEW=1) ما فيه سيرفر، والبيانات تنحفظ في متصفحك فقط (static-api.js).
 export class ApiError extends Error {
@@ -37,10 +39,12 @@ export async function api(path, options = {}) {
       body: options.json !== undefined ? JSON.stringify(options.json) : undefined,
     });
   } catch {
+    logRequestFailure(path, 0);
     throw new ApiError(0, "ما قدرنا نوصل للسيرفر، تأكد من الإنترنت وجرّب مرة ثانية.");
   }
   const data = await response.json().catch(() => null);
   // رد غير JSON (مثلًا استضافة بدون سيرفر) نعتبره خطأ بدل ما نمرره كبيانات
+  if ((response.ok && data === null) || response.status >= 500) logRequestFailure(path, response.ok ? 502 : response.status);
   if (response.ok && data === null) throw new ApiError(502, "السيرفر غير متوفر حاليًا.");
   if (!response.ok) {
     throw new ApiError(response.status, data?.error ?? "صار خطأ، جرّب مرة ثانية.");
