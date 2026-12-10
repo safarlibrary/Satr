@@ -34,7 +34,7 @@ export function Footer() {
           <FooterLinks
             title="المتجر"
             links={[
-              ["كل المنتجات", "#/shop"],
+              ["كل المنتجات", linkTo("/shop")],
               ["قائمة المدرسة", "#/school-list"],
               ["نسخ وطباعة", "#/print"],
               ["أدوات الطالب المجانية", linkTo("/tools")],

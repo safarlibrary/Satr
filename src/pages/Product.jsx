@@ -1,16 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Truck } from "lucide-react";
 import { CatalogState } from "../components/CatalogState";
 import { ProductCard } from "../components/ProductCard";
 import { QtyStepper } from "../components/QtyStepper";
 import { WavyFrame } from "../components/WavyFrame";
 import { formatPrice } from "../lib/format";
+import { linkTo } from "../lib/router";
 import { useStore } from "../lib/store";
 import { NotFoundPage } from "./NotFound";
 import { ProductGallery } from "../components/ProductGallery";
 import { Stars } from "../components/Stars";
 import { NotifyMe } from "../components/ProductExtras";
 import { track } from "../lib/tracking";
+import { useSeo } from "../lib/seo";
+import { productSeo } from "../../shared/seo";
 
 export function ProductPage({ id: c }) {
   const {
@@ -21,6 +24,7 @@ export function ProductPage({ id: c }) {
     catalog: m,
     shipping,
     ratings,
+    store,
   } = useStore();
   const [b, S] = useState(1);
   const [y, h] = useState();
@@ -35,6 +39,11 @@ export function ProductPage({ id: c }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewed?.id]);
+  const seoMeta = useMemo(
+    () => (viewed ? productSeo(viewed, o.find((w) => w.id === viewed.category), store?.storeName) : null),
+    [viewed, o, store?.storeName],
+  );
+  useSeo(seoMeta, { full: true });
   if (m.status !== "ready") {
     return <CatalogState catalog={m} />;
   }
@@ -54,7 +63,7 @@ export function ProductPage({ id: c }) {
   return (
     <section className="wrap pt-6">
       <a
-        href={`#/shop?c=${E.category}`}
+        href={linkTo(`/shop/${E.category}`)}
         className="inline-flex items-center gap-1.5 text-ink font-bold no-underline min-h-11"
       >
         <ArrowRight size={18} />

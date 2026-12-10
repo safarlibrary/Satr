@@ -18,6 +18,8 @@ import { getOrderByInvoiceToken, getSettings } from "./db.js";
 import { invoicePage } from "./messages.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
+import { HOME_SEO, SHOP_SEO, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
+import { categories, getProduct, listProducts } from "./db.js";
 
 const app = express();
 app.set("trust proxy", 1);
@@ -93,7 +95,17 @@ app.get("/robots.txt", (req, res) => {
 });
 app.get("/sitemap.xml", (req, res) => {
   const base = baseUrl(req);
-  const paths = ["/", ...ALL_TOOL_PAGES.map((t) => t.path)];
+  const products = listProducts();
+  const usedCategories = categories.filter((c) => products.some((p) => p.category === c.id));
+  const paths = [
+    "/",
+    "/shop",
+    ...usedCategories.map((c) => categoryPath(c.id)),
+    ...products.map((p) => productPath(p.id)),
+    "/returns",
+    "/contact",
+    ...ALL_TOOL_PAGES.map((t) => t.path),
+  ];
   res.type("application/xml").send(
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
       .map((p) => `  <url><loc>${base}${p === "/" ? "" : p}</loc></url>`)
@@ -136,12 +148,141 @@ function toolPageHtml(html, meta, req) {
     .replace("</head>", `    ${head}\n  </head>`);
 }
 
+// عنوان ووصف وبيانات منظّمة لصفحات المتجر (الرئيسية، الأقسام، المنتجات)
+const imageUrlOf = (req, image) => (!image ? null : image.startsWith("/") ? `${baseUrl(req)}${image}` : `${baseUrl(req)}/catalog-images/${image}`);
+
+function pageHtml(html, { title, description, path: pagePath, image, jsonld = [], noindex = false }, req) {
+  const url = `${baseUrl(req)}${pagePath === "/" ? "" : pagePath}`;
+  const head = [
+    noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${escapeHtml(url)}" />`,
+    `<meta property="og:type" content="website" />`,
+    `<meta property="og:locale" content="ar_SA" />`,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`,
+    `<meta property="og:url" content="${escapeHtml(url)}" />`,
+    image ? `<meta property="og:image" content="${escapeHtml(image)}" />` : "",
+    ...jsonld.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`),
+  ]
+    .filter(Boolean)
+    .join("\n    ");
+  return html
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
+    .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escapeHtml(description)}" />`)
+    .replace("</head>", `    ${head}\n  </head>`);
+}
+
+const breadcrumb = (req, items) => ({
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${baseUrl(req)}${p === "/" ? "" : p}` })),
+});
+
+function homeMeta(req) {
+  const settings = getSettings();
+  const base = baseUrl(req);
+  return {
+    ...HOME_SEO,
+    path: "/",
+    jsonld: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        name: settings.storeName,
+        url: base,
+        description: HOME_SEO.description,
+        inLanguage: "ar",
+        currenciesAccepted: "SAR",
+        areaServed: "SA",
+      },
+      { "@context": "https://schema.org", "@type": "WebSite", name: settings.storeName, url: base, inLanguage: "ar" },
+    ],
+  };
+}
+
+function shopMeta(req, categoryId) {
+  if (!categoryId) {
+    return { ...SHOP_SEO, path: "/shop", jsonld: [breadcrumb(req, [["الرئيسية", "/"], ["المتجر", "/shop"]])] };
+  }
+  const category = categories.find((c) => c.id === categoryId);
+  if (!category) return null;
+  const products = listProducts().filter((p) => p.category === category.id);
+  if (!products.length) return null;
+  const seo = categorySeo(category, products);
+  const pagePath = categoryPath(category.id);
+  return {
+    ...seo,
+    path: pagePath,
+    image: imageUrlOf(req, products[0].image),
+    jsonld: [
+      breadcrumb(req, [["الرئيسية", "/"], ["المتجر", "/shop"], [category.name, pagePath]]),
+      {
+        "@context": "https://schema.org",
+        "@type": "ItemList",
+        name: category.name,
+        itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${baseUrl(req)}${productPath(p.id)}`, name: p.name })),
+      },
+    ],
+  };
+}
+
+function productMeta(req, id) {
+  const p = getProduct(id);
+  if (!p || !p.active) return null;
+  const settings = getSettings();
+  const category = categories.find((c) => c.id === p.category);
+  const seo = productSeo(p, category, settings.storeName);
+  const pagePath = productPath(p.id);
+  const images = [p.image, ...Object.values(p.colorImages ?? {}), ...(p.images ?? [])]
+    .filter((v, i, a) => v && !String(v).startsWith("data:") && a.indexOf(v) === i)
+    .slice(0, 6)
+    .map((v) => imageUrlOf(req, v));
+  const product = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: seo.description,
+    sku: p.id,
+    ...(images.length && { image: images }),
+    brand: { "@type": "Brand", name: p.brand || settings.storeName },
+    ...(category && { category: category.name }),
+    offers: {
+      "@type": "Offer",
+      url: `${baseUrl(req)}${pagePath}`,
+      priceCurrency: "SAR",
+      price: Number(p.price).toFixed(2),
+      itemCondition: "https://schema.org/NewCondition",
+      availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      seller: { "@type": "Organization", name: settings.storeName },
+    },
+  };
+  return {
+    ...seo,
+    path: pagePath,
+    image: images[0],
+    jsonld: [
+      product,
+      breadcrumb(req, [["الرئيسية", "/"], ["المتجر", "/shop"], ...(category ? [[category.name, categoryPath(category.id)]] : []), [p.name, pagePath]]),
+    ],
+  };
+}
+
 if (ENV.isProduction) {
   const dist = path.join(ROOT, "dist");
   if (!existsSync(path.join(dist, "index.html"))) throw new Error("شغّل npm run build قبل npm start");
   const indexHtml = readFileSync(path.join(dist, "index.html"), "utf8");
   app.use("/assets", express.static(path.join(dist, "assets"), { maxAge: "1y", immutable: true }));
   app.use(express.static(dist, { index: false }));
+  app.get("/", (req, res) => res.type("html").send(pageHtml(indexHtml, homeMeta(req), req)));
+  app.get(["/shop", "/shop/:category"], (req, res) => {
+    const meta = shopMeta(req, req.params.category);
+    if (!meta) return res.status(404).type("html").send(pageHtml(indexHtml, { ...SHOP_SEO, path: "/shop", noindex: true }, req));
+    res.type("html").send(pageHtml(indexHtml, meta, req));
+  });
+  app.get("/product/:id", (req, res) => {
+    const meta = productMeta(req, req.params.id);
+    if (!meta) return res.status(404).type("html").send(pageHtml(indexHtml, { ...SHOP_SEO, path: "/shop", noindex: true }, req));
+    res.type("html").send(pageHtml(indexHtml, meta, req));
+  });
   app.get(["/tools", "/tools/*"], (req, res) => {
     const meta = toolMeta(req.path.replace(/\/+$/, "") || "/");
     if (!meta) return res.status(404).type("html").send(indexHtml);

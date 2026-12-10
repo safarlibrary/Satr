@@ -21,7 +21,7 @@ feedRouter.get("/products.xml", (req, res) => {
       <g:id>${xml(p.id)}</g:id>
       <g:title>${xml(p.name)}</g:title>
       <g:description>${xml(p.description || p.name)}</g:description>
-      <g:link>${xml(`${base}/#/product/${encodeURIComponent(p.id)}`)}</g:link>
+      <g:link>${xml(`${base}/product/${encodeURIComponent(p.id)}`)}</g:link>
       <g:image_link>${xml(imageUrl(p.image))}</g:image_link>
       <g:availability>${p.stock > 0 ? "in_stock" : "out_of_stock"}</g:availability>
       <g:price>${(p.oldPrice ?? p.price).toFixed(2)} SAR</g:price>${p.oldPrice ? `\n      <g:sale_price>${p.price.toFixed(2)} SAR</g:sale_price>` : ""}

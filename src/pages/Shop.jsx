@@ -5,10 +5,17 @@ import { CatalogState } from "../components/CatalogState";
 import { Squiggle } from "../components/Decor";
 import { ProductCard } from "../components/ProductCard";
 import { useStore } from "../lib/store";
+import { useSeo } from "../lib/seo";
+import { SHOP_SEO, categorySeo } from "../../shared/seo";
 
 export function ShopPage({ initialCategory: c }) {
   const { products: r, categories: o, catalog: f } = useStore();
   const [g, m] = useState(c);
+  const shopSeo = useMemo(() => {
+    const cat = o.find((x) => x.id === g);
+    return cat ? categorySeo(cat, r.filter((x) => x.category === cat.id)) : SHOP_SEO;
+  }, [g, o, r]);
+  useSeo(shopSeo, { full: true });
   const [b, S] = useState("");
   // نرسم أول ٨ بطاقات فورًا والباقي بعد ما تستقر الصفحة، عشان أول عرض على الجوال يطلع أسرع
   const [limit, setLimit] = useState(8);
@@ -46,7 +53,7 @@ export function ShopPage({ initialCategory: c }) {
   return (
     <section className="wrap pt-10">
       <div className="text-center">
-        <h1 className="section-title !text-[36px]">المتجر</h1>
+        <h1 className="section-title !text-[36px]">{o.find((x) => x.id === g)?.name ?? "المتجر"}</h1>
         <Squiggle />
         <p className="lead mt-2 mb-0">كل أدوات المدرسة والمكتب في مكان واحد.</p>
       </div>

@@ -33,7 +33,7 @@ export const NAV_LINKS = [
     label: "الرئيسية",
   },
   {
-    href: "#/shop",
+    href: linkTo("/shop"),
     label: "المتجر",
   },
   {

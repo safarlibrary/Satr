@@ -7,6 +7,7 @@ import { StarPicker, Stars } from "../components/Stars";
 import { ApiError, api } from "../lib/api";
 import { dropClaims, readClaims, saveCustomerToken, useAccount } from "../lib/account";
 import { formatPrice } from "../lib/format";
+import { linkTo } from "../lib/router";
 import { isSaudiMobile } from "../lib/validate";
 import { CreditCard } from "lucide-react";
 import { useStore } from "../lib/store";
@@ -326,7 +327,7 @@ function MyOrder({ order, phone, reviews, onReviewed }) {
             <li key={key} className="grid gap-2">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[15px]">
                 <span>
-                  <a href={`#/product/${item.id}`} className="text-ink font-bold">
+                  <a href={linkTo(`/product/${item.id}`)} className="text-ink font-bold">
                     {item.name}
                   </a>
                   {item.color && ` (${item.color})`} × {item.qty.toLocaleString("ar-SA")}

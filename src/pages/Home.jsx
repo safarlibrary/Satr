@@ -99,7 +99,7 @@ function Hero() {
           أول يوم دراسة.
         </p>
         <div className="mt-8 flex flex-col items-start gap-[14px] sm:flex-row sm:flex-wrap">
-          <a href="#/shop" className="btn">
+          <a href={linkTo("/shop")} className="btn">
             تسوّق الآن
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
@@ -156,7 +156,7 @@ function Categories() {
         {c.map((r) => (
           <li key={r.id}>
             <a
-              href={`#/shop?c=${r.id}`}
+              href={linkTo(`/shop/${r.id}`)}
               className="panel !rounded-[20px] !shadow-[4px_4px_0_var(--color-ink)] flex flex-col items-center gap-1 p-2.5 pb-2 no-underline text-ink transition-transform hover:-translate-y-0.5"
             >
               <span
@@ -201,7 +201,7 @@ function NewArrivals() {
             ))}
           </div>
           <div className="text-center mt-10">
-            <a href="#/shop" className="btn btn-butter">
+            <a href={linkTo("/shop")} className="btn btn-butter">
               شوف كل المنتجات
               <ArrowLeft size={20} strokeWidth={2.6} />
             </a>

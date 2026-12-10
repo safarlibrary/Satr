@@ -6,22 +6,30 @@ const STATIC_PREVIEW = import.meta.env.VITE_STATIC_PREVIEW === "1";
 const ROUTE_EVENT = "satr-route";
 
 export const isToolsPath = (path) => path === "/tools" || path.startsWith("/tools/");
+// صفحات المتجر اللي تحتاج رابط حقيقي عشان جوجل يفهرسها (المنتجات والأقسام)
+export const isShopPath = (path) => path === "/shop" || path.startsWith("/shop/") || path.startsWith("/product/");
+export const isRealPath = (path) => isToolsPath(path) || isShopPath(path);
 
 export function readRoute() {
   const { pathname, search, hash } = window.location;
   if (!STATIC_PREVIEW) {
     const p = pathname.replace(/\/+$/, "") || "/";
-    if (isToolsPath(p)) return p + search;
+    if (isRealPath(p)) return p + search;
+    // رابط قديم بصيغة #/product/... أو #/shop: نحوّله للرابط الحقيقي
+    if (hash.startsWith("#/") && isShopPath(hash.slice(1).split("?")[0])) {
+      window.history.replaceState(null, "", hash.slice(1));
+      return hash.slice(1);
+    }
   }
   return hash.startsWith("#/") ? hash.slice(1) : "/";
 }
 
 // رابط صفحة: روابط حقيقية للأدوات، و#/ لباقي المتجر
-export const linkTo = (path) => (!STATIC_PREVIEW && isToolsPath(path.split("?")[0]) ? path : `#${path}`);
+export const linkTo = (path) => (!STATIC_PREVIEW && isRealPath(path.split("?")[0]) ? path : `#${path}`);
 
 // انتقال برمجي (بدل window.location.hash)
 export function navigate(path) {
-  const tools = isToolsPath(path.split("?")[0]);
+  const tools = isRealPath(path.split("?")[0]);
   if (STATIC_PREVIEW || (!tools && window.location.pathname === "/")) {
     window.location.hash = `#${path}`;
     return;
@@ -48,9 +56,11 @@ export function useRoute() {
       const href = a.getAttribute("href") ?? "";
       let to = null;
       if (href.startsWith("#/")) {
-        if (window.location.pathname === "/") return;
-        to = `/${href}`;
-      } else if (isToolsPath(href.split("?")[0])) {
+        const target = href.slice(1);
+        if (isRealPath(target.split("?")[0])) to = target;
+        else if (window.location.pathname === "/") return;
+        else to = `/${href}`;
+      } else if (isRealPath(href.split("?")[0])) {
         to = href;
       } else return;
       e.preventDefault();

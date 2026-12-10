@@ -64,8 +64,8 @@ function Routes({ path: c, query: r }) {
   if (c === "/") {
     return <HomePage />;
   }
-  if (c === "/shop") {
-    const f = r.get("c");
+  if (c === "/shop" || c.startsWith("/shop/")) {
+    const f = c === "/shop" ? r.get("c") : decodeURIComponent(c.slice(6));
     const g = o.some((m) => m.id === f) ? f : null;
     return <ShopPage key={g ?? "all"} initialCategory={g} />;
   }

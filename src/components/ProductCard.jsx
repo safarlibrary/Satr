@@ -4,6 +4,7 @@ import { ProductGallery } from "./ProductGallery";
 import { Stars } from "./Stars";
 import { KnitFrame } from "./KnitFrame";
 import { formatPrice } from "../lib/format";
+import { linkTo } from "../lib/router";
 import { useStore } from "../lib/store";
 import { flyToCart } from "../lib/fly";
 
@@ -38,7 +39,7 @@ export function ProductCard({ product: c, priority = false }) {
     <KnitFrame className="flex-1">
       <article className="!border-0 !shadow-none !bg-card !rounded-[13px] flex flex-col flex-1 min-h-0 overflow-hidden">
         <a
-          href={`#/product/${c.id}`}
+          href={linkTo(`/product/${c.id}`)}
           className="relative block aspect-square"
           style={{
             background: c.tint,
@@ -60,7 +61,7 @@ export function ProductCard({ product: c, priority = false }) {
         </a>
         <div className="flex flex-col gap-1 p-3 pt-2.5 flex-1 min-w-0">
           <h2 className="m-0 text-[16px] font-bold leading-snug break-words">
-            <a href={`#/product/${c.id}`} className="text-ink no-underline">
+            <a href={linkTo(`/product/${c.id}`)} className="text-ink no-underline">
               {c.name}
             </a>
           </h2>
