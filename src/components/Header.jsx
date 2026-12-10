@@ -35,6 +35,7 @@ export const NAV_LINKS = [
   {
     href: linkTo("/shop"),
     label: "المتجر",
+    active: (route) => route === "/shop" || route.startsWith("/shop/") || route.startsWith("/product/"),
   },
   {
     href: "#/school-list",
@@ -43,6 +44,7 @@ export const NAV_LINKS = [
   {
     href: linkTo("/print"),
     label: "نسخ وطباعة",
+    active: (route) => route === "/print",
   },
   {
     href: linkTo("/tools"),
