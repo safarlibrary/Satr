@@ -8,9 +8,43 @@ import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
 import { NotFoundPage } from "./NotFound";
 import { ProductGallery } from "../components/ProductGallery";
+import { resolveProductThumb } from "../lib/product-images";
 import { Stars } from "../components/Stars";
 import { NotifyMe } from "../components/ProductExtras";
 import { track } from "../lib/tracking";
+
+// متوسط لون الحافة اليسرى العلوية للصورة (الخلفية في صور المنتجات سادة)
+function useEdgeColor(src) {
+  const [color, setColor] = useState(null);
+  useEffect(() => {
+    if (!src) return setColor(null);
+    let alive = true;
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const cv = document.createElement("canvas");
+        cv.width = cv.height = 48;
+        const ctx = cv.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(img, 0, 0, 48, 48);
+        const d = ctx.getImageData(0, 0, 48, 48).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        // الحواف الأربع، بكسل واحد من الطرف
+        for (let i = 0; i < 48; i++) for (const [x, yy] of [[i, 0], [i, 47], [0, i], [47, i]]) {
+          const k = (yy * 48 + x) * 4;
+          r += d[k]; g += d[k + 1]; b += d[k + 2]; n++;
+        }
+        if (alive) setColor(`rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`);
+      } catch {
+        if (alive) setColor(null);
+      }
+    };
+    img.src = src;
+    return () => {
+      alive = false;
+    };
+  }, [src]);
+  return color;
+}
 
 export function ProductPage({ id: c }) {
   const {
@@ -26,6 +60,9 @@ export function ProductPage({ id: c }) {
   const [y, h] = useState();
   const [note, setNote] = useState("");
   const viewed = m.status === "ready" ? r.find((w) => w.id === c) : undefined;
+  // لون خلفية الصورة المعروضة يكمّل المساحة برا الإطار، فما يبان حد بين الصورة واللوحة
+  const shownImage = viewed && ((y && viewed.colorImages?.[y]) || viewed.image);
+  const edge = useEdgeColor(shownImage && /-cover\./.test(shownImage) ? resolveProductThumb(shownImage) : null);
   useEffect(() => {
     if (viewed) {
       track("view_item", {
@@ -64,25 +101,15 @@ export function ProductPage({ id: c }) {
         <div
           className="panel !rounded-[28px] aspect-square relative overflow-hidden"
           style={{
-            background: E.tint,
+            background: edge ?? E.tint,
+            transition: "background-color .3s",
           }}
         >
-          {/-cover\./.test((Q && E.colorImages?.[Q]) || E.image || "") ? (
-            // صورة الغلاف تملأ اللوحة، والإطار المتموّج فوقها
-            <>
-              <div className="absolute inset-0">
-                <ProductGallery product={E} color={Q} onColor={(w) => inStock(w) && h(w)} />
-              </div>
-              <WavyFrame />
-            </>
-          ) : (
-            <>
-              <WavyFrame />
-              <div className="absolute inset-[9%] rounded-[18px] overflow-hidden">
-                <ProductGallery product={E} color={Q} onColor={(w) => inStock(w) && h(w)} />
-              </div>
-            </>
-          )}
+          <WavyFrame />
+          {/* الصورة داخل الإطار، فما يغطي المنتج ولا المقاس المكتوب تحت */}
+          <div className="absolute inset-[9%] rounded-[18px] overflow-hidden">
+            <ProductGallery product={E} color={Q} onColor={(w) => inStock(w) && h(w)} />
+          </div>
         </div>
         <div>
           {E.badge && (
