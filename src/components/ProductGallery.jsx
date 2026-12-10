@@ -106,7 +106,7 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
           </div>
         ))}
       </div>
-      <div className="pointer-events-none absolute bottom-2 inset-x-0 flex justify-center gap-1.5" aria-hidden="true">
+      <div className="pointer-events-none absolute bottom-[3px] inset-x-0 flex justify-center gap-1.5" aria-hidden="true">
         {slides.map((s, i) => (
           <span
             key={s.name}
