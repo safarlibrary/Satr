@@ -6,7 +6,6 @@ export const REPORT_TEMPLATES = [
   { id: "elegant", name: "فخم" },
 ];
 
-export const BODY_W = 650; // عرض منطقة النص داخل الصفحة (794 - 72×2)
 export const BODY_H = 1123 - 76 - 80;
 
 // الكتلة الأولى في الصفحة الأولى: العنوان وبيانات الطالب

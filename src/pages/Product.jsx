@@ -91,10 +91,10 @@ export function ProductPage({ id: c }) {
             {E.name}
           </h1>
           {ratings[E.id] && (
-            <a href="#reviews" onClick={(e) => { e.preventDefault(); document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" }); }} className="mt-1 inline-flex items-center gap-2 text-ink no-underline text-[15px]">
+            <p className="mt-1 mb-0 inline-flex items-center gap-2 text-ink text-[15px]">
               <Stars value={ratings[E.id].avg} size={16} />
               {`${ratings[E.id].avg.toLocaleString("ar-SA")} · ${ratings[E.id].count.toLocaleString("ar-SA")} تقييم`}
-            </a>
+            </p>
           )}
           <p className="mt-2 mb-0 text-[26px] font-extrabold">
             {formatPrice(E.price * b)}

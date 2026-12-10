@@ -3,7 +3,6 @@ import { BellRing } from "lucide-react";
 import { ApiError, api } from "../lib/api";
 import { useAccount } from "../lib/account";
 import { isSaudiMobile } from "../lib/validate";
-import { Stars } from "./Stars";
 
 // «نبّهني إذا توفّر»: للمنتج اللي خلص، أو للألوان اللي خلصت
 export function NotifyMe({ product, soldOut }) {
@@ -77,52 +76,5 @@ export function NotifyMe({ product, soldOut }) {
         </p>
       )}
     </form>
-  );
-}
-
-// تقييمات المنتج (من عملاء استلموا طلبهم)
-export function Reviews({ productId }) {
-  const [list, setList] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    api(`/api/products/${encodeURIComponent(productId)}/reviews`)
-      .then((r) => alive && setList(r))
-      .catch(() => alive && setList([]));
-    return () => {
-      alive = false;
-    };
-  }, [productId]);
-  if (!list) return null;
-  const avg = list.length ? list.reduce((s, r) => s + r.rating, 0) / list.length : 0;
-  return (
-    <section id="reviews" className="mt-16 scroll-mt-24" aria-labelledby="reviews-title">
-      <div className="flex flex-wrap items-baseline gap-3 mb-5">
-        <h2 id="reviews-title" className="text-[26px] font-extrabold m-0">
-          التقييمات
-        </h2>
-        {list.length > 0 && (
-          <span className="inline-flex items-center gap-2 text-ink-soft">
-            <Stars value={avg} size={18} />
-            {`${(Math.round(avg * 10) / 10).toLocaleString("ar-SA")} من ٥ · ${list.length.toLocaleString("ar-SA")} تقييم`}
-          </span>
-        )}
-      </div>
-      {list.length === 0 ? (
-        <p className="lead m-0">ما فيه تقييمات لين الحين. اللي يشتري المنتج يقدر يقيّمه من «حسابي» بعد ما يوصله.</p>
-      ) : (
-        <ul className="list-none p-0 m-0 grid gap-3 md:grid-cols-2">
-          {list.map((r) => (
-            <li key={r.id} className="panel !rounded-[18px] !shadow-none p-4">
-              <div className="flex items-center justify-between gap-2">
-                <b>{r.name}</b>
-                <Stars value={r.rating} />
-              </div>
-              {r.comment && <p className="m-0 mt-1.5 text-[15px] whitespace-pre-line">{r.comment}</p>}
-              <p className="m-0 mt-1 text-[13px] text-ink-soft">{new Date(r.createdAt).toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" })}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
   );
 }

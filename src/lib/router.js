@@ -67,5 +67,3 @@ export function useRoute() {
   }, []);
   return route;
 }
-
-export const useHashRoute = useRoute;

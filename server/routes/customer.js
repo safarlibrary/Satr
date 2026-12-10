@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { Router } from "express";
 import {
   addReview, addStockAlert, claimOrders, createCustomerSession, deleteCustomerSession, deleteOtp, findCustomerSession, getCustomer, getCustomerByPhone, getOrderByNumber,
-  getOtp, bumpOtp, getPasswordHash, setPasswordHash, ordersForSession, getProduct, getSettings, listReviews, ordersByPhone, reviewsByPhone, saveCart, saveOtp, upsertCustomer,
+  getOtp, bumpOtp, getPasswordHash, setPasswordHash, ordersForSession, getProduct, getSettings, ordersByPhone, reviewsByPhone, saveCart, saveOtp, upsertCustomer,
 } from "../db.js";
 import { ENV } from "../env.js";
 import { getConfig, trackingUrl } from "../integrations/index.js";
@@ -182,11 +182,6 @@ customerRouter.put("/me", (req, res) => {
 });
 
 // ───────── التقييمات ─────────
-customerRouter.get("/products/:id/reviews", (req, res) => {
-  const short = (name) => String(name).trim().split(/\s+/)[0] || "عميل";
-  res.json(listReviews({ productId: req.params.id }).map((r) => ({ id: r.id, name: short(r.name), rating: r.rating, comment: r.comment, createdAt: r.createdAt })));
-});
-
 customerRouter.post("/reviews", rateLimit("reviews", 20, 60 * 60 * 1000), (req, res) => {
   const customer = requireCustomer(req);
   const { orderNumber, productId, comment } = req.body ?? {};

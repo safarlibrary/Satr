@@ -538,14 +538,6 @@ function previewCustomerApi(method, path, req) {
     ]);
     return { ok: true };
   }
-  const reviewsMatch = /^\/api\/products\/([^/]+)\/reviews$/.exec(path);
-  if (method === "GET" && reviewsMatch) {
-    const id = decodeURIComponent(reviewsMatch[1]);
-    return readJson(REVIEWS_KEY, [])
-      .filter((x) => x.productId === id)
-      .reverse()
-      .map((x) => ({ id: x.id, name: String(x.name).split(" ")[0] || "عميل", rating: x.rating, comment: x.comment, createdAt: x.createdAt }));
-  }
   if (method === "POST" && (path === "/api/carts" || path === "/api/stock-alerts")) return { ok: true };
   if (path.startsWith("/api/geo/")) fail(503, "الخريطة تشتغل على السيرفر");
   return undefined;
