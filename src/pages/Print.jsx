@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Copy, FileUp, MessageCircle, Printer, ShieldCheck, Truck, Wallet } from "lucide-react";
 import { Squiggle } from "../components/Decor";
 import { Field } from "../components/Field";
+import { MapPicker } from "../components/MapPicker";
 import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
 import { useSeo } from "../lib/seo";
@@ -77,7 +78,7 @@ export function PrintPage() {
   const services = parse(store.printServices);
   const number = String(store.supportWhatsapp ?? "").replace(/\D/g, "").replace(/^05/, "9665");
   const formRef = useRef(null);
-  const [f, setF] = useState({ service: "", color: "أبيض وأسود", size: "A4", sides: "وجه واحد", binding: "بدون تجليد", pages: "", copies: "1", city: "", name: "", note: "" });
+  const [f, setF] = useState({ service: "", color: "أبيض وأسود", size: "A4", sides: "وجه واحد", binding: "بدون تجليد", pages: "", copies: "1", city: "", location: null, name: "", note: "" });
   const set = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }));
   const service = f.service || services[0]?.name || "طباعة";
 
@@ -91,6 +92,7 @@ export function PrintPage() {
       f.pages && `عدد الصفحات: ${f.pages}`,
       `عدد النسخ: ${f.copies || 1}`,
       f.city && `المدينة / الحي: ${f.city}`,
+      f.location && `📍 الموقع: https://maps.google.com/?q=${f.location.lat},${f.location.lng}`,
       f.name && `الاسم: ${f.name}`,
       f.note && `ملاحظات: ${f.note}`,
       est && `التقدير من الموقع: ${formatPrice(est.total)} (تقريبي)`,
@@ -177,6 +179,17 @@ export function PrintPage() {
             <Field id="pr-city" label="المدينة والحي (التوصيل بنفس اليوم للرياض فقط)" value={f.city} onChange={set("city")} />
             <Field id="pr-name" label="اسمك (اختياري)" autoComplete="name" value={f.name} onChange={set("name")} />
           </div>
+          <MapPicker
+            city="الرياض"
+            value={f.location}
+            onPick={(pick) =>
+              setF((x) => ({
+                ...x,
+                location: { lat: pick.lat, lng: pick.lng },
+                city: pick.district ? `الرياض، ${pick.district}` : x.city,
+              }))
+            }
+          />
           <div>
             <label className="label" htmlFor="pr-note">
               ملاحظات
