@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { SIGNATURE_TOOL } from "../../../shared/tools";
 import { navigate } from "../../lib/router";
-import { setSignatureHandoff, takeHandoff } from "./handoff";
+import { setHandoff, setSignatureHandoff, takeHandoff } from "./handoff";
 import { canvasToPng, cleanSignature, readSignature } from "./image/signature";
 import { ToolShell } from "./ToolShell";
 import { baseName, downloadBlob, formatBytes } from "./pdf/engine";
@@ -107,6 +107,11 @@ export default function SignatureTool() {
     navigate("/tools/pdf/sign");
   };
 
+  const toSvg = () => {
+    setHandoff([new File([s.out.blob], `${baseName(s.src.name)}-توقيع.png`, { type: "image/png" })], { mode: "mono" });
+    navigate("/tools/svg");
+  };
+
   return (
     <ToolShell meta={SIGNATURE_TOOL}>
       <div className="grid gap-5">
@@ -134,6 +139,7 @@ export default function SignatureTool() {
                 <div className="relative flex flex-wrap gap-3">
                   <button type="button" className="btn btn-pink" onClick={() => downloadBlob(s.out.blob, `${baseName(s.src.name)}-توقيع.png`)}>نزّل PNG</button>
                   <button type="button" className="btn btn-paper" onClick={toPdf}>وقّع فيه ملف PDF</button>
+                  <button type="button" className="btn btn-paper" onClick={toSvg}>حوّله SVG</button>
                 </div>
               </div>
             )}

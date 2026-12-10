@@ -26,8 +26,29 @@ function preloadCritical() {
   };
 }
 
+
+// مكتبة VTracer (صورة ← SVG) منشورة لـ Node فقط: نحوّل ملف الربط حقها لوحدة متصفح
+// (بدون fs) تحمّل ملف wasm من رابط. الكود نفسه ما يتغيّر غير السطور الأخيرة.
+const VTRACER_GLUE = "@visioncortex/vtracer/pkg/vtracer_wasm.js";
+function vtracerForBrowser() {
+  return {
+    name: "satr-vtracer-browser",
+    enforce: "pre",
+    transform(code, id) {
+      if (!id.replaceAll("\\", "/").endsWith(VTRACER_GLUE)) return null;
+      const tail = /const wasmPath[\s\S]*?wasm\.__wbindgen_start\(\);/;
+      if (!tail.test(code)) throw new Error("vtracer: تغيّر شكل ملف الربط، راجع vite.config.js");
+      return code
+        .replace(tail, "let wasm;\nexport async function init(bytes) {\n  if (wasm) return;\n  const { instance } = await WebAssembly.instantiate(bytes, __wbg_get_imports());\n  wasm = instance.exports;\n  wasm.__wbindgen_start();\n}")
+        .replace(/^exports\.(\w+) = \w+;$/gm, "export { $1 };");
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), preloadCritical()],
+  plugins: [react(), tailwindcss(), preloadCritical(), vtracerForBrowser()],
+  optimizeDeps: { exclude: ["@visioncortex/vtracer"] },
+  worker: { format: "es", plugins: () => [vtracerForBrowser()] },
   base: "/",
   server: { port: 5173 },
   build: { outDir: "dist", assetsInlineLimit: 0 },

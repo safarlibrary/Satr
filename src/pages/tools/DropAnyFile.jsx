@@ -28,7 +28,7 @@ async function suggest(files) {
       ["/tools/image", imgs.length > 1 ? "صغّر حجمها أو غيّر صيغتها" : "صغّر حجمها أو غيّر صيغتها"],
       ["/tools/pdf/images", imgs.length > 1 ? "حطها في ملف PDF واحد" : "حوّلها PDF"],
     ];
-    if (imgs.length === 1) tools.push(["/tools/signature", "صورة توقيع؟ شيل الخلفية"]);
+    if (imgs.length === 1) tools.push(["/tools/svg", "شعار أو رسمة؟ حوّلها SVG"], ["/tools/signature", "صورة توقيع؟ شيل الخلفية"]);
     return { label: imgs.length > 1 ? `${num(imgs.length)} صور` : "صورة", tools };
   }
   if (files.length === 1 && isPdf(one)) {

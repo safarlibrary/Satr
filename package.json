@@ -20,6 +20,7 @@
     "@fontsource/amiri": "5.3.0",
     "@fontsource/cairo": "5.3.0",
     "@neslinesli93/qpdf-wasm": "^0.3.1",
+    "@visioncortex/vtracer": "1.0.0",
     "express": "^4.22.3",
     "fflate": "0.8.3",
     "heic2any": "0.0.4",

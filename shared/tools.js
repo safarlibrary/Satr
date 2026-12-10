@@ -59,6 +59,16 @@ export const SIGNATURE_TOOL = {
     "صوّر توقيعك على ورقة بيضاء وحوّله لصورة PNG بخلفية شفافة، بلون أسود أو أزرق، وحطه مباشرة في ملف PDF. داخل جهازك بدون رفع.",
 };
 
+export const SVG_TOOL = {
+  slug: "svg",
+  path: "/tools/svg",
+  name: "صورة إلى SVG",
+  short: "حوّل شعارك أو رسمتك أو توقيعك من PNG أو JPG إلى SVG تكبّره لأي حجم وتعدّله.",
+  title: "تحويل PNG وJPG إلى SVG مجانًا (شعارات وتواقيع)",
+  description:
+    "حوّل الشعار أو الرسمة أو التوقيع من PNG أو JPG إلى ملف SVG بمنحنيات ناعمة، تختار عدد الألوان وتشيل الخلفية. داخل جهازك بدون رفع.",
+};
+
 export const WORDS_TOOL = {
   slug: "words",
   path: "/tools/words",
@@ -212,9 +222,9 @@ export const PDF_TOOLS = [
 export const TOOL_GROUPS = [
   { id: "pdf", title: "ملفات PDF", note: "دمج وتقسيم وضغط وتحويل الصور", tools: [PDF_HUB] },
   { id: "cv", title: "السيرة الذاتية", note: "قوالب جاهزة واقتراحات ذكية", tools: [CV_TOOL] },
-  { id: "everyday", title: "صور وكتابة", note: "ضغط الصور، التوقيع، وعدّ الكلمات", tools: [IMAGE_TOOL, SIGNATURE_TOOL, WORDS_TOOL] },
+  { id: "everyday", title: "صور وكتابة", note: "ضغط الصور، SVG، التوقيع، وعدّ الكلمات", tools: [IMAGE_TOOL, SVG_TOOL, SIGNATURE_TOOL, WORDS_TOOL] },
   { id: "templates", title: "القوالب وتعبئة البيانات", note: "أغلفة وتقارير بتنسيق جاهز", tools: [COVER_TOOL, REPORT_TOOL] },
 ];
 
-export const ALL_TOOL_PAGES = [TOOLS_HOME, COVER_TOOL, CV_TOOL, REPORT_TOOL, IMAGE_TOOL, SIGNATURE_TOOL, WORDS_TOOL, PDF_HUB, ...PDF_TOOLS];
+export const ALL_TOOL_PAGES = [TOOLS_HOME, COVER_TOOL, CV_TOOL, REPORT_TOOL, IMAGE_TOOL, SVG_TOOL, SIGNATURE_TOOL, WORDS_TOOL, PDF_HUB, ...PDF_TOOLS];
 export const toolMeta = (path) => ALL_TOOL_PAGES.find((t) => t.path === path) ?? null;

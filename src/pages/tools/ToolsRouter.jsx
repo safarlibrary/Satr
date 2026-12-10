@@ -8,6 +8,7 @@ const CvMaker = lazy(() => import("./CvMaker"));
 const ReportMaker = lazy(() => import("./ReportMaker"));
 const ImageTool = lazy(() => import("./ImageTool"));
 const SignatureTool = lazy(() => import("./SignatureTool"));
+const SvgTool = lazy(() => import("./SvgTool"));
 const WordCount = lazy(() => import("./WordCount"));
 const PdfHub = lazy(() => import("./PdfHub"));
 const PdfImages = lazy(() => import("./PdfImages"));
@@ -32,6 +33,7 @@ const PAGES = {
   "/tools/report": ReportMaker,
   "/tools/image": ImageTool,
   "/tools/signature": SignatureTool,
+  "/tools/svg": SvgTool,
   "/tools/words": WordCount,
   "/tools/pdf": PdfHub,
   "/tools/pdf/images": PdfImages,
