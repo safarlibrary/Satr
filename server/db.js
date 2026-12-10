@@ -165,6 +165,21 @@ db.exec(`
     device TEXT NOT NULL DEFAULT 'desktop'
   );
   CREATE INDEX IF NOT EXISTS visits_day ON visits(day);
+  CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at TEXT NOT NULL,
+    day TEXT NOT NULL,
+    visitor TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    path TEXT NOT NULL,
+    label TEXT,
+    product_id TEXT,
+    color TEXT,
+    x REAL,
+    y REAL,
+    device TEXT NOT NULL DEFAULT 'mobile'
+  );
+  CREATE INDEX IF NOT EXISTS events_day ON events(day, kind);
   CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
   CREATE TABLE IF NOT EXISTS message_templates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

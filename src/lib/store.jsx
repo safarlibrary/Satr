@@ -1,3 +1,4 @@
+import { logAddToCart } from "./behavior";
 import {
   createContext,
   useCallback,
@@ -165,6 +166,7 @@ export function StoreProvider({ children: c }) {
             value: product.price * Y,
             items: [{ id: product.id, name: product.name, price: product.price, qty: Y, color: J }],
           });
+          logAddToCart(product.id, J);
         }
         return o((et) => {
           const K = et.find((st) => sameLine(st, w, J));

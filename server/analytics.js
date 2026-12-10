@@ -84,3 +84,80 @@ export function visitorStats(days = 30) {
     devices: all(`SELECT device, COUNT(DISTINCT visitor) visitors FROM visits WHERE day >= ? GROUP BY device ORDER BY visitors DESC`, from),
   };
 }
+
+// ── سلوك العملاء: النقرات والإضافة للسلة (بدون بيانات شخصية: رقم المتصفح العشوائي فقط) ──
+const clean = (v, max) => {
+  const s = String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
+  return s || null;
+};
+const frac = (v) => {
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 && n <= 1 ? Math.round(n * 10000) / 10000 : null;
+};
+
+export function recordEvents({ vid, events, ua }) {
+  const visitor = String(vid ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 40);
+  if (visitor.length < 8 || !Array.isArray(events)) return 0;
+  const device = deviceOf(ua) === "desktop" ? "desktop" : "mobile";
+  const at = new Date().toISOString();
+  const today = day();
+  const insert = db.prepare("INSERT INTO events (at, day, visitor, kind, path, label, product_id, color, x, y, device) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+  let n = 0;
+  for (const e of events.slice(0, 40)) {
+    const kind = e?.kind === "add" ? "add" : e?.kind === "click" ? "click" : null;
+    const path = clean(String(e?.path ?? "").split("?")[0], 120);
+    if (!kind || !path || path.startsWith("/admin")) continue;
+    // نشيل أي رقم طويل (جوال، رقم طلب) لو وصل بالغلط
+    const label = clean(String(e.label ?? "").replace(/\d{4,}/g, "…"), 50);
+    insert.run(at, today, visitor, kind, path, kind === "click" ? label : null, clean(e.product, 60), clean(e.color, 30), kind === "click" ? frac(e.x) : null, kind === "click" ? frac(e.y) : null, device);
+    n++;
+  }
+  if (Math.random() < 0.01) db.prepare("DELETE FROM events WHERE day < ?").run(day(new Date(Date.now() - 180 * 86400_000)));
+  return n;
+}
+
+const fromDay = (days) => day(new Date(Date.now() - (Math.min(Math.max(Number(days) || 30, 1), 365) - 1) * 86400_000));
+
+// وش اختار العميل: لكل منتج كم واحد شافه، كم أضافه للسلة، وكم انباع، وأي الألوان
+export function behaviorStats(days = 30, products = [], orders = []) {
+  const from = fromDay(days);
+  const all = (sql, ...a) => db.prepare(sql).all(...a);
+  const views = new Map(all("SELECT substr(path, 10) id, COUNT(DISTINCT visitor) n FROM visits WHERE day >= ? AND path LIKE '/product/%' GROUP BY id", from).map((r) => [decodeURIComponent(r.id), r.n]));
+  const adds = new Map(all("SELECT product_id id, COUNT(DISTINCT visitor) n FROM events WHERE day >= ? AND kind = 'add' GROUP BY product_id", from).map((r) => [r.id, r.n]));
+  const addColors = all("SELECT product_id id, color, COUNT(*) n FROM events WHERE day >= ? AND kind = 'add' AND color IS NOT NULL GROUP BY product_id, color", from);
+  const sold = new Map();
+  const soldColors = new Map();
+  const since = new Date(from + "T00:00:00+03:00").getTime();
+  for (const o of orders) {
+    if (o.status === "cancelled" || new Date(o.createdAt).getTime() < since) continue;
+    for (const it of o.items ?? []) {
+      sold.set(it.id, (sold.get(it.id) ?? 0) + it.qty);
+      if (it.color) soldColors.set(`${it.id}|${it.color}`, (soldColors.get(`${it.id}|${it.color}`) ?? 0) + it.qty);
+    }
+  }
+  const rows = products
+    .map((p) => {
+      const colors = new Map();
+      for (const c of addColors) if (c.id === p.id) colors.set(c.color, { color: c.color, added: c.n, sold: 0 });
+      for (const [k, q] of soldColors) {
+        const [id, color] = k.split("|");
+        if (id !== p.id) continue;
+        colors.set(color, { color, added: colors.get(color)?.added ?? 0, sold: q });
+      }
+      return { id: p.id, name: p.name, views: views.get(p.id) ?? 0, adds: adds.get(p.id) ?? 0, sold: sold.get(p.id) ?? 0, colors: [...colors.values()].sort((a, b) => b.sold + b.added - (a.sold + a.added)) };
+    })
+    .filter((r) => r.views || r.adds || r.sold)
+    .sort((a, b) => b.sold - a.sold || b.adds - a.adds || b.views - a.views);
+  const clicks = all("SELECT label, path, COUNT(*) n FROM events WHERE day >= ? AND kind = 'click' AND label IS NOT NULL GROUP BY label, path ORDER BY n DESC LIMIT 15", from);
+  const dead = all("SELECT path, COUNT(*) n FROM events WHERE day >= ? AND kind = 'click' AND label IS NULL GROUP BY path ORDER BY n DESC LIMIT 8", from);
+  const pages = all("SELECT path, COUNT(*) n, SUM(device = 'mobile') mobile FROM events WHERE day >= ? AND kind = 'click' GROUP BY path ORDER BY n DESC LIMIT 20", from);
+  return { days: Number(days) || 30, products: rows, clicks, dead, pages, names: Object.fromEntries(products.map((p) => [p.id, p.name])) };
+}
+
+// نقاط خريطة النقرات لصفحة وحدة
+export function heatmapPoints(days, path, device) {
+  const from = fromDay(days);
+  return db
+    .prepare("SELECT x, y, label IS NOT NULL hit FROM events WHERE day >= ? AND kind = 'click' AND path = ? AND device = ? AND x IS NOT NULL AND y IS NOT NULL ORDER BY id DESC LIMIT 5000")
+    .all(from, String(path ?? "/").slice(0, 120), device === "desktop" ? "desktop" : "mobile");
+}

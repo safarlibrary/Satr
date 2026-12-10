@@ -99,6 +99,8 @@ export function staticApi(c, r) {
     b();
     return { month: "", monthOut: 0, monthIn: 0, monthRequests: 0, projectedOut: 0, daysLeft: 0, daily: [], storage: { db: 0, uploads: 0, disk: null }, since: null, preview: true };
   }
+  if (o === "GET" && g.startsWith("/api/admin/behavior")) return { days: 30, products: [], clicks: [], dead: [], pages: [], names: {} };
+  if (o === "GET" && g.startsWith("/api/admin/heatmap")) return { points: [] };
   if (o === "GET" && g.startsWith("/api/admin/visitors")) {
     b();
     const days = Number(new URLSearchParams(g.split("?")[1]).get("days")) || 30;

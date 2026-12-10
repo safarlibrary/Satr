@@ -8,7 +8,7 @@ import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
 import { orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
-import { isBot, recordVisit } from "../analytics.js";
+import { isBot, recordEvents, recordVisit } from "../analytics.js";
 import { DELIVERY, isRiyadh } from "../../shared/delivery.js";
 import { round2, vatAmount } from "../../shared/tax.js";
 import { baseUrl, handle } from "./helpers.js";
@@ -231,6 +231,13 @@ publicRouter.post("/school-lists", rateLimit("lists", 10, 10 * 60 * 1000), (req,
 publicRouter.get("/carriers", (req, res) => res.json(carriers().map((c) => c.name)));
 
 // عدّاد الزوار الداخلي (يظهر في لوحة التحكم ← الزوار). ما يحفظ IP، ويتجاهل البوتات.
+// نقرات الزوار والإضافة للسلة (لوحة التحكم ← سلوك العملاء)
+publicRouter.post("/events", rateLimit("events", 60, 60_000), (req, res) => {
+  const ua = req.get("user-agent") ?? "";
+  if (!isBot(ua)) recordEvents({ vid: req.body?.vid, events: req.body?.events, ua });
+  res.status(204).end();
+});
+
 publicRouter.post("/track", rateLimit("visit", 120, 60_000), (req, res) => {
   const ua = req.get("user-agent") ?? "";
   if (!isBot(ua)) {

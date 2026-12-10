@@ -23,12 +23,12 @@ const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(trafficCounter);
-// رؤوس حماية: منع تضمين الموقع في إطار (سرقة النقرات)، ومنع الـ plugins وتغيير base، وتحديد الميزات المسموحة
+// رؤوس حماية: منع تضمين الموقع في إطار من مواقع ثانية (سرقة النقرات)، ونسمح لموقعنا بس (معاينة خريطة النقرات)، ومنع الـ plugins وتغيير base، وتحديد الميزات المسموحة
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-  res.setHeader("X-Frame-Options", "DENY");
-  res.setHeader("Content-Security-Policy", "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Content-Security-Policy", "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'");
   res.setHeader("Permissions-Policy", "geolocation=(self), camera=(), microphone=(), payment=(self), usb=(), bluetooth=()");
   res.setHeader("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
   if (req.secure) res.setHeader("Strict-Transport-Security", "max-age=15552000; includeSubDomains");

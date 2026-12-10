@@ -12,6 +12,8 @@ function loadScript(src) {
 
 export function initTracking(tracking) {
   if (config || !tracking || !Object.keys(tracking).length) return;
+  // معاينة خريطة النقرات داخل لوحة التحكم ما تحسب زيارة عند جوجل وميتا
+  if (window.self !== window.top) return;
   config = tracking;
   const w = window;
 

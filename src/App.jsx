@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Layout } from "./components/Layout";
 import { track } from "./lib/tracking";
 import { recordVisit } from "./lib/visits";
+import { startBehavior } from "./lib/behavior";
 import { Suspense, lazy } from "react";
 import { isToolsPath, useRoute } from "./lib/router";
 import { useStore } from "./lib/store";
@@ -16,6 +17,7 @@ export function App() {
     track("page_view");
     recordVisit(r);
   }, [r]);
+  useEffect(() => startBehavior(), []);
   return (
     <Layout route={r}>
       <Suspense fallback={<Loading />}>

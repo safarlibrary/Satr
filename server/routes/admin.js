@@ -17,7 +17,7 @@ import { getConfig } from "../integrations/index.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit, safeEqual } from "../util.js";
 import { request } from "../integrations/http.js";
 import { clearLoginFails, hashPassword } from "./customer.js";
-import { visitorStats } from "../analytics.js";
+import { behaviorStats, heatmapPoints, visitorStats } from "../analytics.js";
 import { createPayRequest, deletePayRequest, getPayRequest, listPayRequests, markPayRequestPaid, updatePayRequest } from "../payrequests.js";
 import { payRequestPaid } from "../notify.js";
 import { vatAmount } from "../../shared/tax.js";
@@ -426,6 +426,8 @@ adminRouter.delete("/pay-requests/:id", (req, res) => {
 adminRouter.get("/usage", (req, res) => res.json(usageReport()));
 
 adminRouter.get("/visitors", (req, res) => res.json(visitorStats(req.query.days)));
+adminRouter.get("/behavior", (req, res) => res.json(behaviorStats(req.query.days, listProducts({ includeHidden: true }), listOrders())));
+adminRouter.get("/heatmap", (req, res) => res.json({ points: heatmapPoints(req.query.days, req.query.path, req.query.device) }));
 
 adminRouter.get("/stats", (req, res) => {
   const days = Math.min(365, Math.max(7, Number(req.query.days) || 30));
