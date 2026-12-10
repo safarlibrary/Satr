@@ -330,6 +330,7 @@ function MyOrder({ order, phone, reviews, onReviewed }) {
                     {item.name}
                   </a>
                   {item.color && ` (${item.color})`} × {item.qty.toLocaleString("ar-SA")}
+                  {item.note && <span className="block text-[14px] text-ink-soft break-words">ملاحظة: {item.note}</span>}
                 </span>
                 {order.status === "delivered" &&
                   (review ? (

@@ -36,7 +36,7 @@ const orderText = (order) =>
     `${order.customer.name} — ${order.customer.phone}`,
     `${order.customer.city}، ${order.customer.district}، ${order.customer.address}`,
     "",
-    ...order.items.map((i) => `• ${i.name}${i.color ? ` (${i.color})` : ""} × ${i.qty}`),
+    ...order.items.map((i) => `• ${i.name}${i.color ? ` (${i.color})` : ""} × ${i.qty}${i.note ? ` — ملاحظة: ${i.note}` : ""}`),
     "",
     ...(order.vat ? [`ضريبة القيمة المضافة: ${formatSar(order.vat)}`] : []),
     `الإجمالي: ${formatSar(order.total)} — الدفع: ${PAYMENT[order.paymentProvider ?? order.paymentMethod] ?? order.paymentMethod}`,

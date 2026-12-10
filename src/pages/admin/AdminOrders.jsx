@@ -104,6 +104,7 @@ export function AdminOrders({ token: c }) {
                     {z.color && ` (${z.color})`}
                     {" × "}
                     {z.qty}
+                    {z.note && <span className="block text-[14px] text-ink-soft break-words">ملاحظة: {z.note}</span>}
                     {z.remaining !== null && z.remaining !== undefined && (
                       <span className={`mr-2 text-[13px] font-bold ${z.remaining <= 0 ? "text-[#b0354f]" : z.remaining <= 3 ? "text-[#a36a00]" : "text-leaf"}`}>
                         {z.remaining <= 0 ? `· خلص${z.color ? ` ${z.color}` : ""}` : `· باقي ${z.remaining.toLocaleString("ar-SA")}${z.color ? ` من ${z.color}` : ""}`}

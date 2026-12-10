@@ -171,6 +171,12 @@ export function CartDrawer() {
                         {y.color}
                       </p>
                     )}
+                    {y.note && (
+                      <p className="m-0 text-[14px] text-ink-soft break-words">
+                        {"ملاحظة: "}
+                        {y.note}
+                      </p>
+                    )}
                     <p className="m-0 text-[15px]">
                       <b>{formatPrice(y.product.price * y.qty)}</b>
                       {y.qty > 1 && (

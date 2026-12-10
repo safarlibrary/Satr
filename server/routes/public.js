@@ -83,7 +83,8 @@ publicRouter.post(
       const colors = product.colors ?? [];
       if (colors.length && (!line.color || !colors.includes(line.color))) fail(400, `اختر لون «${product.name}».`);
       if (!colors.length && line.color) fail(400, `«${product.name}» ما له ألوان.`);
-      return { id: product.id, name: product.name, price: product.price, qty, color: line.color || undefined };
+      const note = String(line.note ?? "").replace(/\s+/g, " ").trim().slice(0, 240);
+      return { id: product.id, name: product.name, price: product.price, qty, color: line.color || undefined, ...(note && { note }) };
     });
     const needed = new Map();
     for (const item of items) needed.set(item.id, (needed.get(item.id) ?? 0) + item.qty);

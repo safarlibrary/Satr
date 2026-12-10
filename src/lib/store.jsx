@@ -159,7 +159,8 @@ export function StoreProvider({ children: c }) {
       lines: O,
       count: O.reduce((w, Y) => w + Y.qty, 0),
       subtotal: O.reduce((w, Y) => w + Y.qty * Y.product.price, 0),
-      add: (w, Y = 1, J) => {
+      add: (w, Y = 1, J, note) => {
+        const N = String(note ?? "").trim().slice(0, 120);
         const product = z.find((p) => p.id === w);
         if (product && product.stock > 0) {
           track("add_to_cart", {
@@ -177,11 +178,13 @@ export function StoreProvider({ children: c }) {
           }
           const P = J || undefined;
           if (K) {
+            // ملاحظة جديدة على نفس السطر تنضاف للقديمة
             return et.map((st) =>
               sameLine(st, w, J)
                 ? {
                     ...st,
                     qty: R,
+                    ...(N && { note: st.note && st.note !== N ? `${st.note}، ${N}`.slice(0, 240) : N }),
                   }
                 : st,
             );
@@ -192,6 +195,7 @@ export function StoreProvider({ children: c }) {
                 id: w,
                 qty: R,
                 color: P,
+                ...(N && { note: N }),
               },
             ];
           }

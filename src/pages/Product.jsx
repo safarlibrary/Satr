@@ -24,6 +24,7 @@ export function ProductPage({ id: c }) {
   } = useStore();
   const [b, S] = useState(1);
   const [y, h] = useState();
+  const [note, setNote] = useState("");
   const viewed = m.status === "ready" ? r.find((w) => w.id === c) : undefined;
   useEffect(() => {
     if (viewed) {
@@ -153,6 +154,21 @@ export function ProductPage({ id: c }) {
               </li>
             ))}
           </ul>
+          {E.category === "pens" && (
+            <div className="mt-6">
+              <label className="label" htmlFor="p-note">
+                ملاحظة (اختياري)
+              </label>
+              <input
+                id="p-note"
+                className="field"
+                maxLength={120}
+                placeholder="مثلًا: أبي اللون الوردي"
+                value={note}
+                onChange={(w) => setNote(w.target.value)}
+              />
+            </div>
+          )}
           <div className="mt-8 flex gap-3 items-center">
             <QtyStepper
               value={b}
@@ -163,7 +179,8 @@ export function ProductPage({ id: c }) {
               className="btn btn-pink flex-1 lg:flex-none lg:px-12"
               disabled={Z || E.stock <= 0}
               onClick={() => {
-                f(E.id, b, Q);
+                f(E.id, b, Q, E.category === "pens" ? note : undefined);
+                setNote("");
                 g("cart");
               }}
             >

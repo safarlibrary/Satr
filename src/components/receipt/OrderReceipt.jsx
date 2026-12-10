@@ -30,7 +30,7 @@ export function OrderReceipt({ order }) {
   const returned = true;
   const lines = order.items.map((l) => ({
     name: l.qty > 1 ? `${l.name} × ${l.qty}` : l.name,
-    sub: l.color ? `اللون: ${l.color}` : "",
+    sub: [l.color && `اللون: ${l.color}`, l.note && `ملاحظة: ${l.note}`].filter(Boolean).join(" · "),
     price: formatPrice(l.price * l.qty),
   }));
   const rows = [

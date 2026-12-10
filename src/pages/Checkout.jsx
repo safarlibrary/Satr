@@ -184,6 +184,7 @@ export function CheckoutPage() {
             id: W.id,
             qty: W.qty,
             color: W.color,
+            note: W.note,
           })),
           customer: m,
           payment: h,
@@ -410,6 +411,12 @@ export function CheckoutPage() {
                     <span className="block font-normal text-ink-soft">
                       {"اللون: "}
                       {J.color}
+                    </span>
+                  )}
+                  {J.note && (
+                    <span className="block font-normal text-ink-soft break-words">
+                      {"ملاحظة: "}
+                      {J.note}
                     </span>
                   )}
                   <span className="block font-normal text-ink-soft">

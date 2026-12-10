@@ -272,6 +272,62 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
   }
 }
 
+// صور المنتجات الحقيقية (ديسمبر ٢٠٢٦): أسماء ملفات جديدة، وألوان لثلاث شنط ظهر وورق السحب، وتصحيح أوصاف.
+// يتطبّق على قاعدة موجودة، وكل تعديل يتأكد إن القيمة ما زالت القديمة عشان ما نمسح شي غيّرته من لوحة التحكم.
+{
+  const RENAMED = {
+    "tote-japanese-pink.webp": "tote-japanese-pink-cover.webp",
+    "tote-japanese-black.webp": "tote-japanese-black-cover.webp",
+    "tote-japanese-green.webp": "tote-japanese-green-cover.webp",
+    "pen-10color-bunny.webp": "pen-10color-bunny-cover.webp",
+    "sticky-pullout-cover.webp": "sticky-pullout-blue-cover.webp",
+    "backpack-new-trend-cover.webp": "backpack-new-trend-beige-cover.webp",
+    "backpack-school-cover.webp": "backpack-school-purple-cover.webp",
+    "backpack-front-zips-cover.webp": "backpack-front-zips-green-cover.webp",
+  };
+  const OLD_TEXT = {
+    "tote-japanese": {
+      name: "شنطة كتف قماش بيدّين",
+      description: "شنطة قماش واسعة بيدّين قصيرة وحزام كتف، تشيل دفاترك وجهازك وأغراض اليوم كله.",
+      details: ["يد قصيرة وحزام كتف", "جيب أمامي", "٥ ألوان"],
+    },
+    "backpack-new-trend": { details: ["جيب أمامي", "أحزمة مبطّنة", "٤ ألوان — نأكد اللون معك قبل الشحن"] },
+    "backpack-school": { details: ["خفيفة", "٥ ألوان — نأكد اللون معك قبل الشحن"] },
+    "backpack-front-zips": { details: ["جيوب أمامية بسحّاب", "٥ ألوان — نأكد اللون معك قبل الشحن"] },
+    "sticky-pullout": { details: ["علبة سحب", "ورق لاصق"] },
+    "pen-10color-bunny": { description: "قلم ١٠ ألوان بشخصية أرنب أو قطو فوقه.", details: ["١٠ ألوان في قلم واحد", "شخصيات متنوعة"] },
+    "gel-pen-animals": { description: "قلم جل بغطاء على شكل وجه حيوان: فأر، خنزير، دب، أو باندا.", details: ["حبر جل", "تصاميم متنوعة"] },
+    "highlighter-pastel": { details: ["ألوان باستيل", "رأس مشطوف"] },
+    "gel-pen-glitter": { details: ["حبر لامع", "ألوان متنوعة"] },
+    "sticky-cat-paw": { details: ["شكل كف قطو", "ورق لاصق"] },
+  };
+  const seed = Object.fromEntries(SEED_PRODUCTS.map((p) => [p.id, p]));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  for (const row of db.prepare("SELECT id, data, image FROM products").all()) {
+    const data = JSON.parse(row.data);
+    const before = row.data;
+    const fix = (n) => RENAMED[n] ?? n;
+    if (data.colorImages) data.colorImages = Object.fromEntries(Object.entries(data.colorImages).map(([c, n]) => [c, fix(n)]));
+    if (data.images) data.images = data.images.map(fix);
+    const s = seed[row.id];
+    if (s && OLD_TEXT[row.id]) {
+      for (const [k, old] of Object.entries(OLD_TEXT[row.id])) if (same(data[k], old)) data[k] = s[k];
+    }
+    // ألوان جديدة (المنتج كان بدون اختيار لون)
+    if (s?.colors && !data.colors?.length && ["backpack-new-trend", "backpack-school", "backpack-front-zips", "sticky-pullout"].includes(row.id)) {
+      data.colors = s.colors;
+      data.colorImages = s.colorImages;
+    }
+    if (row.id === "tote-fleece" && data.images === undefined) {
+      data.images = ["tote-fleece-green-back-cover.webp"];
+    }
+    const image = row.image ? fix(row.image) : row.image;
+    if (JSON.stringify(data) !== before || image !== row.image) {
+      db.prepare("UPDATE products SET data = ?, image = ? WHERE id = ?").run(JSON.stringify(data), image, row.id);
+    }
+  }
+}
+
 // ───────── الطلبات ─────────
 function rowToOrder(row) {
   if (!row) return null;

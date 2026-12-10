@@ -162,6 +162,7 @@ export function staticApi(c, r) {
         price: Y.price,
         qty: w.qty,
         color: w.color,
+        ...(w.note && { note: String(w.note).slice(0, 240) }),
       };
     });
     for (const w of h) {
