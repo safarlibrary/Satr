@@ -18,7 +18,7 @@ import { getOrderByInvoiceToken, getSettings } from "./db.js";
 import { invoicePage } from "./messages.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
-import { HOME_SEO, SHOP_SEO, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
+import { HOME_SEO, PRINT_SEO, SHOP_SEO, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
 import { categories, getProduct, listProducts } from "./db.js";
 
 const app = express();
@@ -100,6 +100,7 @@ app.get("/sitemap.xml", (req, res) => {
   const paths = [
     "/",
     "/shop",
+    "/print",
     ...usedCategories.map((c) => categoryPath(c.id)),
     ...products.map((p) => productPath(p.id)),
     "/returns",
@@ -199,6 +200,27 @@ function homeMeta(req) {
   };
 }
 
+function printMeta(req) {
+  const settings = getSettings();
+  return {
+    ...PRINT_SEO,
+    path: "/print",
+    jsonld: [
+      {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: "نسخ وطباعة وتجليد",
+        serviceType: "طباعة ونسخ وتجليد",
+        description: PRINT_SEO.description,
+        provider: { "@type": "Organization", name: settings.storeName, url: baseUrl(req) },
+        areaServed: { "@type": "City", name: "الرياض" },
+        url: `${baseUrl(req)}/print`,
+      },
+      breadcrumb(req, [["الرئيسية", "/"], ["نسخ وطباعة", "/print"]]),
+    ],
+  };
+}
+
 function shopMeta(req, categoryId) {
   if (!categoryId) {
     return { ...SHOP_SEO, path: "/shop", jsonld: [breadcrumb(req, [["الرئيسية", "/"], ["المتجر", "/shop"]])] };
@@ -273,6 +295,7 @@ if (ENV.isProduction) {
   app.use("/assets", express.static(path.join(dist, "assets"), { maxAge: "1y", immutable: true }));
   app.use(express.static(dist, { index: false }));
   app.get("/", (req, res) => res.type("html").send(pageHtml(indexHtml, homeMeta(req), req)));
+  app.get("/print", (req, res) => res.type("html").send(pageHtml(indexHtml, printMeta(req), req)));
   app.get(["/shop", "/shop/:category"], (req, res) => {
     const meta = shopMeta(req, req.params.category);
     if (!meta) return res.status(404).type("html").send(pageHtml(indexHtml, { ...SHOP_SEO, path: "/shop", noindex: true }, req));

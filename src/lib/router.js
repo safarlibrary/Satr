@@ -7,7 +7,7 @@ const ROUTE_EVENT = "satr-route";
 
 export const isToolsPath = (path) => path === "/tools" || path.startsWith("/tools/");
 // صفحات المتجر اللي تحتاج رابط حقيقي عشان جوجل يفهرسها (المنتجات والأقسام)
-export const isShopPath = (path) => path === "/shop" || path.startsWith("/shop/") || path.startsWith("/product/");
+export const isShopPath = (path) => path === "/print" || path === "/shop" || path.startsWith("/shop/") || path.startsWith("/product/");
 export const isRealPath = (path) => isToolsPath(path) || isShopPath(path);
 
 export function readRoute() {

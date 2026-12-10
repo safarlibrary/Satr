@@ -4,6 +4,8 @@ import { Squiggle } from "../components/Decor";
 import { Field } from "../components/Field";
 import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
+import { useSeo } from "../lib/seo";
+import { PRINT_SEO } from "../../shared/seo";
 
 // صفحة «نسخ وطباعة»: العميل يضغط ويعبّي خانات، وتتولّد رسالة واتساب جاهزة. الملفات والكتب (الشي الثقيل) تنرسل بالواتساب مباشرة.
 const parse = (text) =>
@@ -70,6 +72,7 @@ function Chips({ label, options, value, onChange }) {
 }
 
 export function PrintPage() {
+  useSeo(PRINT_SEO, { full: true });
   const { store, shipping } = useStore();
   const services = parse(store.printServices);
   const number = String(store.supportWhatsapp ?? "").replace(/\D/g, "").replace(/^05/, "9665");

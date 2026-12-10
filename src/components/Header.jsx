@@ -41,7 +41,7 @@ export const NAV_LINKS = [
     label: "قائمة المدرسة",
   },
   {
-    href: "#/print",
+    href: linkTo("/print"),
     label: "نسخ وطباعة",
   },
   {

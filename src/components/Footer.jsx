@@ -36,7 +36,7 @@ export function Footer() {
             links={[
               ["كل المنتجات", linkTo("/shop")],
               ["قائمة المدرسة", "#/school-list"],
-              ["نسخ وطباعة", "#/print"],
+              ["نسخ وطباعة", linkTo("/print")],
               ["أدوات الطالب المجانية", linkTo("/tools")],
             ]}
           />
