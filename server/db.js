@@ -215,7 +215,7 @@ export function publicProduct(p) {
   return rest;
 }
 
-const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost"];
+const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost", "perPiece", "multiColor"];
 const productData = (product) => JSON.stringify(Object.fromEntries(PRODUCT_FIELDS.filter((k) => product[k] !== undefined).map((k) => [k, product[k]])));
 
 export function insertProduct(product) {
@@ -259,7 +259,7 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
 }
 
 // منتجات أضيفت بعد التشغيل الأول: نضيف الناقص منها لقاعدة موجودة (ما نلمس اللي موجود).
-for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky"]) {
+for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky", "highlighter-pastel-set"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });
 }
@@ -293,6 +293,40 @@ if (!db.prepare("SELECT 1 FROM settings WHERE key = 'migrated_hide_clear_pocket'
     if (data.price !== from) continue;
     data.price = to;
     db.prepare("UPDATE products SET data = ? WHERE id = ?").run(JSON.stringify(data), id);
+  }
+}
+
+// تسعير الأقلام والتقاويم (ديسمبر ٢٠٢٦). السعر ما يتغيّر إلا لو ما زال القديم، عشان ما نمسح تعديل من لوحة التحكم.
+{
+  const PRICES = {
+    "pen-10color-characters": [9, 10],
+    "pen-10color-box": [10, 10],
+    "pen-10color-bunny": [7, 10],
+    "highlighter-pastel": [4, 5],
+    "calendar-2027": [25, 30],
+    "calendar-2026": [15, 30],
+  };
+  const FLAGS = { "pen-10color-characters": "perPiece", "pen-10color-box": "perPiece", "pen-10color-bunny": "perPiece", "highlighter-pastel": "perPiece", "gel-pen-glitter": "multiColor" };
+  const read = db.prepare("SELECT data FROM products WHERE id = ?");
+  const write = db.prepare("UPDATE products SET data = ? WHERE id = ?");
+  for (const [id, [from, to]] of Object.entries(PRICES)) {
+    const row = read.get(id);
+    if (!row) continue;
+    const data = JSON.parse(row.data);
+    if (data.price === from) { data.price = to; write.run(JSON.stringify(data), id); }
+  }
+  for (const [id, flag] of Object.entries(FLAGS)) {
+    const row = read.get(id);
+    if (!row) continue;
+    const data = JSON.parse(row.data);
+    if (data[flag] !== undefined) continue;
+    data[flag] = true;
+    if (id === "gel-pen-glitter" && !(data.colors?.length)) {
+      const seed = SEED_PRODUCTS.find((p) => p.id === id);
+      data.colors = seed?.colors ?? [];
+      if (data.price === 3) data.price = 3;
+    }
+    write.run(JSON.stringify(data), id);
   }
 }
 

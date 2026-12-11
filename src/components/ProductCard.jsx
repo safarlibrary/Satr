@@ -85,6 +85,7 @@ export function ProductCard({ product: c, priority = false }) {
               <span className="font-extrabold text-[17px] whitespace-nowrap">
                 {formatPrice(c.price)}
               </span>
+              {(c.perPiece || c.multiColor) && <span className="text-[13px] text-ink-soft ms-1">للحبة</span>}
               {c.oldPrice && (
                 <s className="block text-[13px] text-ink-soft">
                   {formatPrice(c.oldPrice)}

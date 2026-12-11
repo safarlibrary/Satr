@@ -18,6 +18,7 @@ export const SEED_COSTS = {
   "pen-10color-bunny": 0.85,
   "pen-10color-characters": 1.54,
   "highlighter-pastel": 0.4,
+  "highlighter-pastel-set": 1.6,
   "notebook-motivational": 2.63,
   "notebook-ring-colors": 2.24,
   "index-tabs": 1.14,

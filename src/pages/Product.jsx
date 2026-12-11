@@ -29,6 +29,7 @@ export function ProductPage({ id: c }) {
   const [b, S] = useState(1);
   const [y, h] = useState();
   const [note, setNote] = useState("");
+  const [picked, setPicked] = useState([]);
   const viewed = m.status === "ready" ? r.find((w) => w.id === c) : undefined;
   useEffect(() => {
     if (viewed) {
@@ -55,7 +56,10 @@ export function ProductPage({ id: c }) {
   // الألوان اللي خلصت ما تنختار
   const inStock = (w) => E.colorStock?.[w] === undefined || E.colorStock[w] > 0;
   const Q = y && z.includes(y) && inStock(y) ? y : z.find(inStock);
-  const Z = z.length > 0 && !Q;
+  const multi = Boolean(E.multiColor) && z.length > 0;
+  const pickedNow = picked.filter((w) => z.includes(w) && inStock(w));
+  const Z = multi ? pickedNow.length === 0 : z.length > 0 && !Q;
+  const shownQty = multi ? Math.max(1, pickedNow.length) : b;
   const O = o.find((w) => w.id === E.category);
   const C = r
     .filter((w) => w.category === E.category && w.id !== E.id)
@@ -104,14 +108,24 @@ export function ProductPage({ id: c }) {
             </p>
           )}
           <p className="mt-2 mb-0 text-[26px] font-extrabold">
-            {formatPrice(E.price * b)}
+            {formatPrice(E.price * shownQty)}
+            {E.perPiece && !multi && b === 1 && (
+              <span className="text-[17px] text-ink-soft font-normal ms-2">للحبة</span>
+            )}
             {E.oldPrice && (
               <s className="text-[17px] text-ink-soft font-normal ms-3">
-                {formatPrice(E.oldPrice * b)}
+                {formatPrice(E.oldPrice * shownQty)}
               </s>
             )}
           </p>
-          {b > 1 && (
+          {multi && (
+            <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
+              {pickedNow.length > 0
+                ? `${pickedNow.length.toLocaleString("ar-SA")} ${pickedNow.length > 2 && pickedNow.length < 11 ? "ألوان" : "لون"} × ${formatPrice(E.price)} للحبة`
+                : `كل لون تختاره بـ ${formatPrice(E.price)}`}
+            </p>
+          )}
+          {!multi && b > 1 && (
             <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
               {`${b.toLocaleString("ar-SA")} × ${formatPrice(E.price)} للحبة`}
             </p>
@@ -135,16 +149,16 @@ export function ProductPage({ id: c }) {
           )}
           {z.length > 0 && (
             <fieldset className="mt-6 border-0 p-0 m-0">
-              <legend className="label">اختر اللون</legend>
+              <legend className="label">{multi ? "اختر الألوان (كل لون حبة)" : "اختر اللون"}</legend>
               <div className="flex flex-wrap gap-2.5">
                 {z.map((w) => (
                   <button
                     key={w}
                     type="button"
                     className="chip !min-h-11 disabled:opacity-50 disabled:cursor-not-allowed"
-                    aria-pressed={Q === w}
+                    aria-pressed={multi ? pickedNow.includes(w) : Q === w}
                     disabled={!inStock(w)}
-                    onClick={() => h(w)}
+                    onClick={() => (multi ? setPicked((l) => (l.includes(w) ? l.filter((x) => x !== w) : [...l, w])) : h(w))}
                   >
                     {w}
                     {!inStock(w) && " · خلص"}
@@ -163,29 +177,32 @@ export function ProductPage({ id: c }) {
           {E.category === "pens" && (
             <div className="mt-6">
               <label className="label" htmlFor="p-note">
-                ملاحظة (اختياري)
+                {E.perPiece && !multi ? "اكتب اللون أو الشكل اللي تبيه" : "ملاحظة (اختياري)"}
               </label>
               <input
                 id="p-note"
                 className="field"
                 maxLength={120}
-                placeholder="مثلًا: أبي اللون الوردي"
+                placeholder={E.perPiece ? "مثلًا: أبي الشكل الوردي" : "مثلًا: أبي اللون الوردي"}
                 value={note}
                 onChange={(w) => setNote(w.target.value)}
               />
             </div>
           )}
           <div className="mt-8 flex gap-3 items-center">
-            <QtyStepper
+            {!multi && <QtyStepper
               value={b}
               onChange={(w) => S(Math.max(1, w))}
               label={E.name}
-            />
+            />}
             <button
               className="btn btn-pink flex-1 lg:flex-none lg:px-12"
               disabled={Z || E.stock <= 0}
               onClick={() => {
-                f(E.id, b, Q, E.category === "pens" ? note : undefined);
+                if (multi) {
+                  pickedNow.forEach((w, i) => f(E.id, 1, w, i === 0 && E.category === "pens" ? note : undefined));
+                  setPicked([]);
+                } else f(E.id, b, Q, E.category === "pens" ? note : undefined);
                 setNote("");
                 g("cart");
               }}
@@ -193,7 +210,7 @@ export function ProductPage({ id: c }) {
               {E.stock <= 0
                 ? "خلص من المخزون"
                 : Z
-                  ? "اختر اللون أولاً"
+                  ? multi ? "اختر لون واحد على الأقل" : "اختر اللون أولاً"
                   : "أضف للسلة"}
             </button>
           </div>
