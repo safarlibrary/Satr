@@ -18,7 +18,7 @@ import { getOrderByInvoiceToken, getSettings } from "./db.js";
 import { invoicePage } from "./messages.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
-import { HOME_SEO, PRINT_SEO, SHOP_SEO, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
+import { HOME_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
 import { categories, getProduct, listProducts } from "./db.js";
 
 const app = express();
@@ -138,6 +138,7 @@ function toolPageHtml(html, meta, req) {
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:locale" content="ar_SA" />`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:url" content="${escapeHtml(url)}" />`,
@@ -158,6 +159,7 @@ function pageHtml(html, { title, description, path: pagePath, image, jsonld = []
     noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${escapeHtml(url)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:locale" content="ar_SA" />`,
+    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(url)}" />`,
@@ -195,7 +197,7 @@ function homeMeta(req) {
         currenciesAccepted: "SAR",
         areaServed: "SA",
       },
-      { "@context": "https://schema.org", "@type": "WebSite", name: settings.storeName, url: base, inLanguage: "ar" },
+      { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, alternateName: SITE_ALT_NAMES, url: base, inLanguage: "ar" },
     ],
   };
 }
