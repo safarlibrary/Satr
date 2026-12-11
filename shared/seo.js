@@ -3,7 +3,7 @@
 
 // الاسم اللي يظهر فوق نتيجة جوجل (من بيانات WebSite في الرئيسية)
 export const SITE_NAME = "قرطاسية سفر";
-export const SITE_ALT_NAMES = ["سفر", "مكتبة سفر", "Safar Library"];
+export const SITE_ALT_NAMES = ["Safarlibrary", "Safar Library", "سفر", "مكتبة سفر"];
 
 export const HOME_SEO = {
   title: "سفر | مكتبة وقرطاسية أونلاين: شنط مدرسية، أقلام، دفاتر وأدوات PDF مجانية",
