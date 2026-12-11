@@ -185,17 +185,15 @@ export default function CvMaker() {
           ))}
         </div>
 
-        {ats && (
-          <div role="group" aria-label="لغة السيرة" className="flex flex-wrap items-center gap-2.5">
-            <span className="font-bold text-[15px]">لغة السيرة:</span>
-            <button type="button" className="chip" aria-pressed={d.lang !== "en"} onClick={() => setD((x) => ({ ...x, lang: "ar" }))}>
-              عربي
-            </button>
-            <button type="button" className="chip" aria-pressed={d.lang === "en"} onClick={() => setD((x) => ({ ...x, lang: "en" }))}>
-              English
-            </button>
-          </div>
-        )}
+        <div role="group" aria-label="لغة السيرة" className="flex flex-wrap items-center gap-2.5">
+          <span className="font-bold text-[15px]">لغة السيرة:</span>
+          <button type="button" className="chip" aria-pressed={d.lang !== "en"} onClick={() => setD((x) => ({ ...x, lang: "ar" }))}>
+            عربي
+          </button>
+          <button type="button" className="chip" aria-pressed={d.lang === "en"} onClick={() => setD((x) => ({ ...x, lang: "en" }))}>
+            English
+          </button>
+        </div>
 
         <section className="panel p-5 sm:p-6 grid gap-3" aria-labelledby="cv-import">
           <h2 id="cv-import" className="m-0 text-[20px] font-extrabold flex items-center gap-2">

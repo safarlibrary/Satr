@@ -11,9 +11,26 @@ export const CV_TEMPLATES = [
 const lines = (s) => String(s ?? "").split(/\r?\n/).map((x) => x.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean);
 const items = (s) => String(s ?? "").split(/[\n,،؛;]/).map((x) => x.trim()).filter(Boolean);
 
+const T = {
+  ar: {
+    summary: "نبذة", experience: "الخبرات", education: "التعليم", skills: "المهارات", languages: "اللغات", contact: "التواصل",
+    phName: "اسمك الكامل", phTitle: "المسمى أو التخصص", phSummary: "نبذة قصيرة عنك وعن هدفك…",
+    phJob: "مثلًا: متدرب تسويق — شركة كذا (٢٠٢٥)", phEdu: "مثلًا: بكالوريوس نظم معلومات — جامعة الملك سعود",
+    phContact: "الجوال والبريد والمدينة", phContactLine: "الجوال · البريد · المدينة", phSkills: "مهاراتك", phLangs: "العربية، الإنجليزية",
+  },
+  en: {
+    summary: "Summary", experience: "Experience", education: "Education", skills: "Skills", languages: "Languages", contact: "Contact",
+    phName: "Your full name", phTitle: "Job title or specialty", phSummary: "A short intro about you and your goal…",
+    phJob: "e.g. Marketing Intern — Company (2025)", phEdu: "e.g. B.Sc. in Information Systems — King Saud University",
+    phContact: "Phone, email and city", phContactLine: "Phone · Email · City", phSkills: "Your skills", phLangs: "Arabic, English",
+  },
+};
+
 // ex = نسخة التصدير: بدون الخانات التجريبية الباهتة
 export function CvTemplate({ id, d, ex }) {
   if (id === "ats") return <AtsTemplate d={d} ex={ex} />;
+  const en = d.lang === "en";
+  const t = T[en ? "en" : "ar"];
   const jobs = d.experience.filter((j) => j.title || j.company || j.details);
   const edu = d.education.filter((e) => e.degree || e.school);
   const skills = items(d.skills);
@@ -43,7 +60,7 @@ export function CvTemplate({ id, d, ex }) {
         </div>
       ))}
       {!jobs.length && !ex && (
-        <p className="ph">مثلًا: متدرب تسويق — شركة كذا (٢٠٢٥)</p>
+        <p className="ph">{t.phJob}</p>
       )}
     </>
   );
@@ -61,54 +78,54 @@ export function CvTemplate({ id, d, ex }) {
           </div>
         </div>
       ))}
-      {!edu.length && !ex && <p className="ph">مثلًا: بكالوريوس نظم معلومات — جامعة الملك سعود</p>}
+      {!edu.length && !ex && <p className="ph">{t.phEdu}</p>}
     </>
   );
 
   if (id === "modern") {
     return (
-      <div className="cvx cv-modern">
+      <div className={`cvx cv-modern${en ? " en" : ""}`} dir={en ? "ltr" : "rtl"} lang={en ? "en" : "ar"}>
         <main>
-          <h1 className="nm">{show(d.name, "اسمك الكامل")}</h1>
-          <p className="ti">{show(d.title, "المسمى أو التخصص")}</p>
+          <h1 className="nm">{show(d.name, t.phName)}</h1>
+          <p className="ti">{show(d.title, t.phTitle)}</p>
           {(d.summary || !ex) && (
             <section className="sec">
-              <h2>نبذة</h2>
-              <p>{show(d.summary, "نبذة قصيرة عنك وعن هدفك…")}</p>
+              <h2>{t.summary}</h2>
+              <p>{show(d.summary, t.phSummary)}</p>
             </section>
           )}
           <section className="sec">
-            <h2>الخبرات</h2>
+            <h2>{t.experience}</h2>
             {jobsView}
           </section>
           <section className="sec">
-            <h2>التعليم</h2>
+            <h2>{t.education}</h2>
             {eduView}
           </section>
         </main>
         <aside>
-          <h2>التواصل</h2>
+          <h2>{t.contact}</h2>
           <ul>
             {contacts.map(([c, v], i) => (
               <li key={i} className={c}>{v}</li>
             ))}
-            {!contacts.length && !ex && <li className="ph">الجوال والبريد والمدينة</li>}
+            {!contacts.length && !ex && <li className="ph">{t.phContact}</li>}
           </ul>
-          <h2>المهارات</h2>
+          <h2>{t.skills}</h2>
           <ul>
             {skills.map((s, i) => (
               <li key={i}>{s}</li>
             ))}
-            {!skills.length && !ex && <li className="ph">مهاراتك</li>}
+            {!skills.length && !ex && <li className="ph">{t.phSkills}</li>}
           </ul>
           {(langs.length > 0 || !ex) && (
             <>
-              <h2>اللغات</h2>
+              <h2>{t.languages}</h2>
               <ul>
                 {langs.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
-                {!langs.length && !ex && <li className="ph">العربية، الإنجليزية</li>}
+                {!langs.length && !ex && <li className="ph">{t.phLangs}</li>}
               </ul>
             </>
           )}
@@ -121,61 +138,61 @@ export function CvTemplate({ id, d, ex }) {
   const head =
     id === "minimal" ? (
       <header className="hd">
-        <h1 className="nm">{show(d.name, "اسمك الكامل")}</h1>
-        <p className="ti">{show(d.title, "المسمى أو التخصص")}</p>
+        <h1 className="nm">{show(d.name, t.phName)}</h1>
+        <p className="ti">{show(d.title, t.phTitle)}</p>
         <div className="ct">
           {contacts.map(([c, v], i) => (
             <span key={i} className={c}>{v}</span>
           ))}
-          {!contacts.length && !ex && <span className="ph">الجوال · البريد · المدينة</span>}
+          {!contacts.length && !ex && <span className="ph">{t.phContactLine}</span>}
         </div>
       </header>
     ) : (
       <header>
-        <h1 className="nm">{show(d.name, "اسمك الكامل")}</h1>
-        <p className="ti">{show(d.title, "المسمى أو التخصص")}</p>
+        <h1 className="nm">{show(d.name, t.phName)}</h1>
+        <p className="ti">{show(d.title, t.phTitle)}</p>
         <div className="ct">
           {contacts.map(([c, v], i) => (
             <span key={i} className={c}>{v}</span>
           ))}
-          {!contacts.length && !ex && <span className="ph">الجوال · البريد · المدينة</span>}
+          {!contacts.length && !ex && <span className="ph">{t.phContactLine}</span>}
         </div>
       </header>
     );
   return (
-    <div className={`cvx ${cls}`}>
+    <div className={`cvx ${cls}${en ? " en" : ""}`} dir={en ? "ltr" : "rtl"} lang={en ? "en" : "ar"}>
       {head}
       {(d.summary || !ex) && (
         <section className="sec">
-          <h2>نبذة</h2>
-          <p>{show(d.summary, "نبذة قصيرة عنك وعن هدفك…")}</p>
+          <h2>{t.summary}</h2>
+          <p>{show(d.summary, t.phSummary)}</p>
         </section>
       )}
       <section className="sec">
-        <h2>الخبرات</h2>
+        <h2>{t.experience}</h2>
         {jobsView}
       </section>
       <section className="sec">
-        <h2>التعليم</h2>
+        <h2>{t.education}</h2>
         {eduView}
       </section>
       <section className="sec">
-        <h2>المهارات</h2>
+        <h2>{t.skills}</h2>
         <div className="chips">
           {skills.map((s, i) => (
             <span key={i}>{s}</span>
           ))}
-          {!skills.length && !ex && <span className="ph">مهاراتك</span>}
+          {!skills.length && !ex && <span className="ph">{t.phSkills}</span>}
         </div>
       </section>
       {(langs.length > 0 || !ex) && (
         <section className="sec">
-          <h2>اللغات</h2>
+          <h2>{t.languages}</h2>
           <div className="chips">
             {langs.map((s, i) => (
               <span key={i}>{s}</span>
             ))}
-            {!langs.length && !ex && <span className="ph">العربية، الإنجليزية</span>}
+            {!langs.length && !ex && <span className="ph">{t.phLangs}</span>}
           </div>
         </section>
       )}
