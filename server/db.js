@@ -258,6 +258,12 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
   }
 }
 
+// منتجات أضيفت بعد التشغيل الأول: نضيف الناقص منها لقاعدة موجودة (ما نلمس اللي موجود).
+for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky"]) {
+  const product = SEED_PRODUCTS.find((p) => p.id === id);
+  if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });
+}
+
 // «شنطة ظهر بجيب شفاف» ما لها أصل عند المتجر (صورتها كانت تصميمًا): نخفيها مرة وحدة من قاعدة موجودة.
 // العلامة تنحفظ عشان لو رجّعه المالك من لوحة التحكم ما نخفيه ثاني.
 if (!db.prepare("SELECT 1 FROM settings WHERE key = 'migrated_hide_clear_pocket'").get()) {
