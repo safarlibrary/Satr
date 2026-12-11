@@ -271,6 +271,31 @@ if (!db.prepare("SELECT 1 FROM settings WHERE key = 'migrated_hide_clear_pocket'
   db.prepare("INSERT INTO settings (key, value) VALUES ('migrated_hide_clear_pocket', '1')").run();
 }
 
+// أسعار الشنط (ديسمبر ٢٠٢٦): الأصغر مقاسًا ٤٥، والأكبر ٥٥. نغيّر السعر فقط لو ما زال القديم، عشان ما نمسح تعديل من لوحة التحكم.
+{
+  const PRICES = {
+    "tote-japanese": [59, 55],
+    "tote-quilted": [49, 55],
+    "tote-fleece": [49, 55],
+    "tote-casual": [49, 55],
+    "backpack-new-trend": [89, 45],
+    "backpack-school": [59, 45],
+    "backpack-front-zips": [79, 55],
+    "backpack-classic-12": [69, 55],
+    "backpack-classic-16": [69, 55],
+    "backpack-plain": [79, 55],
+  };
+  const read = db.prepare("SELECT data FROM products WHERE id = ?");
+  for (const [id, [from, to]] of Object.entries(PRICES)) {
+    const row = read.get(id);
+    if (!row) continue;
+    const data = JSON.parse(row.data);
+    if (data.price !== from) continue;
+    data.price = to;
+    db.prepare("UPDATE products SET data = ? WHERE id = ?").run(JSON.stringify(data), id);
+  }
+}
+
 // التقويم القديم (٢٠٢٦) صار ٢٠٢٧: نصحّح قاعدة موجودة مرة وحدة، ونشيل خصم «السنة قربت تخلص». الرقم المعرّف يبقى عشان الطلبات القديمة.
 {
   const row = db.prepare("SELECT data FROM products WHERE id = 'calendar-2026'").get();
