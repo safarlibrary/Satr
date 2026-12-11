@@ -258,6 +258,13 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
   }
 }
 
+// «شنطة ظهر بجيب شفاف» ما لها أصل عند المتجر (صورتها كانت تصميمًا): نخفيها مرة وحدة من قاعدة موجودة.
+// العلامة تنحفظ عشان لو رجّعه المالك من لوحة التحكم ما نخفيه ثاني.
+if (!db.prepare("SELECT 1 FROM settings WHERE key = 'migrated_hide_clear_pocket'").get()) {
+  db.prepare("UPDATE products SET active = 0 WHERE id = 'backpack-clear-pocket'").run();
+  db.prepare("INSERT INTO settings (key, value) VALUES ('migrated_hide_clear_pocket', '1')").run();
+}
+
 // التقويم القديم (٢٠٢٦) صار ٢٠٢٧: نصحّح قاعدة موجودة مرة وحدة، ونشيل خصم «السنة قربت تخلص». الرقم المعرّف يبقى عشان الطلبات القديمة.
 {
   const row = db.prepare("SELECT data FROM products WHERE id = 'calendar-2026'").get();

@@ -254,18 +254,6 @@ export const SEED_PRODUCTS = [
     stock: 32,
   },
   {
-    id: "backpack-clear-pocket",
-    image: "backpack-clear-pocket-cover.webp",
-    name: "شنطة ظهر بجيب شفاف",
-    category: "bags",
-    price: 79,
-    art: "backpack",
-    tint: "var(--color-lilac)",
-    description: "شنطة ظهر بجيب أمامي شفاف تحط فيه بطاقة أو صورة تميّز شنطتك.",
-    details: ["جيب أمامي شفاف", "٣ ألوان — نأكد اللون معك قبل الشحن"],
-    stock: 20,
-  },
-  {
     id: "pen-10color-box",
     name: "قلم ١٠ ألوان بعلبة كرتونية",
     category: "pens",
