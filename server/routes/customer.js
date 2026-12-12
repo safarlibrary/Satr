@@ -171,13 +171,9 @@ customerRouter.get("/me", (req, res) => {
     trackingNumber: o.trackingNumber,
     trackingUrl: trackingUrl(o.carrier, o.trackingNumber),
   }));
-  // طلبات الدفع المدفوعة على الرقم: الجلسة الموثّقة برمز SMS تشوفها، والجلسة بالرقم السري تشوف عدد بس
-  const paid = paidPayRequestsForPhone(customer.phone);
-  const payments = customer.verified
-    ? paid.map((r) => ({ title: r.title, total: r.total, paidAt: r.paidAt, paidVia: r.paidVia }))
-    : [];
-  const hiddenPayments = customer.verified ? 0 : paid.length;
-  res.json({ customer: { ...customer, verified: undefined }, orders, payments, hiddenPayments, reviews: reviewsByPhone(customer.phone) });
+  // طلبات الدفع المدفوعة على الرقم (وصف ومبلغ فقط) تظهر لصاحب الحساب
+  const payments = paidPayRequestsForPhone(customer.phone).map((r) => ({ title: r.title, total: r.total, paidAt: r.paidAt, paidVia: r.paidVia }));
+  res.json({ customer: { ...customer, verified: undefined }, orders, payments, reviews: reviewsByPhone(customer.phone) });
 });
 
 customerRouter.put("/me", (req, res) => {
