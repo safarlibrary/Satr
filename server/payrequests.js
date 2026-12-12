@@ -66,3 +66,7 @@ export const publicPayRequest = (r) => ({
   code: r.code, title: r.title, note: r.note, amount: r.amount, vat: r.vat, total: r.total, name: r.name, allowAfter: r.allowAfter, mode: r.mode,
   status: r.status, paidVia: r.paidVia, createdAt: r.createdAt, receivedAt: r.receivedAt, paidAt: r.paidAt,
 });
+
+// الطلبات اللي دفعها أي شخص على هذا الرقم (تنربط بالحساب لما يسجل أو يدخل)
+export const paidPayRequestsForPhone = (phone) =>
+  db.prepare("SELECT * FROM pay_requests WHERE phone = ? AND status = 'paid' ORDER BY id DESC LIMIT 100").all(String(phone)).map(row);

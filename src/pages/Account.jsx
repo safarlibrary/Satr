@@ -202,7 +202,7 @@ function OtpLogin({ intro, onBack }) {
 }
 
 function Dashboard({ account }) {
-  const { customer, orders, reviews } = account;
+  const { customer, orders, reviews, payments = [], hiddenPayments = 0 } = account;
   const [form, setForm] = useState({ name: customer.name, email: customer.email });
   const [msg, setMsg] = useState({ ok: true, text: "" });
   // لو ربطنا طلبات الضيف بحسابه وقت التسجيل نقول له
@@ -249,6 +249,28 @@ function Dashboard({ account }) {
           <button className="btn btn-sm">احفظ</button>
         </div>
       </form>
+
+      {(payments.length > 0 || hiddenPayments > 0) && (
+        <section aria-labelledby="my-payments" className="panel p-5 grid gap-3">
+          <h2 id="my-payments" className="m-0 text-[20px] font-extrabold">
+            مدفوعات على رقمك
+          </h2>
+          {payments.length > 0 ? (
+            <ul className="list-none p-0 m-0 grid gap-2">
+              {payments.map((p, i) => (
+                <li key={i} className="flex flex-wrap justify-between gap-2 text-[16px]">
+                  <span>{p.title}</span>
+                  <b>{formatPrice(p.total)}</b>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 text-[16px]">
+              فيه {hiddenPayments === 1 ? "طلب دفع مدفوع" : `${hiddenPayments.toLocaleString("ar-SA")} طلبات دفع مدفوعة`} على رقمك. وثّق رقمك برمز SMS عشان تشوف التفاصيل.
+            </p>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="my-orders">
         <h2 id="my-orders" className="m-0 mb-4 text-[24px] font-extrabold">

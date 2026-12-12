@@ -10,6 +10,7 @@ import { getConfig, trackingUrl } from "../integrations/index.js";
 import * as sms from "../integrations/sms.js";
 import { fail, isSaudiMobile, normalizePhone, rateLimit, safeEqual } from "../util.js";
 import { handle } from "./helpers.js";
+import { paidPayRequestsForPhone } from "../payrequests.js";
 
 export const customerRouter = Router();
 
@@ -170,7 +171,13 @@ customerRouter.get("/me", (req, res) => {
     trackingNumber: o.trackingNumber,
     trackingUrl: trackingUrl(o.carrier, o.trackingNumber),
   }));
-  res.json({ customer: { ...customer, verified: undefined }, orders, reviews: reviewsByPhone(customer.phone) });
+  // طلبات الدفع المدفوعة على الرقم: الجلسة الموثّقة برمز SMS تشوفها، والجلسة بالرقم السري تشوف عدد بس
+  const paid = paidPayRequestsForPhone(customer.phone);
+  const payments = customer.verified
+    ? paid.map((r) => ({ title: r.title, total: r.total, paidAt: r.paidAt, paidVia: r.paidVia }))
+    : [];
+  const hiddenPayments = customer.verified ? 0 : paid.length;
+  res.json({ customer: { ...customer, verified: undefined }, orders, payments, hiddenPayments, reviews: reviewsByPhone(customer.phone) });
 });
 
 customerRouter.put("/me", (req, res) => {
