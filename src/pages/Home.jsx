@@ -107,6 +107,14 @@ function Hero() {
             أدوات الطالب المجانية
             <FileText size={20} strokeWidth={2.4} />
           </a>
+          <a href="#/school-list" className="btn btn-paper">
+            قائمة المدرسة
+          </a>
+        </div>
+        <div className="mt-4">
+          <a href={linkTo("/print")} className="btn btn-butter">
+            نطبع لك 🖨️✨
+          </a>
         </div>
         <p className="mt-7 mb-0 font-bold text-[16px]">طرق دفع سهلة:</p>
         <p className="m-0 text-ink-soft text-[15px]">

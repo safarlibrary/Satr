@@ -114,7 +114,7 @@ export function PrintPage() {
       <div className="text-center">
         <h1 className="section-title !text-[34px] sm:!text-[42px]">نسخ وطباعة</h1>
         <Squiggle />
-        <p className="lead mt-2 mb-6 mx-auto max-w-[50ch]">أبحاثك وكتبك وأوراقك نطبعها ونجلّدها ونوصلها لك. اختر طلبك، وأرسله لنا بالواتساب.</p>
+        <p className="lead mt-2 mb-6 mx-auto max-w-[50ch]">ارسل ملفك واتساب، ونجهزه لك ونوصله لباب بيتك بالرياض. نطبع، ننسخ، ونجلّد.</p>
       </div>
 
       <ul className="list-none p-0 m-0 mb-2 flex flex-wrap justify-center gap-2" aria-label="ليش تطلب عندنا">
