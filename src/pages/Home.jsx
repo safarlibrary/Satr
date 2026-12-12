@@ -104,7 +104,8 @@ function Hero() {
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
           <a href={linkTo("/print")} className="btn btn-butter w-[min(100%,270px)] justify-center !text-[20px]">
-            نــطــبـع لــك
+            نــطــبـع لــك 🖨️
+            <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
           <a href={linkTo("/tools")} className="btn btn-pink w-[min(100%,290px)] justify-center">
             أدوات الطالب المجانية
