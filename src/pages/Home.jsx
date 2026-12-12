@@ -103,12 +103,12 @@ function Hero() {
             تسوّق الآن
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
+          <a href={linkTo("/print")} className="btn btn-butter w-[min(100%,340px)] justify-center !text-[20px]">
+            نــطــبـع لــك
+          </a>
           <a href={linkTo("/tools")} className="btn btn-pink w-[min(100%,290px)] justify-center">
             أدوات الطالب المجانية
             <FileText size={20} strokeWidth={2.4} />
-          </a>
-          <a href={linkTo("/print")} className="btn btn-butter w-[min(100%,340px)] justify-center !text-[20px]">
-            نطبع لك 🖨️✨
           </a>
         </div>
         <p className="mt-7 mb-0 font-bold text-[16px]">طرق دفع سهلة:</p>
