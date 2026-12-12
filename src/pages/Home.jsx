@@ -109,7 +109,7 @@ function Hero() {
           </a>
           <a href={linkTo("/tools")} className="btn btn-pink w-[min(100%,290px)] justify-center">
             أدوات الطالب المجانية
-            <FileText size={20} strokeWidth={2.4} />
+            <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
         </div>
         <p className="mt-7 mb-0 font-bold text-[16px]">طرق دفع سهلة:</p>
