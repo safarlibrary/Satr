@@ -99,20 +99,15 @@ function Hero() {
           أول يوم دراسة.
         </p>
         <div className="mt-8 flex flex-col items-start gap-[14px] sm:flex-row sm:flex-wrap">
-          <a href={linkTo("/shop")} className="btn">
+          <a href={linkTo("/shop")} className="btn w-[min(100%,300px)] justify-center">
             تسوّق الآن
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
-          <a href={linkTo("/tools")} className="btn btn-pink">
+          <a href={linkTo("/tools")} className="btn btn-pink w-[min(100%,300px)] justify-center">
             أدوات الطالب المجانية
             <FileText size={20} strokeWidth={2.4} />
           </a>
-          <a href="#/school-list" className="btn btn-paper">
-            قائمة المدرسة
-          </a>
-        </div>
-        <div className="mt-4">
-          <a href={linkTo("/print")} className="btn btn-butter">
+          <a href={linkTo("/print")} className="btn btn-butter w-[min(100%,300px)] justify-center">
             نطبع لك 🖨️✨
           </a>
         </div>
