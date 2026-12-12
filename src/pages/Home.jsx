@@ -162,13 +162,11 @@ function Categories() {
           <li key={r.id}>
             <a
               href={linkTo(`/shop/${r.id}`)}
-              className="panel !rounded-[20px] !shadow-[4px_4px_0_var(--color-ink)] flex flex-col items-center gap-1 p-2.5 pb-2 no-underline text-ink transition-transform hover:-translate-y-0.5"
+              className="block h-full overflow-hidden rounded-[18px] border-2 border-ink bg-white no-underline text-ink shadow-[4px_4px_0_var(--color-ink)] transition-transform hover:-translate-y-0.5"
             >
               <span
-                className="w-full aspect-square rounded-[14px] border-2 border-ink grid place-items-center overflow-hidden"
-                style={{
-                  background: r.tint,
-                }}
+                className="block w-full aspect-square border-b-2 border-ink grid place-items-center overflow-hidden"
+                style={{ background: r.tint }}
               >
                 {r.image ? (
                   <img src={resolveProductImage(r.image)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
@@ -176,7 +174,7 @@ function Categories() {
                   <Art kind={r.art} className="w-[72%] h-[72%]" />
                 )}
               </span>
-              <span className="mt-2 inline-flex items-center justify-center gap-1.5 w-full h-[2.6em] whitespace-nowrap rounded-[12px] border-2 border-ink bg-butter px-2 font-extrabold text-[15px] text-center shadow-[2px_2px_0_var(--color-ink)]">
+              <span className="flex items-center justify-center gap-1.5 w-full px-2 py-2.5 whitespace-nowrap font-extrabold text-[16px]">
                 {r.name}
                 <ArrowLeft size={16} strokeWidth={2.8} aria-hidden="true" className="shrink-0" />
               </span>
