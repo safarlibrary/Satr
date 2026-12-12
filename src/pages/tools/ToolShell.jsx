@@ -45,13 +45,6 @@ export function ToolShell({ meta, parent, privacy, children }) {
         </div>
       </div>
       <div className="mt-8">{children}</div>
-      <div className="panel !bg-butter !rounded-[22px] p-5 mt-8 grid gap-2 text-center">
-        <p className="m-0 font-extrabold text-[18px]">تبي تطبع ملفك أو تجلّده؟</p>
-        <p className="m-0 text-[15px]">نطبعه ونجلّده ونوصله لك.</p>
-        <a href={linkTo("/print")} className="btn btn-paper btn-sm justify-self-center">
-          اطبعه عندنا
-        </a>
-      </div>
       <SuggestedProducts />
     </section>
   );
