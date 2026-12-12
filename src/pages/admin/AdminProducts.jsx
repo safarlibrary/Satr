@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import { formatPrice } from "../../lib/format";
+import { resolveProductThumb } from "../../lib/product-images";
 import { ProductForm } from "./ProductForm";
 import { useAdminData } from "./useAdminData";
 
@@ -105,13 +106,20 @@ function AdminProductRow({ product: c, token: r, editing, onEdit: o, onChanged: 
     <article
       className={`panel p-4 flex flex-wrap items-center gap-3 ${h ? "opacity-60" : ""}`}
     >
-      <span
-        className="w-12 h-12 rounded-xl border-2 border-ink shrink-0"
-        style={{
-          background: c.tint,
-        }}
-        aria-hidden="true"
-      />
+      {(() => {
+        const thumb = c.image ? resolveProductThumb(c.image) : null;
+        return thumb ? (
+          <img
+            src={thumb}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="w-12 h-12 rounded-xl border-2 border-ink shrink-0 object-cover bg-card"
+          />
+        ) : (
+          <span className="w-12 h-12 rounded-xl border-2 border-ink shrink-0" style={{ background: c.tint }} aria-hidden="true" />
+        );
+      })()}
       <div className="flex-1 min-w-[180px]">
         <p className="m-0 font-bold">{c.name}</p>
         <p className="m-0 text-[14px] text-ink-soft">
