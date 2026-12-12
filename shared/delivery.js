@@ -1,4 +1,7 @@
 // سياسة التوصيل والدفع (تغيّرها من هنا، وتنعكس على الموقع والسيرفر)
+// أقل مبلغ للطلب (المنتجات + التوصيل، قبل الضريبة). أقل منه ما يكمل الطلب
+export const MIN_ORDER_TOTAL = 50;
+
 export const RIYADH = "الرياض";
 export const isRiyadh = (city) => String(city ?? "").trim() === RIYADH;
 

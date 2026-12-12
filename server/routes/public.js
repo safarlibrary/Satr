@@ -9,7 +9,7 @@ import * as tabby from "../integrations/tabby.js";
 import { customerProblem, orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
 import { isBot, recordEvents, recordVisit } from "../analytics.js";
-import { DELIVERY, isRiyadh } from "../../shared/delivery.js";
+import { DELIVERY, MIN_ORDER_TOTAL, isRiyadh } from "../../shared/delivery.js";
 import { round2, vatAmount } from "../../shared/tax.js";
 import { baseUrl, handle } from "./helpers.js";
 import { currentCustomer } from "./customer.js";
@@ -103,6 +103,7 @@ publicRouter.post(
     const settings = getSettings();
     const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     const shipping = subtotal >= Number(settings.freeShippingMin) ? 0 : Number(settings.shippingFee);
+    if (subtotal + shipping < MIN_ORDER_TOTAL) fail(400, `أقل طلب ${MIN_ORDER_TOTAL} ر.س مع التوصيل، وطلبك ${subtotal + shipping} ر.س. زوّد المنتجات عشان يكمل.`);
     const vat = vatAmount(subtotal + shipping, settings.vatRate);
     const claimToken = randomBytes(24).toString("base64url");
     let order = insertOrder({
