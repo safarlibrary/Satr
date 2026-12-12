@@ -103,7 +103,7 @@ function Hero() {
             تسوّق الآن
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
-          <a href={linkTo("/print")} className="btn btn-butter w-[min(100%,340px)] justify-center !text-[20px]">
+          <a href={linkTo("/print")} className="btn btn-butter w-[min(100%,270px)] justify-center !text-[20px]">
             نــطــبـع لــك
           </a>
           <a href={linkTo("/tools")} className="btn btn-pink w-[min(100%,290px)] justify-center">
