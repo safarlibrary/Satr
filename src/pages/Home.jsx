@@ -1,3 +1,4 @@
+import { resolveProductImage } from "../lib/product-images";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -164,12 +165,16 @@ function Categories() {
               className="panel !rounded-[20px] !shadow-[4px_4px_0_var(--color-ink)] flex flex-col items-center gap-1 p-2.5 pb-2 no-underline text-ink transition-transform hover:-translate-y-0.5"
             >
               <span
-                className="w-full aspect-square rounded-[14px] border-2 border-ink grid place-items-center"
+                className="w-full aspect-square rounded-[14px] border-2 border-ink grid place-items-center overflow-hidden"
                 style={{
                   background: r.tint,
                 }}
               >
-                <Art kind={r.art} className="w-[72%] h-[72%]" />
+                {r.image ? (
+                  <img src={resolveProductImage(r.image)} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                ) : (
+                  <Art kind={r.art} className="w-[72%] h-[72%]" />
+                )}
               </span>
               <span className="font-bold text-[15px] leading-tight text-center min-h-[2.5em] grid place-items-center">
                 {r.name}

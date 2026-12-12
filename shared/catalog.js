@@ -6,36 +6,42 @@
 export const CATEGORIES = [
   {
     id: "notebooks",
+    image: "cat-notebooks.webp",
     name: "دفاتر",
     art: "notebook",
     tint: "var(--color-pink)",
   },
   {
     id: "pens",
+    image: "cat-pens.webp",
     name: "أقلام",
     art: "pencil",
     tint: "var(--color-butter)",
   },
   {
     id: "sticky",
+    image: "cat-sticky.webp",
     name: "ملاحظات وفواصل",
     art: "sticky",
     tint: "var(--color-mint)",
   },
   {
     id: "bags",
+    image: "cat-bags.webp",
     name: "شنط ظهر",
     art: "backpack",
     tint: "var(--color-lilac)",
   },
   {
     id: "totes",
+    image: "cat-totes.webp",
     name: "شنط كتف",
     art: "tote",
     tint: "var(--color-pink)",
   },
   {
     id: "office",
+    image: "cat-office.webp",
     name: "تقاويم ومكتب",
     art: "calendar",
     tint: "var(--color-butter)",
