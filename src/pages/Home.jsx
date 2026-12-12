@@ -157,7 +157,7 @@ function Categories() {
       <div id="cats">
         <SectionTitle title="تسوّق حسب القسم" />
       </div>
-      <ul className="list-none p-0 m-0 grid grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-5">
+      <ul className="list-none p-0 m-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-5">
         {c.map((r) => (
           <li key={r.id}>
             <a
@@ -176,7 +176,7 @@ function Categories() {
                   <Art kind={r.art} className="w-[72%] h-[72%]" />
                 )}
               </span>
-              <span className="mt-1 inline-flex items-center justify-center gap-1.5 w-full min-h-[2.4em] rounded-[12px] border-2 border-ink bg-butter px-2 font-extrabold text-[15px] leading-tight text-center shadow-[2px_2px_0_var(--color-ink)]">
+              <span className="mt-2 inline-flex items-center justify-center gap-1.5 w-full h-[2.6em] whitespace-nowrap rounded-[12px] border-2 border-ink bg-butter px-2 font-extrabold text-[15px] text-center shadow-[2px_2px_0_var(--color-ink)]">
                 {r.name}
                 <ArrowLeft size={16} strokeWidth={2.8} aria-hidden="true" className="shrink-0" />
               </span>
