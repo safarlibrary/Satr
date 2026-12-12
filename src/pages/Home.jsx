@@ -176,8 +176,9 @@ function Categories() {
                   <Art kind={r.art} className="w-[72%] h-[72%]" />
                 )}
               </span>
-              <span className="font-bold text-[15px] leading-tight text-center min-h-[2.5em] grid place-items-center">
+              <span className="mt-1 inline-flex items-center justify-center gap-1.5 w-full min-h-[2.4em] rounded-[12px] border-2 border-ink bg-butter px-2 font-extrabold text-[15px] leading-tight text-center shadow-[2px_2px_0_var(--color-ink)]">
                 {r.name}
+                <ArrowLeft size={16} strokeWidth={2.8} aria-hidden="true" className="shrink-0" />
               </span>
             </a>
           </li>
