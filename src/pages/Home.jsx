@@ -98,7 +98,7 @@ function Hero() {
           دفاتر، أقلام، شنط وملاحظات لاصقة — نختارها قطعة قطعة، ونوصلها لباب بيتك قبل
           أول يوم دراسة.
         </p>
-        <div className="mt-8 flex flex-col items-start gap-[14px] sm:flex-row sm:flex-wrap">
+        <div className="mt-8 flex flex-col items-start gap-[14px]">
           <a href={linkTo("/shop")} className="btn w-[min(100%,250px)] justify-center">
             تسوّق الآن
             <ArrowLeft size={20} strokeWidth={2.6} />
