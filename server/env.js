@@ -23,6 +23,8 @@ function required(name, devFallback) {
   throw new Error(`المتغير ${name} مطلوب في ملف .env`);
 }
 
+if (isProduction && String(process.env.ADMIN_TOKEN ?? "").length < 24) console.warn("[أمان] ADMIN_TOKEN قصير. استخدم توكن عشوائي ٣٢ حرف أو أكثر.");
+
 export const ENV = {
   isProduction,
   port: Number(process.env.PORT ?? 3000),
