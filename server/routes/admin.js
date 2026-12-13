@@ -413,6 +413,12 @@ adminRouter.post("/pay-requests", (req, res) => {
     });
     amount = Math.round(items.reduce((sum, it) => sum + it.qty * it.price, 0) * 100) / 100;
     if (!title) title = items.length === 1 ? items[0].name : `${items[0].name} و${items.length - 1 === 1 ? "بند آخر" : `${items.length - 1} بنود أخرى`}`;
+    // أي طلب تحت حد التوصيل المجاني عليه رسوم التوصيل (نفس رسوم المتجر، بأي مدينة)
+    const st = getSettings();
+    if (b.addDelivery !== false && amount < Number(st.freeShippingMin) && Number(st.shippingFee) > 0) {
+      items.push({ name: "رسوم التوصيل", qty: 1, price: Number(st.shippingFee) });
+      amount = Math.round((amount + Number(st.shippingFee)) * 100) / 100;
+    }
     title = title.slice(0, 120);
   } else {
     if (!title) fail(400, "اكتب وصف الطلب (مثلًا: طباعة بحث ٤٠ ورقة)");

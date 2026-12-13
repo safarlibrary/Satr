@@ -17,7 +17,8 @@ const waLink = (r) => {
 export function AdminPayRequests({ token }) {
   const [version, setVersion] = useState(0);
   const { data, error } = useAdminData("/api/admin/pay-requests", token, version);
-  const EMPTY = { phone: "", name: "", note: "", allowAfter: true, items: [{ name: "", qty: "1", price: "" }] };
+  const { data: settings } = useAdminData("/api/admin/settings", token, 0);
+  const EMPTY = { phone: "", name: "", note: "", allowAfter: true, addDelivery: true, items: [{ name: "", qty: "1", price: "" }] };
   const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState({ ok: true, text: "" });
   const [busy, setBusy] = useState(false);
@@ -32,6 +33,9 @@ export function AdminPayRequests({ token }) {
   const addItem = () => setForm((f) => ({ ...f, items: [...f.items, { name: "", qty: "1", price: "" }] }));
   const removeItem = (i) => setForm((f) => ({ ...f, items: f.items.length > 1 ? f.items.filter((_, j) => j !== i) : f.items }));
   const sum = form.items.reduce((t, it) => t + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
+  const fee = Number(settings?.shippingFee ?? 25);
+  const freeMin = Number(settings?.freeShippingMin ?? 150);
+  const delivery = form.addDelivery && sum > 0 && sum < freeMin ? fee : 0;
   const create = async (e) => {
     e.preventDefault();
     setBusy(true);
@@ -98,12 +102,16 @@ export function AdminPayRequests({ token }) {
             <button type="button" className="btn btn-sm btn-paper" onClick={addItem}>
               + أضف بند
             </button>
-            <b>المجموع قبل الضريبة: {formatPrice(Math.round(sum * 100) / 100)}</b>
+            <b>المجموع قبل الضريبة: {formatPrice(Math.round((sum + delivery) * 100) / 100)}{delivery > 0 && ` (مع التوصيل ${formatPrice(delivery)})`}</b>
           </div>
         </fieldset>
         <div className="sm:col-span-2">
           <Field id="pr-note" label="ملاحظة للعميل (اختياري)" value={form.note} onChange={set("note")} />
         </div>
+        <label className="sm:col-span-2 flex items-center gap-3 font-bold">
+          <input type="checkbox" className="w-5 h-5 accent-[var(--color-leaf)]" checked={form.addDelivery} onChange={(e) => setForm((f) => ({ ...f, addDelivery: e.target.checked }))} />
+          أضف رسوم التوصيل ({formatPrice(fee)}) للطلب الأقل من {formatPrice(freeMin)}
+        </label>
         <label className="sm:col-span-2 flex items-center gap-3 font-bold">
           <input type="checkbox" className="w-5 h-5 accent-[var(--color-leaf)]" checked={form.allowAfter} onChange={(e) => setForm((f) => ({ ...f, allowAfter: e.target.checked }))} />
           اسمح بـ«استلام يد بيد والدفع بعد الاستلام» (للرياض فقط، وألغِه لعملاء خارج الرياض)
