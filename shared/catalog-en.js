@@ -181,14 +181,14 @@ export const PRODUCT_EN = {
     details: ["A5 size", "60 sheets", "Spiral binding", "5 colours"],
   },
   "notebook-hardcover-a4-60": {
-    name: "White Hardcover A4 Notebook · 60 Sheets (Dozen of 10)",
+    name: "White Hardcover Notebook · 60 Sheets (Dozen of 10)",
     description: "A hardcover notebook with a white cover and classic border. Sold by the dozen only: 10 notebooks at this price.",
-    details: ["A4 size", "60 sheets", "Hardcover", "Price per dozen (10 notebooks)"],
+    details: ["60 sheets", "Hardcover", "Price per dozen (10 notebooks)"],
   },
   "notebook-hardcover-a4-80": {
-    name: "White Hardcover A4 Notebook · 80 Sheets (Dozen of 10)",
+    name: "White Hardcover Notebook · 80 Sheets (Dozen of 10)",
     description: "A hardcover notebook with a white cover and classic border. Sold by the dozen only: 10 notebooks at this price.",
-    details: ["A4 size", "80 sheets", "Hardcover", "Price per dozen (10 notebooks)"],
+    details: ["80 sheets", "Hardcover", "Price per dozen (10 notebooks)"],
   },
   "notebook-divider-b5": {
     name: "Spiral Notebook with Colour Dividers B5",
