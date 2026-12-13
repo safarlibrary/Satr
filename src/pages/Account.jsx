@@ -202,7 +202,7 @@ function OtpLogin({ intro, onBack }) {
 }
 
 function Dashboard({ account }) {
-  const { customer, orders, reviews, payments = [], hiddenPayments = 0 } = account;
+  const { customer, orders, reviews, payments = [], invoices = [] } = account;
   const [form, setForm] = useState({ name: customer.name, email: customer.email });
   const [msg, setMsg] = useState({ ok: true, text: "" });
   // لو ربطنا طلبات الضيف بحسابه وقت التسجيل نقول له
@@ -250,25 +250,51 @@ function Dashboard({ account }) {
         </div>
       </form>
 
-      {(payments.length > 0 || hiddenPayments > 0) && (
+      {invoices.length > 0 && (
+        <section aria-labelledby="my-invoices" className="grid gap-3">
+          <h2 id="my-invoices" className="m-0 text-[24px] font-extrabold">
+            فواتير بانتظار الدفع
+          </h2>
+          {invoices.map((inv) => (
+            <article key={inv.code} className="panel p-5 grid gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <b className="text-[18px]">{inv.title}</b>
+                <b className="text-[18px]">{formatPrice(inv.total)}</b>
+              </div>
+              {inv.items?.length > 0 && (
+                <ul className="list-none p-0 m-0 grid gap-1 text-[16px] text-ink-soft">
+                  {inv.items.map((it, i) => (
+                    <li key={i} className="flex justify-between gap-3">
+                      <span>
+                        {it.name} × {it.qty.toLocaleString("ar-SA")}
+                      </span>
+                      <span>{formatPrice(it.qty * it.price)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {inv.needsDetails && <p className="m-0 text-[15px] font-bold">قبل الدفع عبّ اسمك وموقع التوصيل.</p>}
+              <a className="btn btn-sm btn-pink justify-self-start" href={`#/pay/${encodeURIComponent(inv.code)}`}>
+                {inv.needsDetails ? "عبّ بياناتك وادفع" : "ادفع الفاتورة"}
+              </a>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {payments.length > 0 && (
         <section aria-labelledby="my-payments" className="panel p-5 grid gap-3">
           <h2 id="my-payments" className="m-0 text-[20px] font-extrabold">
             مدفوعات على رقمك
           </h2>
-          {payments.length > 0 ? (
-            <ul className="list-none p-0 m-0 grid gap-2">
-              {payments.map((p, i) => (
-                <li key={i} className="flex flex-wrap justify-between gap-2 text-[16px]">
-                  <span>{p.title}</span>
-                  <b>{formatPrice(p.total)}</b>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="m-0 text-[16px]">
-              فيه {hiddenPayments === 1 ? "طلب دفع مدفوع" : `${hiddenPayments.toLocaleString("ar-SA")} طلبات دفع مدفوعة`} على رقمك. وثّق رقمك برمز SMS عشان تشوف التفاصيل.
-            </p>
-          )}
+          <ul className="list-none p-0 m-0 grid gap-2">
+            {payments.map((p, i) => (
+              <li key={i} className="flex flex-wrap justify-between gap-2 text-[16px]">
+                <span>{p.title}</span>
+                <b>{formatPrice(p.total)}</b>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

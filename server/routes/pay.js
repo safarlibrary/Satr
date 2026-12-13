@@ -40,10 +40,32 @@ payRouter.get(
   }),
 );
 
+// بيانات العميل وموقع التوصيل: لازم تتعبّى قبل الدفع (الجوال من الفاتورة نفسها ما يتغيّر)
+payRouter.post("/pay/:code/details", rateLimit("pay-details", 30, 10 * 60 * 1000), (req, res) => {
+  const request = mine(req);
+  if (request.status === "paid") fail(400, "الطلب مدفوع");
+  if (request.status === "cancelled") fail(400, "هذا الطلب ملغي");
+  const b = req.body ?? {};
+  const text = (v, min, max) => {
+    const t = typeof v === "string" ? v.trim().slice(0, max) : "";
+    return t.length >= min ? t : null;
+  };
+  const name = text(b.name, 2, 60);
+  const city = text(b.city, 2, 40);
+  const district = text(b.district, 2, 60);
+  const address = text(b.address, 3, 160);
+  if (!name || !city || !district || !address) fail(400, "في حقول ناقصة: الاسم والمدينة والحي والشارع كلها مطلوبة.");
+  const loc = b.location;
+  const location = Number.isFinite(loc?.lat) && Number.isFinite(loc?.lng) ? { lat: Number(loc.lat.toFixed(6)), lng: Number(loc.lng.toFixed(6)) } : null;
+  const updated = updatePayRequest(request.id, { name, delivery: JSON.stringify({ city, district, address, location, note: text(b.note, 1, 300) ?? "" }) });
+  res.json(publicPayRequest(updated));
+});
+
 // العميل يختار «استلام يد بيد، الدفع بعد الاستلام»
 payRouter.post("/pay/:code/choose", rateLimit("pay-choose", 30, 10 * 60 * 1000), (req, res) => {
   const request = mine(req);
   if (request.status !== "open") fail(400, "ما يمكن تغيير الخيار الحين");
+  if (!request.delivery) fail(400, "عبّ بياناتك وموقع التوصيل أول");
   if (req.body?.mode === "after") {
     if (!request.allowAfter) fail(400, "الدفع بعد الاستلام غير متاح لهذا الطلب");
     return res.json(publicPayRequest(updatePayRequest(request.id, { mode: "after" })));
@@ -68,6 +90,7 @@ payRouter.post(
     const request = mine(req);
     if (request.status === "paid") fail(400, "الطلب مدفوع");
     if (request.status === "cancelled") fail(400, "هذا الطلب ملغي");
+    if (!request.delivery) fail(400, "عبّ بياناتك وموقع التوصيل أول");
     if (request.mode === "after" && request.status !== "received") fail(400, "اضغط «وصلني الطلب» بعد ما يوصلك، وبعدها تقدر تدفع");
     const provider = onlineProvider();
     if (!provider) fail(503, "الدفع الإلكتروني غير متاح حالياً");

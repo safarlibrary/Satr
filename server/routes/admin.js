@@ -396,11 +396,30 @@ adminRouter.get("/pay-requests", (req, res) => res.json({ requests: listPayReque
 adminRouter.post("/pay-requests", (req, res) => {
   const b = req.body ?? {};
   if (!isSaudiMobile(b.phone)) fail(400, "رقم الجوال مو صحيح، اكتبه مثل 0536689919");
-  const title = String(b.title ?? "").trim().slice(0, 120);
-  if (!title) fail(400, "اكتب وصف الطلب (مثلًا: طباعة بحث ٤٠ ورقة)");
-  const amount = Math.round(Number(b.amount) * 100) / 100;
+  // بنود الفاتورة: كل بند وصف وكمية وسعر الوحدة، والمجموع يتحسب منها. بدون بنود نقبل الوصف والمبلغ القديم
+  let items = [];
+  let title = String(b.title ?? "").trim().slice(0, 120);
+  let amount;
+  if (Array.isArray(b.items) && b.items.length) {
+    if (b.items.length > 30) fail(400, "البنود كثيرة، الحد الأقصى ٣٠ بند");
+    items = b.items.map((it) => {
+      const name = String(it?.name ?? "").trim().slice(0, 120);
+      const qty = Number(it?.qty);
+      const price = Math.round(Number(it?.price) * 100) / 100;
+      if (!name) fail(400, "اكتب وصف كل بند (مثلًا: تصوير ملون)");
+      if (!Number.isInteger(qty) || qty < 1 || qty > 9999) fail(400, "الكمية لازم تكون رقم صحيح من ١ فما فوق");
+      if (!Number.isFinite(price) || price < 0 || price > 50000) fail(400, "سعر البند غير صحيح");
+      return { name, qty, price };
+    });
+    amount = Math.round(items.reduce((sum, it) => sum + it.qty * it.price, 0) * 100) / 100;
+    if (!title) title = items.length === 1 ? items[0].name : `${items[0].name} و${items.length - 1 === 1 ? "بند آخر" : `${items.length - 1} بنود أخرى`}`;
+    title = title.slice(0, 120);
+  } else {
+    if (!title) fail(400, "اكتب وصف الطلب (مثلًا: طباعة بحث ٤٠ ورقة)");
+    amount = Math.round(Number(b.amount) * 100) / 100;
+  }
   if (!Number.isFinite(amount) || amount < 1 || amount > 50000) fail(400, "المبلغ لازم يكون بين ١ و٥٠٬٠٠٠ ريال");
-  const request = createPayRequest({ vat: vatAmount(amount, getSettings().vatRate), phone: normalizePhone(b.phone), name: String(b.name ?? "").trim().slice(0, 60), title, note: String(b.note ?? "").trim().slice(0, 300), amount, allowAfter: b.allowAfter !== false });
+  const request = createPayRequest({ vat: vatAmount(amount, getSettings().vatRate), phone: normalizePhone(b.phone), name: String(b.name ?? "").trim().slice(0, 60), title, note: String(b.note ?? "").trim().slice(0, 300), amount, allowAfter: b.allowAfter !== false, items });
   res.json(withLink(req, request));
 });
 

@@ -17,7 +17,8 @@ const waLink = (r) => {
 export function AdminPayRequests({ token }) {
   const [version, setVersion] = useState(0);
   const { data, error } = useAdminData("/api/admin/pay-requests", token, version);
-  const [form, setForm] = useState({ phone: "", name: "", title: "", amount: "", note: "", allowAfter: true });
+  const EMPTY = { phone: "", name: "", note: "", allowAfter: true, items: [{ name: "", qty: "1", price: "" }] };
+  const [form, setForm] = useState(EMPTY);
   const [msg, setMsg] = useState({ ok: true, text: "" });
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(null);
@@ -27,13 +28,17 @@ export function AdminPayRequests({ token }) {
   if (!data) return <p className="lead">جاري التحميل…</p>;
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const setItem = (i, k) => (e) => setForm((f) => ({ ...f, items: f.items.map((it, j) => (j === i ? { ...it, [k]: e.target.value } : it)) }));
+  const addItem = () => setForm((f) => ({ ...f, items: [...f.items, { name: "", qty: "1", price: "" }] }));
+  const removeItem = (i) => setForm((f) => ({ ...f, items: f.items.length > 1 ? f.items.filter((_, j) => j !== i) : f.items }));
+  const sum = form.items.reduce((t, it) => t + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
   const create = async (e) => {
     e.preventDefault();
     setBusy(true);
     setMsg({ ok: true, text: "" });
     try {
       const r = await api("/api/admin/pay-requests", { method: "POST", json: form, token });
-      setForm({ phone: "", name: "", title: "", amount: "", note: "", allowAfter: true });
+      setForm(EMPTY);
       setMsg({ ok: true, text: "انسوّى الرابط ✓ أرسله للعميل من القائمة تحت" });
       window.open(waLink(r), "_blank", "noopener");
       reload();
@@ -68,11 +73,37 @@ export function AdminPayRequests({ token }) {
         <h2 className="m-0 sm:col-span-2 text-[20px] font-extrabold">رابط دفع جديد</h2>
         <Field id="pr-phone" label="جوال العميل" dir="ltr" inputMode="tel" placeholder="05xxxxxxxx" value={form.phone} onChange={set("phone")} />
         <Field id="pr-name" label="اسم العميل (اختياري)" value={form.name} onChange={set("name")} />
+        <fieldset className="sm:col-span-2 border-0 p-0 m-0 grid gap-3">
+          <legend className="font-extrabold mb-1">بنود الفاتورة</legend>
+          {form.items.map((it, i) => (
+            <div key={i} className="grid grid-cols-[1fr_72px_96px_auto] gap-2 items-end">
+              <div>
+                <label className="label" htmlFor={`pr-item-${i}`}>{i === 0 ? "الخدمة" : ""}</label>
+                <input id={`pr-item-${i}`} className="field" placeholder="مثلًا: تصوير ملون A4" value={it.name} onChange={setItem(i, "name")} />
+              </div>
+              <div>
+                <label className="label" htmlFor={`pr-qty-${i}`}>{i === 0 ? "العدد" : ""}</label>
+                <input id={`pr-qty-${i}`} className="field" dir="ltr" inputMode="numeric" value={it.qty} onChange={setItem(i, "qty")} aria-label="العدد" />
+              </div>
+              <div>
+                <label className="label" htmlFor={`pr-price-${i}`}>{i === 0 ? "سعر الوحدة" : ""}</label>
+                <input id={`pr-price-${i}`} className="field" dir="ltr" inputMode="decimal" placeholder="1.5" value={it.price} onChange={setItem(i, "price")} aria-label="سعر الوحدة" />
+              </div>
+              <button type="button" className="btn btn-sm btn-paper" onClick={() => removeItem(i)} disabled={form.items.length < 2} aria-label="احذف البند">
+                ✕
+              </button>
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button type="button" className="btn btn-sm btn-paper" onClick={addItem}>
+              + أضف بند
+            </button>
+            <b>المجموع قبل الضريبة: {formatPrice(Math.round(sum * 100) / 100)}</b>
+          </div>
+        </fieldset>
         <div className="sm:col-span-2">
-          <Field id="pr-title" label="وصف الطلب" placeholder="طباعة بحث ٤٠ ورقة وتجليد" value={form.title} onChange={set("title")} />
+          <Field id="pr-note" label="ملاحظة للعميل (اختياري)" value={form.note} onChange={set("note")} />
         </div>
-        <Field id="pr-amount" label="المبلغ (ر.س)" dir="ltr" inputMode="decimal" placeholder="47.5" value={form.amount} onChange={set("amount")} />
-        <Field id="pr-note" label="ملاحظة للعميل (اختياري)" value={form.note} onChange={set("note")} />
         <label className="sm:col-span-2 flex items-center gap-3 font-bold">
           <input type="checkbox" className="w-5 h-5 accent-[var(--color-leaf)]" checked={form.allowAfter} onChange={(e) => setForm((f) => ({ ...f, allowAfter: e.target.checked }))} />
           اسمح بـ«استلام يد بيد والدفع بعد الاستلام» (للرياض فقط، وألغِه لعملاء خارج الرياض)
@@ -104,6 +135,29 @@ export function AdminPayRequests({ token }) {
               {r.name ? ` · ${r.name}` : ""} · <b className="text-ink">{formatPrice(r.total ?? r.amount)}</b>{r.vat > 0 ? ` (شامل ضريبة ${formatPrice(r.vat)})` : ""} · {when(r.createdAt)}
               {r.mode === "after" && r.status !== "paid" ? " · اختار الدفع بعد الاستلام" : ""}
             </p>
+            {r.items?.length > 0 && (
+              <ul className="list-none p-0 m-0 text-[15px] text-ink-soft grid gap-0.5">
+                {r.items.map((it, i) => (
+                  <li key={i}>
+                    {it.name} × {it.qty} = {formatPrice(it.qty * it.price)}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {r.delivery && (
+              <p className="m-0 text-[15px]">
+                📍 {r.delivery.city} · {r.delivery.district} · {r.delivery.address}
+                {r.delivery.location && (
+                  <>
+                    {" "}
+                    <a href={`https://maps.google.com/?q=${r.delivery.location.lat},${r.delivery.location.lng}`} target="_blank" rel="noopener noreferrer">
+                      الخريطة
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
+            {!r.delivery && r.status !== "paid" && r.status !== "cancelled" && <p className="m-0 text-[14px] text-ink-soft">العميل ما عبّى بيانات التوصيل بعد.</p>}
             <div className="flex flex-wrap gap-2">
               {r.status !== "paid" && r.status !== "cancelled" && (
                 <>

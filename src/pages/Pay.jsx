@@ -6,6 +6,9 @@ import { SavePdfButton } from "../components/receipt/SavePdfButton";
 import { ApiError, api } from "../lib/api";
 import { vatNote } from "../../shared/tax";
 import { useStore } from "../lib/store";
+import { Field } from "../components/Field";
+import { MapPicker } from "../components/MapPicker";
+import { MAIN_CITIES, OTHER_SORTED } from "../../shared/cities";
 import { formatPrice } from "../lib/format";
 
 const errorText = (e) => (e instanceof ApiError ? e.message : "صار خطأ، جرّب مرة ثانية.");
@@ -71,7 +74,15 @@ function Request({ code }) {
         { label: "التاريخ", value: day(r.createdAt) },
         { label: "الرقم", value: ref, mono: true },
       ]}
-      items={[{ name: r.title, sub: r.note, price: formatPrice(r.amount) }]}
+      items={
+        r.items?.length
+          ? r.items.map((it, i) => ({
+              name: it.name,
+              sub: [`${it.qty.toLocaleString("ar-SA")} × ${formatPrice(it.price)}`, i === 0 ? r.note : ""].filter(Boolean).join(" · "),
+              price: formatPrice(it.qty * it.price),
+            }))
+          : [{ name: r.title, sub: r.note, price: formatPrice(r.amount) }]
+      }
       rows={r.vat > 0 ? [{ label: "المبلغ", value: formatPrice(r.amount) }, { label: "ضريبة القيمة المضافة", value: formatPrice(r.vat) }] : []}
       total={formatPrice(r.total ?? r.amount)}
       stamp={STAMP[r.status] ?? STAMP.open}
@@ -90,6 +101,11 @@ function Request({ code }) {
       )}
       {r.status === "cancelled" && <p className="panel p-5 m-0 text-center font-bold">هذا الطلب ملغي. تواصل معنا لو تحتاج مساعدة.</p>}
 
+      {(r.status === "open" || r.status === "received") && (
+        <DetailsForm key={r.delivery ? "saved" : "empty"} code={code} r={r} onSaved={load} />
+      )}
+
+      {r.needsDetails && (r.status === "open" || r.status === "received") ? null : <>
       {r.status === "open" && !r.mode && (
         <div className="grid gap-4">
           <button className="btn btn-pink justify-center" disabled={!r.onlineAvailable || busy !== ""} onClick={pay}>
@@ -129,6 +145,8 @@ function Request({ code }) {
         </button>
       )}
 
+      </>}
+
       {error && (
         <p role="alert" className="m-0 text-center font-bold text-[#b0354f]">
           {error}
@@ -136,5 +154,108 @@ function Request({ code }) {
       )}
       <p className="m-0 text-center text-[14px] text-ink-soft">الدفع عن طريق ميسّر (صفحة آمنة)، ما نشوف بيانات بطاقتك.</p>
     </ReceiptPrinter>
+  );
+}
+
+
+// بيانات العميل وموقع التوصيل: لازم تتعبّى قبل الدفع. الجوال من الفاتورة نفسها وما يتغيّر
+function DetailsForm({ code, r, onSaved }) {
+  const saved = r.delivery;
+  const [editing, setEditing] = useState(!saved);
+  const [f, setF] = useState({ name: r.name ?? "", city: saved?.city ?? "", district: saved?.district ?? "", address: saved?.address ?? "", note: saved?.note ?? "" });
+  const [location, setLocation] = useState(saved?.location ?? null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setErr("");
+    try {
+      await api(`/api/pay/${encodeURIComponent(code)}/details`, { method: "POST", json: { ...f, location } });
+      setEditing(false);
+      await onSaved();
+    } catch (x) {
+      setErr(errorText(x));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!editing && saved)
+    return (
+      <div className="panel p-5 grid gap-2">
+        <b>التوصيل إلى</b>
+        <p className="m-0 text-[16px]">
+          {r.name} · <span dir="ltr">{r.phone}</span>
+          <br />
+          {saved.city} · {saved.district} · {saved.address}
+        </p>
+        <button type="button" className="btn btn-sm btn-paper justify-self-start" onClick={() => setEditing(true)}>
+          تعديل
+        </button>
+      </div>
+    );
+
+  return (
+    <form className="panel p-5 grid gap-4" onSubmit={submit} noValidate>
+      <h2 className="m-0 text-[20px] font-extrabold">بياناتك وموقع التوصيل</h2>
+      <p className="m-0 text-[15px] text-ink-soft">عبّها قبل الدفع عشان نوصّل طلبك.</p>
+      <Field id="pd-name" label="الاسم" autoComplete="name" value={f.name} onChange={set("name")} />
+      <Field id="pd-phone" label="رقم الجوال" dir="ltr" value={r.phone} readOnly onChange={() => {}} />
+      <div>
+        <label className="label" htmlFor="pd-city">
+          المدينة
+        </label>
+        <select
+          id="pd-city"
+          className="field"
+          value={f.city}
+          onChange={(e) => {
+            set("city")(e);
+            setLocation(null);
+          }}
+        >
+          <option value="">اختر المدينة</option>
+          <optgroup label="المدن الرئيسية">
+            {MAIN_CITIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="كل المدن">
+            {OTHER_SORTED.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+      </div>
+      {f.city && (
+        <MapPicker
+          key={f.city}
+          city={f.city}
+          value={location}
+          onPick={(pick) => {
+            setLocation({ lat: pick.lat, lng: pick.lng });
+            setF((x) => ({ ...x, district: pick.district || x.district, address: pick.street || x.address }));
+          }}
+        />
+      )}
+      <Field id="pd-district" label="الحي" autoComplete="address-level3" value={f.district} onChange={set("district")} />
+      <Field id="pd-address" label="الشارع ورقم المبنى" autoComplete="street-address" value={f.address} onChange={set("address")} />
+      <Field id="pd-note" label="ملاحظة للتوصيل (اختياري)" value={f.note} onChange={set("note")} />
+      {err && (
+        <p role="alert" className="m-0 font-bold text-[#b0354f]">
+          {err}
+        </p>
+      )}
+      <button className="btn justify-center" disabled={busy}>
+        {busy ? "لحظة…" : "احفظ البيانات"}
+      </button>
+    </form>
   );
 }

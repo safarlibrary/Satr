@@ -24,21 +24,32 @@ db.exec(`
 `);
 
 const cols = db.prepare("PRAGMA table_info(pay_requests)").all();
+if (!cols.some((c) => c.name === "items")) db.exec("ALTER TABLE pay_requests ADD COLUMN items TEXT");
+if (!cols.some((c) => c.name === "delivery")) db.exec("ALTER TABLE pay_requests ADD COLUMN delivery TEXT");
 if (!cols.some((c) => c.name === "vat")) db.exec("ALTER TABLE pay_requests ADD COLUMN vat REAL NOT NULL DEFAULT 0");
+
+const parseJson = (v) => {
+  try {
+    return v ? JSON.parse(v) : null;
+  } catch {
+    return null;
+  }
+};
 
 const row = (r) =>
   r && {
     id: r.id, code: r.code, phone: r.phone, name: r.name, title: r.title, note: r.note, amount: r.amount, vat: r.vat ?? 0, total: Math.round((r.amount + (r.vat ?? 0)) * 100) / 100,
     allowAfter: Boolean(r.allow_after), mode: r.mode, status: r.status, paymentRef: r.payment_ref, paidVia: r.paid_via,
     createdAt: r.created_at, receivedAt: r.received_at, paidAt: r.paid_at,
+    items: parseJson(r.items) ?? [], delivery: parseJson(r.delivery),
   };
 
 const now = () => new Date().toISOString();
 
-export function createPayRequest({ phone, name, title, note, amount, vat = 0, allowAfter }) {
+export function createPayRequest({ phone, name, title, note, amount, vat = 0, allowAfter, items = [] }) {
   const code = randomBytes(9).toString("base64url");
-  db.prepare("INSERT INTO pay_requests (code, phone, name, title, note, amount, vat, allow_after, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
-    code, phone, name, title, note, amount, vat, allowAfter ? 1 : 0, now(),
+  db.prepare("INSERT INTO pay_requests (code, phone, name, title, note, amount, vat, allow_after, created_at, items) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+    code, phone, name, title, note, amount, vat, allowAfter ? 1 : 0, now(), items.length ? JSON.stringify(items) : null,
   );
   return getPayRequestByCode(code);
 }
@@ -48,7 +59,7 @@ export const getPayRequest = (id) => row(db.prepare("SELECT * FROM pay_requests 
 export const listPayRequests = () => db.prepare("SELECT * FROM pay_requests ORDER BY id DESC LIMIT 300").all().map(row);
 export const deletePayRequest = (id) => db.prepare("DELETE FROM pay_requests WHERE id = ?").run(Number(id));
 
-const COLUMNS = { mode: "mode", status: "status", paymentRef: "payment_ref", paidVia: "paid_via", receivedAt: "received_at", paidAt: "paid_at" };
+const COLUMNS = { mode: "mode", status: "status", paymentRef: "payment_ref", paidVia: "paid_via", receivedAt: "received_at", paidAt: "paid_at", name: "name", delivery: "delivery" };
 export function updatePayRequest(id, patch) {
   const sets = Object.keys(patch).filter((k) => COLUMNS[k]);
   if (!sets.length) return getPayRequest(id);
@@ -64,9 +75,14 @@ export function markPayRequestPaid(request, via) {
 // الشكل اللي يشوفه العميل
 export const publicPayRequest = (r) => ({
   code: r.code, title: r.title, note: r.note, amount: r.amount, vat: r.vat, total: r.total, name: r.name, allowAfter: r.allowAfter, mode: r.mode,
+  items: r.items, delivery: r.delivery, phone: r.phone, needsDetails: !r.delivery,
   status: r.status, paidVia: r.paidVia, createdAt: r.createdAt, receivedAt: r.receivedAt, paidAt: r.paidAt,
 });
 
 // الطلبات اللي دفعها أي شخص على هذا الرقم (تنربط بالحساب لما يسجل أو يدخل)
 export const paidPayRequestsForPhone = (phone) =>
   db.prepare("SELECT * FROM pay_requests WHERE phone = ? AND status = 'paid' ORDER BY id DESC LIMIT 100").all(String(phone)).map(row);
+
+// الفواتير المفتوحة (ما اندفعت) على هذا الرقم: تظهر في حساب العميل عشان يدفعها
+export const openPayRequestsForPhone = (phone) =>
+  db.prepare("SELECT * FROM pay_requests WHERE phone = ? AND status IN ('open', 'received') ORDER BY id DESC LIMIT 50").all(String(phone)).map(row);

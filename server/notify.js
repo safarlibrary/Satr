@@ -92,7 +92,10 @@ export function orderPaid(order) {
 
 // تم دفع رابط دفع (طباعة أو خدمة خاصة)
 export function payRequestPaid(request) {
-  const text = `💳 تم دفع «${request.title}»\nالمبلغ: ${formatSar(request.amount)}\nالجوال: ${request.phone}${request.name ? `\nالاسم: ${request.name}` : ""}`;
+  const d = request.delivery;
+  const itemsText = request.items?.length ? `\nالبنود:\n${request.items.map((i) => `• ${i.name} × ${i.qty} = ${formatSar(i.qty * i.price)}`).join("\n")}` : "";
+  const where = d ? `\nالتوصيل: ${d.city} - ${d.district} - ${d.address}${d.location ? `\nالموقع: https://maps.google.com/?q=${d.location.lat},${d.location.lng}` : ""}` : "";
+  const text = `💳 تم دفع «${request.title}»${itemsText}\nالمبلغ: ${formatSar(request.amount)}\nالجوال: ${request.phone}${request.name ? `\nالاسم: ${request.name}` : ""}${where}`;
   run("telegram", "payment.paid", (cfg) => telegram.send(cfg, text));
   ownerEmail("payment.paid", (send) => send({ subject: `تم دفع رابط الدفع: ${request.title}`, text }));
   run("webhook", "payment.paid", (cfg) => webhook.deliver(cfg, "payment.paid", { type: "pay_request", title: request.title, amount: request.amount, phone: request.phone }));

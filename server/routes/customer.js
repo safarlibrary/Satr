@@ -10,7 +10,7 @@ import { getConfig, trackingUrl } from "../integrations/index.js";
 import * as sms from "../integrations/sms.js";
 import { fail, isSaudiMobile, normalizePhone, rateLimit, safeEqual } from "../util.js";
 import { handle } from "./helpers.js";
-import { paidPayRequestsForPhone } from "../payrequests.js";
+import { openPayRequestsForPhone, paidPayRequestsForPhone } from "../payrequests.js";
 
 export const customerRouter = Router();
 
@@ -173,7 +173,9 @@ customerRouter.get("/me", (req, res) => {
   }));
   // طلبات الدفع المدفوعة على الرقم (وصف ومبلغ فقط) تظهر لصاحب الحساب
   const payments = paidPayRequestsForPhone(customer.phone).map((r) => ({ title: r.title, total: r.total, paidAt: r.paidAt, paidVia: r.paidVia }));
-  res.json({ customer: { ...customer, verified: undefined }, orders, payments, reviews: reviewsByPhone(customer.phone) });
+  // فواتير أرسلها المتجر برقمه وما اندفعت، يدفعها من الحساب
+  const invoices = openPayRequestsForPhone(customer.phone).map((r) => ({ code: r.code, title: r.title, items: r.items, note: r.note, total: r.total, status: r.status, createdAt: r.createdAt, needsDetails: !r.delivery }));
+  res.json({ customer: { ...customer, verified: undefined }, orders, payments, invoices, reviews: reviewsByPhone(customer.phone) });
 });
 
 customerRouter.put("/me", (req, res) => {
