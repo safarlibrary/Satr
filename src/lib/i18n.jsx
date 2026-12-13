@@ -81,6 +81,12 @@ export const useLang = () => useContext(Ctx);
 // أرقام: عربية بالعربي، لاتينية بالإنجليزي
 export const fmtNum = (n, opts) => Number(n).toLocaleString(current === "en" ? "en-US" : "ar-SA", opts);
 
+// اسم بند في طلب محفوظ: الطلبات تنحفظ بالعربي، والإنجليزي من nameEn أو من الترجمة الجاهزة
+export function itemName(item, lang = current) {
+  if (lang !== "en") return item.name;
+  return item.nameEn || PRODUCT_EN[item.id]?.name || item.name;
+}
+
 // بيانات المنتج حسب اللغة: الإنجليزي من p.en (يتعدّل من لوحة التحكم)، وإذا ناقص من الترجمة الجاهزة، وإلا يبقى عربي
 export function localProduct(p, lang = current) {
   if (!p || lang !== "en") return p;

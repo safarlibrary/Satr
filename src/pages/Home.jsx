@@ -1,4 +1,6 @@
-import { loc } from "../lib/i18n";
+import { getLang, loc } from "../lib/i18n";
+import { useSeo } from "../lib/seo";
+import { HOME_SEO, SEO_EN } from "../../shared/seo";
 import { resolveProductImage } from "../lib/product-images";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -32,6 +34,7 @@ import { translate as t } from "../lib/i18n";
 
 export function HomePage() {
   const { catalog: c } = useStore();
+  useSeo(getLang() === "en" ? SEO_EN.home : HOME_SEO, { full: true });
   if (c.status !== "ready") {
     return <CatalogState catalog={c} />;
   } else {

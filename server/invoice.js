@@ -3,6 +3,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getSettings } from "./db.js";
 import { formatSar } from "./util.js";
+import { COLOR_EN } from "../shared/catalog-en.js";
+import { L, itemName, locale, orderLang } from "./i18n.js";
 
 // فاتورة على شكل إيصال: حافة مسنّنة، خطوط متقطعة، شعار safarlibrary بخط مخطوط، والشخصية (الولد بالكاب) فوق في كل فاتورة.
 // كل شي داخل الصفحة نفسها (الخطوط والصور) عشان تنطبع وتنحفظ بدون إنترنت.
@@ -25,11 +27,17 @@ function assets() {
 }
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const PAY = { cod: "الدفع عند الاستلام", paid: "مدفوع", awaiting_payment: "بانتظار الدفع" };
-const dateText = (iso) => new Date(iso).toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" });
+const PAY = {
+  ar: { cod: "الدفع عند الاستلام", paid: "مدفوع", awaiting_payment: "بانتظار الدفع" },
+  en: { cod: "Cash on delivery", paid: "Paid", awaiting_payment: "Awaiting payment" },
+};
+const dateText = (iso, lang) => new Date(iso).toLocaleDateString(locale(lang), { year: "numeric", month: "long", day: "numeric" });
 const two = (n) => String(n).padStart(2, "0");
 
-export function receiptPage(order) {
+export function receiptPage(order, langOverride) {
+  const lang = langOverride ?? orderLang(order);
+  const en = lang === "en";
+  const t = (ar, enText) => L(lang, ar, enText);
   const s = getSettings();
   const a = assets();
   const site = String(s.storeUrl || "safarlibrary.com").replace(/^https?:\/\//, "").replace(/\/$/, "");
@@ -38,18 +46,18 @@ export function receiptPage(order) {
     .map(
       (i, idx) => `<li>
   <span class="n">${two(idx + 1)}.</span>
-  <span class="t"><b>${esc(i.name)}</b><small>${i.color ? `${esc(i.color)} · ` : ""}${esc(Number(i.qty).toLocaleString("ar-SA"))} × ${esc(formatSar(i.price))}</small></span>
-  <span class="p">${esc(formatSar(i.price * i.qty))}</span>
+  <span class="t"><b>${esc(itemName(i, lang))}</b><small>${i.color ? `${esc(en ? COLOR_EN[i.color] ?? i.color : i.color)} · ` : ""}${esc(Number(i.qty).toLocaleString(locale(lang)))} × ${esc(formatSar(i.price, lang))}</small></span>
+  <span class="p">${esc(formatSar(i.price * i.qty, lang))}</span>
 </li>`,
     )
     .join("");
-  const pay = PAY[order.paymentStatus] ?? order.paymentStatus;
+  const pay = PAY[lang][order.paymentStatus] ?? order.paymentStatus;
   const foot = [site, s.officialEmail, handle].filter(Boolean);
-  const legal = [s.freelanceNumber && `وثيقة العمل الحر ${s.freelanceNumber}`, s.businessCenterNumber && `مركز الأعمال ${s.businessCenterNumber}`].filter(Boolean);
+  const legal = [s.freelanceNumber && t(`وثيقة العمل الحر ${s.freelanceNumber}`, `Freelance licence ${s.freelanceNumber}`), s.businessCenterNumber && t(`مركز الأعمال ${s.businessCenterNumber}`, `Business Center ${s.businessCenterNumber}`)].filter(Boolean);
   const tooth = (d) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='22' height='11'><polygon points='${d}' fill='#fffaf0'/></svg>`)}")`;
 
-  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>فاتورة ${esc(order.number)}</title>
+  return `<!doctype html><html lang="${lang}" dir="${en ? "ltr" : "rtl"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${t("فاتورة", "Invoice")} ${esc(order.number)}</title>
 <style>
 ${a.fonts}
 :root{--paper:#fffaf0;--ink:#3b3242;--soft:#675e6b;--leaf:#3f7963;--mint:#cbe4da;--butter:#fdecaa}
@@ -65,7 +73,7 @@ body{margin:0;min-height:100vh;background:var(--leaf) radial-gradient(rgba(255,2
 header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;direction:ltr}
 .mark{flex:1;min-width:0}
 .mark svg{display:block;width:100%;height:auto;transform:rotate(-4deg);overflow:visible}
-.mark small{display:block;margin:2px 0 0 6px;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--ink);text-align:left;direction:rtl}
+.mark small{display:block;margin:2px 0 0 6px;font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--ink);text-align:left;direction:${en ? "ltr" : "rtl"}}
 .boy{width:104px;height:auto;flex:none;transform:rotate(2deg)}
 .lead{margin:0;font-size:15px;line-height:1.6;font-weight:700;text-align:center}
 .lead b{background:var(--butter);padding:0 6px;border-radius:6px}
@@ -93,40 +101,40 @@ footer .thanks{font-size:17px;font-weight:800;margin:0 0 2px}
 footer .mono{font-size:12px;letter-spacing:.04em;display:block;margin:0 auto}
 @media print{body{background:#fff;padding:0;min-height:0}.bar{display:none}.receipt{transform:none;filter:none;margin:14px auto;max-width:360px;padding:22px 20px;break-inside:avoid;border:2px dashed var(--ink)}.receipt::before,.receipt::after{display:none}@page{margin:10mm}}
 </style></head><body>
-<div class="bar"><button onclick="print()">طباعة</button></div>
+<div class="bar"><button onclick="print()">${t("طباعة", "Print")}</button></div>
 <article class="receipt">
   <header>
     <div class="mark">
       <svg viewBox="-20 -900 ${a.wordWidth + 60} 1330" role="img" aria-label="safarlibrary"><path d="${a.wordPath}" fill="#3f7963" stroke="#3b3242" stroke-width="26" paint-order="stroke" stroke-linejoin="round"/></svg>
-      <small>مكتبة سفر · فاتورة</small>
+      <small>${t("مكتبة سفر · فاتورة", "Safar Library · Invoice")}</small>
     </div>
     <img class="boy" src="${a.boy}" alt="">
   </header>
   <hr class="dash">
-  <p class="lead">شكرًا لاختيارك <b>مكتبة سفر</b></p>
+  <p class="lead">${t("شكرًا لاختيارك <b>مكتبة سفر</b>", "Thank you for choosing <b>Safar Library</b>")}</p>
   <hr class="dash">
   <dl class="meta">
-    <dt>رقم الطلب</dt><dd><span class="mono">${esc(order.number)}</span></dd>
-    <dt>التاريخ</dt><dd>${esc(dateText(order.createdAt))}</dd>
-    <dt>العميل</dt><dd>${esc(order.customer.name)}</dd>
-    <dt>الجوال</dt><dd><span class="mono">${esc(order.customer.phone)}</span></dd>
-    <dt>العنوان</dt><dd>${esc(order.customer.city)}، ${esc(order.customer.district)}، ${esc(order.customer.address)}</dd>
+    <dt>${t("رقم الطلب", "Order no.")}</dt><dd><span class="mono">${esc(order.number)}</span></dd>
+    <dt>${t("التاريخ", "Date")}</dt><dd>${esc(dateText(order.createdAt, lang))}</dd>
+    <dt>${t("العميل", "Customer")}</dt><dd>${esc(order.customer.name)}</dd>
+    <dt>${t("الجوال", "Mobile")}</dt><dd><span class="mono">${esc(order.customer.phone)}</span></dd>
+    <dt>${t("العنوان", "Address")}</dt><dd>${esc(order.customer.city)}، ${esc(order.customer.district)}، ${esc(order.customer.address)}</dd>
   </dl>
   <hr class="dash">
-  <h2>الطلب</h2>
+  <h2>${t("الطلب", "ORDER")}</h2>
   <ol>${items}</ol>
   <hr class="dash">
   <dl class="sum">
-    <div><dt>المنتجات</dt><dd>${esc(formatSar(order.subtotal))}</dd></div>
-    <div><dt>التوصيل</dt><dd>${order.shipping ? esc(formatSar(order.shipping)) : "مجاني"}</dd></div>
-    ${order.vat ? `<div><dt>ضريبة القيمة المضافة</dt><dd>${esc(formatSar(order.vat))}</dd></div>` : ""}
+    <div><dt>${t("المنتجات", "Items")}</dt><dd>${esc(formatSar(order.subtotal, lang))}</dd></div>
+    <div><dt>${t("التوصيل", "Delivery")}</dt><dd>${order.shipping ? esc(formatSar(order.shipping, lang)) : t("مجاني", "Free")}</dd></div>
+    ${order.vat ? `<div><dt>${t("ضريبة القيمة المضافة", "VAT")}</dt><dd>${esc(formatSar(order.vat, lang))}</dd></div>` : ""}
   </dl>
-  <div class="total"><span>الإجمالي</span><span>${esc(formatSar(order.total))}</span></div>
+  <div class="total"><span>${t("الإجمالي", "Total")}</span><span>${esc(formatSar(order.total, lang))}</span></div>
   <span class="stamp">${esc(pay)}</span>
-  ${order.note ? `<p class="note">ملاحظة: ${esc(order.note)}</p>` : ""}
+  ${order.note ? `<p class="note">${t("ملاحظة", "Note")}: ${esc(order.note)}</p>` : ""}
   <hr class="dash">
   <footer>
-    <p class="thanks">يعطيك العافية 💚</p>
+    <p class="thanks">${t("يعطيك العافية 💚", "Thank you 💚")}</p>
     ${foot.map((f) => `<span class="mono">${esc(f)}</span>`).join("")}
     ${legal.length ? `<span>${legal.map(esc).join(" · ")}</span>` : ""}
   </footer>

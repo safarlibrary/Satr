@@ -16,6 +16,7 @@ import { payRouter } from "./routes/pay.js";
 import { trafficCounter } from "./usage.js";
 import { getOrderByInvoiceToken, getSettings } from "./db.js";
 import { invoicePage } from "./messages.js";
+import { L, orderLang } from "./i18n.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
 import { HOME_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
@@ -72,7 +73,8 @@ app.get("/i/:token", (req, res) => {
   const order = INVOICE_TOKEN.test(token) ? getOrderByInvoiceToken(token) : null;
   if (!order) return res.status(404).type("text/plain").send("الفاتورة غير موجودة");
   const image = `${baseUrl(req)}/i/${token}.jpg`;
-  const title = `فاتورة طلبك ${order.number} من ${getSettings().storeName}`;
+  const lang = req.query.lang === "en" || req.query.lang === "ar" ? req.query.lang : orderLang(order);
+  const title = L(lang, `فاتورة طلبك ${order.number} من ${getSettings().storeName}`, `Your invoice for order ${order.number} from ${getSettings().storeName}`);
   const head = [
     `<meta name="robots" content="noindex,nofollow">`,
     `<meta property="og:type" content="website">`,
@@ -81,7 +83,7 @@ app.get("/i/:token", (req, res) => {
     `<meta property="og:image:type" content="image/jpeg">`,
     `<title>${escapeHtml(title)}</title>`,
   ].join("");
-  res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }).type("html").send(invoicePage(order).replace("</head>", `${head}</head>`));
+  res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }).type("html").send(invoicePage(order, lang).replace("</head>", `${head}</head>`));
 });
 
 // صور المنتجات المرفوعة من لوحة التحكم (ملفات قوائم المدارس خاصة وما تنعرض هنا)

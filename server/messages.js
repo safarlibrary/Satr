@@ -74,6 +74,6 @@ export function renderTemplate(template, order) {
 }
 
 // صفحة فاتورة كاملة للطباعة (تصميم الإيصال في invoice.js)
-export function invoicePage(order) {
-  return receiptPage(order);
+export function invoicePage(order, lang) {
+  return receiptPage(order, lang);
 }

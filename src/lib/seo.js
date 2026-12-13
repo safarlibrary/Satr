@@ -1,16 +1,15 @@
 import { useEffect } from "react";
-import { HOME_SEO } from "../../shared/seo";
+import { HOME_SEO, SEO_EN } from "../../shared/seo";
 import { useStore } from "./store";
-import { translate } from "./i18n";
+import { getLang, translate } from "./i18n";
 
 // نفس القيم في index.html، نرجّعها لما نطلع من صفحة أداة
-const DEFAULT_TITLE = HOME_SEO.title;
-const DEFAULT_DESCRIPTION = HOME_SEO.description;
+const defaults = () => (getLang() === "en" ? SEO_EN.home : HOME_SEO);
 
 // عنوان ووصف الصفحة (مهم لجوجل). السيرفر يحطهم قبل ما تنرسل الصفحة، وهذا يحدّثهم لما تتنقل بين الأدوات.
 export function useSeo(meta, { full = false } = {}) {
   const { store } = useStore();
-  const name = store?.storeName ?? "";
+  const name = getLang() === "en" ? "Safar" : store?.storeName ?? "";
   useEffect(() => {
     if (!meta) return undefined;
     let tag = document.querySelector('meta[name="description"]');
@@ -23,8 +22,8 @@ export function useSeo(meta, { full = false } = {}) {
     document.title = name && !full ? `${title} | ${name}` : title;
     tag.setAttribute("content", translate(meta.description));
     return () => {
-      document.title = DEFAULT_TITLE;
-      tag.setAttribute("content", DEFAULT_DESCRIPTION);
+      document.title = defaults().title;
+      tag.setAttribute("content", defaults().description);
     };
   }, [meta, name, full]);
 }

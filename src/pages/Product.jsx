@@ -1,4 +1,4 @@
-import { colorName } from "../lib/i18n";
+import { colorName, getLang } from "../lib/i18n";
 import { loc } from "../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Truck } from "lucide-react";
@@ -44,7 +44,7 @@ export function ProductPage({ id: c }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewed?.id]);
   const seoMeta = useMemo(
-    () => (viewed ? productSeo(viewed, o.find((w) => w.id === viewed.category), store?.storeName) : null),
+    () => (viewed ? productSeo(viewed, o.find((w) => w.id === viewed.category), store?.storeName, getLang()) : null),
     [viewed, o, store?.storeName],
   );
   useSeo(seoMeta, { full: true });

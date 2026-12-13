@@ -1,4 +1,4 @@
-import { translateServer } from "./i18n.jsx";
+import { getLang, translateServer } from "./i18n.jsx";
 import { logRequestFailure } from "./behavior";
 
 // كل طلبات الواجهة للسيرفر تمر من هنا.
@@ -28,6 +28,7 @@ export async function api(path, options = {}) {
   }
   const headers = {};
   if (options.json !== undefined) headers["Content-Type"] = "application/json";
+  if (getLang() === "en" && !path.startsWith("/api/admin")) headers["X-Lang"] = "en";
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   // العميل المسجّل دخوله برقم جواله
   const customerToken = readCustomerToken();

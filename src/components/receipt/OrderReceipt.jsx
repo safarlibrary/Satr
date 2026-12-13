@@ -1,4 +1,4 @@
-import { loc } from "../../lib/i18n";
+import { loc, itemName, colorName } from "../../lib/i18n";
 import { Receipt } from "./Receipt";
 import { ReceiptPrinter } from "./ReceiptPrinter";
 import { SavePdfButton } from "./SavePdfButton";
@@ -31,8 +31,8 @@ export function OrderReceipt({ order }) {
   // الفاتورة ما تنعرض لطلب إلكتروني إلا بعد الدفع أو رجوع العميل من البوابة، فنختمها «مدفوع». الحالة الرسمية في لوحة التحكم تتأكد من الـ Webhook
   const returned = true;
   const lines = order.items.map((l) => ({
-    name: l.qty > 1 ? `${l.name} × ${l.qty}` : l.name,
-    sub: [l.color && t("اللون: {color}", { color: l.color }), l.note && t("ملاحظة: {note}", { note: l.note })].filter(Boolean).join(" · "),
+    name: l.qty > 1 ? `${itemName(l)} × ${l.qty}` : itemName(l),
+    sub: [l.color && t("اللون: {color}", { color: colorName(l.color) }), l.note && t("ملاحظة: {note}", { note: l.note })].filter(Boolean).join(" · "),
     price: formatPrice(l.price * l.qty),
   }));
   const rows = [

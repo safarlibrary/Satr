@@ -92,6 +92,8 @@ function addColumn(table, column, type) {
 addColumn("orders", "note", "TEXT");
 addColumn("orders", "customer_id", "INTEGER");
 addColumn("orders", "location", "TEXT");
+// لغة العميل وقت الطلب (ar أو en): رسائل SMS والفاتورة تطلع بلغته
+addColumn("orders", "lang", "TEXT");
 // بصمة رمز المطالبة: الطلب كضيف يرجع لحساب العميل لو سجّل دخوله من نفس المتصفح اللي طلب منه
 addColumn("orders", "claim_hash", "TEXT");
 // رجع العميل من صفحة البوابة (طويق باي ترجّعه بعد الدفع الناجح فقط). ما يعني إن الدفع تأكد.
@@ -427,6 +429,7 @@ function rowToOrder(row) {
     stockReleased: row.stock_released === 1,
     note: row.note ?? "",
     customerId: row.customer_id ?? null,
+    lang: row.lang === "en" ? "en" : "ar",
     paymentReturned: Boolean(row.payment_returned_at),
     location: row.location ? JSON.parse(row.location) : null,
     createdAt: row.created_at,
@@ -487,10 +490,10 @@ export function insertOrder(order) {
   const at = now();
   const result = db
     .prepare(
-      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, vat, total, note, location, customer_id, claim_hash, created_at, updated_at)
-       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO orders (number, status, payment_method, payment_status, payment_provider, customer, items, subtotal, shipping, vat, total, note, location, customer_id, claim_hash, lang, created_at, updated_at)
+       VALUES (?, 'new', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.vat ?? 0, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, order.customerId ?? null, order.claimHash ?? null, at, at);
+    .run(order.number, order.paymentMethod, order.paymentStatus, order.paymentProvider ?? null, JSON.stringify(order.customer), JSON.stringify(order.items), order.subtotal, order.shipping, order.vat ?? 0, order.total, order.note ?? "", order.location ? JSON.stringify(order.location) : null, order.customerId ?? null, order.claimHash ?? null, order.lang === "en" ? "en" : "ar", at, at);
   return getOrder(Number(result.lastInsertRowid));
 }
 
@@ -584,6 +587,7 @@ export const revokeDevice = (id) => db.prepare("UPDATE admin_devices SET revoked
 // حساب بالرقم السري (بدون رمز SMS): الجلسة اللي بدون تحقق من الجوال ما تشوف إلا طلباتها هي
 addColumn("customers", "password_hash", "TEXT");
 addColumn("customer_sessions", "verified", "INTEGER NOT NULL DEFAULT 1");
+addColumn("stock_alerts", "lang", "TEXT");
 const rowToCustomer = (r) => r && { id: r.id, phone: r.phone, name: r.name, email: r.email, createdAt: r.created_at, lastLoginAt: r.last_login_at, hasPassword: Boolean(r.password_hash) };
 export const getCustomer = (id) => rowToCustomer(db.prepare("SELECT * FROM customers WHERE id = ?").get(id));
 export const getCustomerByPhone = (phone) => rowToCustomer(db.prepare("SELECT * FROM customers WHERE phone = ?").get(phone));
@@ -633,11 +637,11 @@ export const listAbandonedCarts = (olderThanMs) =>
     .map((r) => ({ id: r.id, name: r.name, phone: r.phone, items: JSON.parse(r.items), total: r.total, updatedAt: r.updated_at, remindedAt: r.reminded_at }));
 
 // ───────── نبّهني إذا توفّر ─────────
-export const addStockAlert = (productId, color, phone) =>
-  db.prepare("INSERT INTO stock_alerts (product_id, color, phone, created_at) VALUES (?, ?, ?, ?) ON CONFLICT(product_id, color, phone) DO UPDATE SET notified_at = NULL, created_at = excluded.created_at").run(productId, color ?? "", phone, now());
+export const addStockAlert = (productId, color, phone, lang = "ar") =>
+  db.prepare("INSERT INTO stock_alerts (product_id, color, phone, lang, created_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT(product_id, color, phone) DO UPDATE SET notified_at = NULL, created_at = excluded.created_at, lang = excluded.lang").run(productId, color ?? "", phone, lang === "en" ? "en" : "ar", now());
 export const listStockAlerts = ({ pending = true } = {}) =>
   db.prepare(`SELECT * FROM stock_alerts ${pending ? "WHERE notified_at IS NULL" : ""} ORDER BY id DESC LIMIT 500`).all()
-    .map((r) => ({ id: r.id, productId: r.product_id, color: r.color, phone: r.phone, createdAt: r.created_at, notifiedAt: r.notified_at }));
+    .map((r) => ({ id: r.id, productId: r.product_id, color: r.color, phone: r.phone, lang: r.lang === "en" ? "en" : "ar", createdAt: r.created_at, notifiedAt: r.notified_at }));
 export const markAlertNotified = (id) => db.prepare("UPDATE stock_alerts SET notified_at = ? WHERE id = ?").run(now(), id);
 export const deleteAlert = (id) => db.prepare("DELETE FROM stock_alerts WHERE id = ?").run(id);
 

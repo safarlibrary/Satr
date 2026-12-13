@@ -12,7 +12,7 @@ import { isSaudiMobile } from "../lib/validate";
 import { CreditCard } from "lucide-react";
 import { useStore } from "../lib/store";
 import { canPayOnline, payErrorText, startOnlinePayment } from "../lib/payOrder";
-import { loc, translate as t, colorName } from "../lib/i18n";
+import { loc, translate as t, colorName, itemName } from "../lib/i18n";
 
 const errorText = (e) => (e instanceof ApiError ? e.message : t("صار خطأ، جرّب مرة ثانية."));
 
@@ -377,7 +377,7 @@ function MyOrder({ order, phone, reviews, onReviewed }) {
               <div className="flex flex-wrap items-center justify-between gap-2 text-[15px]">
                 <span>
                   <a href={linkTo(`/product/${item.id}`)} className="text-ink font-bold">
-                    {item.name}
+                    {itemName(item)}
                   </a>
                   {item.color && ` (${colorName(item.color)})`} × {item.qty.toLocaleString(loc())}
                   {item.note && <span className="block text-[14px] text-ink-soft break-words">{t("ملاحظة:")} {item.note}</span>}

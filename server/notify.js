@@ -1,5 +1,7 @@
 import { addLog, getSettings, listStockAlerts, markAlertNotified } from "./db.js";
 import { formatSar } from "./util.js";
+import { L, orderLang } from "./i18n.js";
+import { COLOR_EN } from "../shared/catalog-en.js";
 import { getConfig, trackingUrl } from "./integrations/index.js";
 import * as email from "./integrations/email.js";
 import * as sms from "./integrations/sms.js";
@@ -79,7 +81,9 @@ function customerConfirmed(order) {
     cfg.templateCreated ? whatsapp.sendTemplate(cfg, order.customer.phone, cfg.templateCreated, [order.customer.name, order.number, formatSar(order.total)]) : null,
   );
   run("sms", "order.confirmed", (cfg) =>
-    sms.send(cfg, order.customer.phone, `هلا ${order.customer.name}، استلمنا طلبك ${order.number} بإجمالي ${formatSar(order.total)}. نبلغك أول ما ينشحن. ${storeLink("/track")}`.trim()),
+    sms.send(cfg, order.customer.phone, L(orderLang(order),
+      `هلا ${order.customer.name}، استلمنا طلبك ${order.number} بإجمالي ${formatSar(order.total)}. نبلغك أول ما ينشحن. ${storeLink("/track")}`,
+      `Hi ${order.customer.name}, we've received your order ${order.number}, total ${formatSar(order.total, "en")}. We'll let you know when it ships. ${storeLink("/track")}`).trim()),
   );
 }
 
@@ -109,14 +113,16 @@ export function orderStatusChanged(order, previous) {
       cfg.templateShipped ? whatsapp.sendTemplate(cfg, order.customer.phone, cfg.templateShipped, [order.customer.name, order.number, link || order.number]) : null,
     );
     run("sms", "order.shipped", (cfg) =>
-      sms.send(cfg, order.customer.phone, `طلبك ${order.number} انشحن 🚚${order.trackingNumber ? ` رقم الشحنة ${order.trackingNumber}` : ""} ${link}`.trim()),
+      sms.send(cfg, order.customer.phone, L(orderLang(order),
+        `طلبك ${order.number} انشحن 🚚${order.trackingNumber ? ` رقم الشحنة ${order.trackingNumber}` : ""} ${link}`,
+        `Your order ${order.number} has shipped 🚚${order.trackingNumber ? ` Tracking number ${order.trackingNumber}` : ""} ${link}`).trim()),
     );
   }
   if (order.status === "delivered") {
     run("whatsapp", "order.delivered", (cfg) =>
       cfg.templateDelivered ? whatsapp.sendTemplate(cfg, order.customer.phone, cfg.templateDelivered, [order.customer.name, order.number]) : null,
     );
-    run("sms", "order.delivered", (cfg) => sms.send(cfg, order.customer.phone, `طلبك ${order.number} وصل. شكرًا لك من سفر 💚`));
+    run("sms", "order.delivered", (cfg) => sms.send(cfg, order.customer.phone, L(orderLang(order), `طلبك ${order.number} وصل. شكرًا لك من سفر 💚`, `Your order ${order.number} has been delivered. Thank you for shopping with Safar 💚`)));
   }
 }
 
@@ -139,7 +145,10 @@ export function notifyBackInStock(before, after) {
   const link = getSettings().storeUrl ? ` ${getSettings().storeUrl.replace(/\/+$/, "")}/#/product/${encodeURIComponent(after.id)}` : "";
   for (const alert of alerts) {
     run("sms", "stock.back", async (cfg) => {
-      await sms.send(cfg, alert.phone, `«${after.name}»${alert.color ? ` (${alert.color})` : ""} رجع متوفر في ${getSettings().storeName}${link}`);
+      const en = alert.lang === "en";
+      await sms.send(cfg, alert.phone, en
+        ? `"${after.en?.name || after.name}"${alert.color ? ` (${COLOR_EN[alert.color] ?? alert.color})` : ""} is back in stock at ${getSettings().storeName}${link}`
+        : `«${after.name}»${alert.color ? ` (${alert.color})` : ""} رجع متوفر في ${getSettings().storeName}${link}`);
       markAlertNotified(alert.id);
     });
   }

@@ -1,4 +1,4 @@
-import { loc } from "../lib/i18n";
+import { getLang, loc } from "../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
 import { SleepingCat } from "../components/Cat";
@@ -7,7 +7,7 @@ import { Squiggle } from "../components/Decor";
 import { ProductCard } from "../components/ProductCard";
 import { useStore } from "../lib/store";
 import { useSeo } from "../lib/seo";
-import { SHOP_SEO, categorySeo } from "../../shared/seo";
+import { SHOP_SEO, SEO_EN, categorySeo } from "../../shared/seo";
 import { translate as t } from "../lib/i18n";
 
 export function ShopPage({ initialCategory: c }) {
@@ -15,7 +15,7 @@ export function ShopPage({ initialCategory: c }) {
   const [g, m] = useState(c);
   const shopSeo = useMemo(() => {
     const cat = o.find((x) => x.id === g);
-    return cat ? categorySeo(cat, r.filter((x) => x.category === cat.id)) : SHOP_SEO;
+    return cat ? categorySeo(cat, r.filter((x) => x.category === cat.id), getLang()) : getLang() === "en" ? SEO_EN.shop : SHOP_SEO;
   }, [g, o, r]);
   useSeo(shopSeo, { full: true });
   const [b, S] = useState("");

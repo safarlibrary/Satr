@@ -1,3 +1,4 @@
+import { reqLang } from "../i18n.js";
 import { createHash, randomBytes, randomInt } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
@@ -84,7 +85,7 @@ publicRouter.post(
       if (colors.length && (!line.color || !colors.includes(line.color))) fail(400, `اختر لون «${product.name}».`);
       if (!colors.length && line.color) fail(400, `«${product.name}» ما له ألوان.`);
       const note = String(line.note ?? "").replace(/\s+/g, " ").trim().slice(0, 240);
-      return { id: product.id, name: product.name, price: product.price, qty, color: line.color || undefined, ...(note && { note }) };
+      return { id: product.id, name: product.name, ...(product.en?.name && { nameEn: product.en.name }), price: product.price, qty, color: line.color || undefined, ...(note && { note }) };
     });
     const needed = new Map();
     for (const item of items) needed.set(item.id, (needed.get(item.id) ?? 0) + item.qty);
@@ -113,6 +114,7 @@ publicRouter.post(
       paymentProvider: payment === "cod" ? null : payment === "tabby" ? "tabby" : onlineProvider(),
       customer,
       items,
+      lang: reqLang(req),
       customerId: currentCustomer(req)?.id ?? null,
       claimHash: currentCustomer(req) ? null : createHash("sha256").update(claimToken).digest("hex"),
       note: typeof body.note === "string" ? body.note.trim().slice(0, 500) : "",

@@ -1,3 +1,4 @@
+import { L, reqLang } from "../i18n.js";
 import { createHash, randomBytes, randomInt, scrypt as scryptCb, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { Router } from "express";
@@ -45,7 +46,7 @@ customerRouter.post(
     saveOtp(phone, sha256(`${phone}:${code}`), OTP_TTL);
     if (smsConfig.active) {
       try {
-        await sms.send(smsConfig.values, phone, `رمز الدخول لمتجر ${getSettings().storeName}: ${code}\nلا تشاركه مع أحد.`);
+        await sms.send(smsConfig.values, phone, L(reqLang(req), `رمز الدخول لمتجر ${getSettings().storeName}: ${code}\nلا تشاركه مع أحد.`, `Your ${getSettings().storeName} login code: ${code}\nDon't share it with anyone.`));
       } catch (error) {
         console.error(`[otp] ${error.message}`);
         fail(502, "ما قدرنا نرسل الرسالة، جرّب بعد شوي");
@@ -207,7 +208,7 @@ customerRouter.post("/stock-alerts", rateLimit("alerts", 20, 60 * 60 * 1000), (r
   if (!isSaudiMobile(req.body?.phone)) fail(400, "رقم الجوال مو صحيح، اكتبه مثل 0536689919");
   const color = String(req.body?.color ?? "");
   if (color && !(product.colors ?? []).includes(color)) fail(400, "اللون غير موجود");
-  addStockAlert(product.id, color, normalizePhone(req.body.phone));
+  addStockAlert(product.id, color, normalizePhone(req.body.phone), reqLang(req));
   res.json({ ok: true });
 });
 

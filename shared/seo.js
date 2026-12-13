@@ -50,6 +50,32 @@ const CATEGORY_SEO = {
   },
 };
 
+// النسخة الإنجليزية (تستخدمها الواجهة عند اختيار English)
+export const SEO_EN = {
+  home: {
+    title: "Safar | Online stationery and library: school bags, pens, notebooks and free PDF tools",
+    description:
+      "Safar is an online stationery and bookstore: backpacks and tote bags, gel pens and highlighters, notebooks, sticky notes and calendars, plus printing, copying and binding. Free student tools: compress and merge PDFs, convert Word to PDF, and turn images into SVG.",
+  },
+  print: {
+    title: "Online printing, copying and binding with delivery in Riyadh | Safar",
+    description:
+      "Order printing, copying and binding for your files, papers and books from Safar: black and white or colour, A4, A3 and A5, single or double sided, spiral or thermal binding and lamination. Send the file on WhatsApp and we'll reply with the price. Delivery within Riyadh.",
+  },
+  shop: {
+    title: "Shop stationery and school supplies online: bags, pens and notebooks | Safar",
+    description: "All of Safar's products in one place: school backpacks, tote bags, gel pens and highlighters, notebooks, sticky notes, dividers and desk calendars.",
+  },
+  categories: {
+    notebooks: { title: "School, university and note notebooks", lead: "Spiral, lined and grid notebooks and notepads for school and university" },
+    pens: { title: "Gel pens, highlighters and coloured pens", lead: "Cute gel pens in many colours and shapes, 10-colour pens and pastel highlighters" },
+    sticky: { title: "Sticky notes, memo pads and dividers", lead: "Sticky notes, pull-out pads, dividers and flags for studying and organising books" },
+    bags: { title: "School backpacks for boys and girls", lead: "School backpacks in a range of colours and designs for primary, intermediate, secondary and university" },
+    totes: { title: "Canvas and velvet tote bags for university and school", lead: "Canvas, velvet and fleece tote bags — light, with room for notebooks and a laptop" },
+    office: { title: "Desk calendars and office supplies", lead: "Desk calendars and organising tools for the office and for studying" },
+  },
+};
+
 const clip = (s, n) => {
   const t = String(s ?? "").replace(/\s+/g, " ").trim();
   return t.length <= n ? t : `${t.slice(0, n - 1).replace(/[\s،.]+\S*$/, "")}…`;
@@ -58,7 +84,13 @@ const clip = (s, n) => {
 export const categoryPath = (id) => `/shop/${encodeURIComponent(id)}`;
 export const productPath = (id) => `/product/${encodeURIComponent(id)}`;
 
-export function categorySeo(category, products = []) {
+export function categorySeo(category, products = [], lang = "ar") {
+  if (lang === "en") {
+    const e = SEO_EN.categories[category.id];
+    const names = products.slice(0, 3).map((p) => p.name);
+    const lead = e?.lead ?? `Shop ${category.name} from Safar`;
+    return { title: `${e?.title ?? category.name} | Safar`, description: clip(`${lead}.${names.length ? ` Including: ${names.join(", ")}.` : ""} Delivered to your door.`, 160) };
+  }
   const extra = CATEGORY_SEO[category.id];
   const names = products.slice(0, 3).map((p) => p.name);
   const lead = extra?.lead ?? `تسوّق ${category.name} من سفر`;
@@ -68,7 +100,14 @@ export function categorySeo(category, products = []) {
   };
 }
 
-export function productSeo(product, category, storeName = "سفر") {
+export function productSeo(product, category, storeName = "سفر", lang = "ar") {
+  if (lang === "en") {
+    const price = Number(product.price);
+    const priceText = Number.isFinite(price) ? ` for ${price} SAR` : "";
+    const parts = [product.description, ...(product.details ?? []).slice(0, 4)].filter(Boolean);
+    const colors = product.colors?.length ? `Colours: ${product.colors.slice(0, 6).join(", ")}.` : "";
+    return { title: `${product.name}${priceText} | ${category?.name ? `${category.name} | ` : ""}Safar`, description: clip(`${parts.join(", ")}. ${colors} Order online from Safar and get it delivered to your door.`, 160) };
+  }
   const price = Number(product.price);
   const priceText = Number.isFinite(price) ? ` بسعر ${price} ر.س` : "";
   const parts = [product.description, ...(product.details ?? []).slice(0, 4)].filter(Boolean);

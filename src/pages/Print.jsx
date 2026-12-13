@@ -6,8 +6,8 @@ import { MapPicker } from "../components/MapPicker";
 import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
 import { useSeo } from "../lib/seo";
-import { PRINT_SEO } from "../../shared/seo";
-import { loc, translate as t } from "../lib/i18n";
+import { PRINT_SEO, SEO_EN } from "../../shared/seo";
+import { getLang, loc, translate as t } from "../lib/i18n";
 
 // صفحة «نسخ وطباعة»: العميل يضغط ويعبّي خانات، وتتولّد رسالة واتساب جاهزة. الملفات والكتب (الشي الثقيل) تنرسل بالواتساب مباشرة.
 const parse = (text) =>
@@ -74,7 +74,7 @@ function Chips({ label, options, value, onChange }) {
 }
 
 export function PrintPage() {
-  useSeo(PRINT_SEO, { full: true });
+  useSeo(getLang() === "en" ? SEO_EN.print : PRINT_SEO, { full: true });
   const { store, shipping } = useStore();
   const services = parse(store.printServices);
   const number = String(store.supportWhatsapp ?? "").replace(/\D/g, "").replace(/^05/, "9665");
