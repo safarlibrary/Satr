@@ -13,6 +13,7 @@ import { AdminStats } from "./AdminStats";
 import { AdminUsage } from "./AdminUsage";
 import { AdminVisitors } from "./AdminVisitors";
 import { AdminBehavior } from "./AdminBehavior";
+import { AdminSecurity } from "./AdminSecurity";
 import { AdminPayRequests } from "./AdminPayRequests";
 import { AdminCustomers } from "./AdminCustomers";
 import { AdminAlerts, AdminCarts, AdminReviews } from "./AdminFollowUps";
@@ -204,6 +205,7 @@ function AdminDashboard({ token: c, onSignOut: r }) {
           ["visitors", "الزوار"],
           ["behavior", "سلوك العملاء"],
           ["usage", "استهلاك البيانات"],
+          ["security", "الأمان"],
           ["products", "المنتجات"],
           ["customers", "العملاء والرسائل"],
           ["carts", "السلات المتروكة"],
@@ -235,6 +237,7 @@ function AdminDashboard({ token: c, onSignOut: r }) {
         {o === "visitors" && <AdminVisitors token={c} />}
         {o === "behavior" && <AdminBehavior token={c} />}
         {o === "usage" && <AdminUsage token={c} />}
+        {o === "security" && <AdminSecurity token={c} />}
         {o === "products" && <AdminProducts token={c} />}
         {o === "customers" && <AdminCustomers token={c} />}
         {o === "carts" && <AdminCarts token={c} />}

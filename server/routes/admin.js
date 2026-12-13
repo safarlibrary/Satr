@@ -14,6 +14,7 @@ import { notifyBackInStock, orderPaid, orderStatusChanged } from "../notify.js";
 import { invoicePage, PLACEHOLDERS, renderTemplate, sendEmail } from "../messages.js";
 import * as sms from "../integrations/sms.js";
 import { getConfig } from "../integrations/index.js";
+import { securityEvent, securityReport } from "../security.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit, safeEqual } from "../util.js";
 import { request } from "../integrations/http.js";
 import { clearLoginFails, hashPassword } from "./customer.js";
@@ -37,9 +38,13 @@ function describeDevice(ua = "") {
 // تقدر تلغي أي جهاز من الإعدادات ← الأجهزة.
 adminRouter.post("/login", rateLimit("admin-login", 10, 15 * 60 * 1000), (req, res) => {
   const token = String(req.body?.token ?? "");
-  if (!token || !safeEqual(token, ENV.adminToken)) return res.status(401).json({ error: "التوكن غلط" });
+  if (!token || !safeEqual(token, ENV.adminToken)) {
+    securityEvent("admin_login_fail", req.ip, "توكن خاطئ");
+    return res.status(401).json({ error: "التوكن غلط" });
+  }
   const deviceToken = randomBytes(32).toString("base64url");
   insertDevice(sha256(deviceToken), describeDevice(req.get("user-agent")));
+  securityEvent("admin_login_ok", req.ip, describeDevice(req.get("user-agent")));
   res.json({ deviceToken });
 });
 
@@ -73,9 +78,13 @@ adminRouter.post(
     const email = String(info?.email ?? "").toLowerCase();
     const issuerOk = ["accounts.google.com", "https://accounts.google.com"].includes(info?.iss);
     if (info?.aud !== g.clientId || !issuerOk || String(info?.email_verified) !== "true" || Number(info?.exp) * 1000 < Date.now()) fail(401, "ما قدرنا نتحقق من حساب Google");
-    if (!g.emails.includes(email)) fail(403, "هذا الحساب غير مسموح له بدخول اللوحة");
+    if (!g.emails.includes(email)) {
+      securityEvent("admin_login_fail", req.ip, "حساب Google غير مسموح");
+      fail(403, "هذا الحساب غير مسموح له بدخول اللوحة");
+    }
     const deviceToken = randomBytes(32).toString("base64url");
     insertDevice(sha256(deviceToken), `${describeDevice(req.get("user-agent"))} · Google`);
+    securityEvent("admin_login_ok", req.ip, `${describeDevice(req.get("user-agent"))} · Google`);
     res.json({ deviceToken });
   }),
 );
@@ -85,7 +94,10 @@ adminRouter.use(rateLimit("admin", 300, 5 * 60 * 1000), (req, res, next) => {
   const token = (req.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (token && safeEqual(token, ENV.adminToken)) return next();
   const device = token ? findDevice(sha256(token)) : null;
-  if (!device) return res.status(401).json({ error: "انتهت صلاحية الدخول من هذا الجهاز، ادخل بالتوكن من جديد" });
+  if (!device) {
+    if (token) securityEvent("admin_bad_token", req.ip, req.path.slice(0, 80));
+    return res.status(401).json({ error: "انتهت صلاحية الدخول من هذا الجهاز، ادخل بالتوكن من جديد" });
+  }
   req.device = device;
   next();
 });
@@ -460,6 +472,7 @@ adminRouter.delete("/pay-requests/:id", (req, res) => {
   res.json({ ok: true });
 });
 
+adminRouter.get("/security", (req, res) => res.json(securityReport(req.query.days)));
 adminRouter.get("/usage", (req, res) => res.json(usageReport()));
 
 adminRouter.get("/visitors", (req, res) => res.json(visitorStats(req.query.days)));

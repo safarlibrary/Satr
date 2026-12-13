@@ -95,6 +95,7 @@ export function staticApi(c, r) {
     if (o === "GET") return { requests: [], onlineAvailable: false };
     m(501, "روابط الدفع تحتاج السيرفر الحقيقي (النسخة التجريبية ما تحفظها).");
   }
+  if (o === "GET" && g === "/api/admin/security") return { preview: true, days: 7, kinds: {}, byKind: [], topIps: [], recent: [] };
   if (o === "GET" && g === "/api/admin/usage") {
     b();
     return { month: "", monthOut: 0, monthIn: 0, monthRequests: 0, projectedOut: 0, daysLeft: 0, daily: [], storage: { db: 0, uploads: 0, disk: null }, since: null, preview: true };

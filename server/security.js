@@ -1,0 +1,87 @@
+import { db } from "./db.js";
+
+// مراقب الأمان: يسجّل المحاولات المشبوهة (تخمين التوكن، فحص المسارات، ضغط الطلبات) وينبّه المالك عند التكرار.
+// ما يحظر أحدًا تلقائيًا: كثير من الجوالات في السعودية تشترك بنفس الـIP، والحظر الآلي قد يمنع عملاء حقيقيين.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS security_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    ip TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT ''
+  );
+  CREATE INDEX IF NOT EXISTS security_events_at ON security_events (at);
+`);
+
+export const KINDS = {
+  admin_login_fail: "محاولة دخول فاشلة للوحة",
+  admin_login_ok: "دخول ناجح للوحة",
+  admin_bad_token: "مفتاح إدارة غير صالح",
+  scan: "فحص مسارات مشبوهة",
+  rate_limited: "تجاوز حد الطلبات",
+  track_fail: "تخمين رقم طلب",
+};
+
+// عند تكرار النوع من نفس الـIP خلال المدة نرسل تنبيه (مرة كل ساعة لنفس النوع والـIP)
+const RULES = {
+  admin_login_fail: { count: 5, windowMs: 15 * 60_000, text: "محاولات كثيرة فاشلة لدخول لوحة التحكم" },
+  admin_bad_token: { count: 10, windowMs: 15 * 60_000, text: "طلبات للوحة بمفتاح غير صالح" },
+  scan: { count: 8, windowMs: 10 * 60_000, text: "فحص مسارات مشبوهة (ملفات سرية، ووردبريس...)" },
+  rate_limited: { count: 30, windowMs: 10 * 60_000, text: "ضغط طلبات كبير" },
+  track_fail: { count: 15, windowMs: 30 * 60_000, text: "تخمين أرقام طلبات" },
+};
+const COOLDOWN = 60 * 60_000;
+const alerted = new Map();
+let notifier = null;
+export const setSecurityNotifier = (fn) => {
+  notifier = fn;
+};
+
+const insert = db.prepare("INSERT INTO security_events (at, kind, ip, detail) VALUES (?, ?, ?, ?)");
+const countRecent = db.prepare("SELECT COUNT(*) AS n FROM security_events WHERE kind = ? AND ip = ? AND at > ?");
+
+export function securityEvent(kind, ip, detail = "") {
+  try {
+    const now = Date.now();
+    const where = String(ip || "unknown").slice(0, 64);
+    insert.run(now, kind, where, String(detail).replace(/[\r\n]+/g, " ").slice(0, 200));
+    if (kind === "admin_login_ok") return notifier?.(`🔐 دخول جديد للوحة التحكم\n${detail}\nIP: ${where}\nإذا ما كنت أنت: الإعدادات ← الأجهزة ← ألغِ الجهاز، وغيّر ADMIN_TOKEN.`);
+    const rule = RULES[kind];
+    if (!rule) return;
+    const { n } = countRecent.get(kind, where, now - rule.windowMs);
+    const key = `${kind}:${where}`;
+    if (n >= rule.count && (alerted.get(key) ?? 0) < now - COOLDOWN) {
+      alerted.set(key, now);
+      notifier?.(`🚨 ${rule.text}\n${n} مرة خلال ${Math.round(rule.windowMs / 60000)} دقيقة\nIP: ${where}\nالتفاصيل: لوحة التحكم ← الأمان`);
+    }
+  } catch (error) {
+    console.error(`[security] ${error.message}`);
+  }
+}
+
+// مسارات يفحصها الروبوتات عادة. موقعنا ما فيها شي منها، فأي طلب لها مشبوه.
+const SCAN = /(^|\/)(\.env|\.git|\.svn|\.ds_store|wp-(admin|login|content|includes)|wordpress|xmlrpc\.php|phpmyadmin|pma|adminer|cgi-bin|vendor\/phpunit|actuator|config\.(php|json|yml)|backup\.(sql|zip)|id_rsa)|\.\.\/|%2e%2e|\bunion\b.+\bselect\b|<script|etc\/passwd/i;
+export function securityScan(req, res, next) {
+  let target = req.originalUrl;
+  try {
+    target = decodeURIComponent(target);
+  } catch {}
+  if (SCAN.test(target) && !target.startsWith("/.well-known/")) {
+    securityEvent("scan", req.ip, `${req.method} ${req.originalUrl.slice(0, 120)}`);
+    return res.status(404).type("text/plain").send("Not found");
+  }
+  next();
+}
+
+export function securityReport(days = 7) {
+  const since = Date.now() - Math.min(30, Math.max(1, Number(days) || 7)) * 86_400_000;
+  const byKind = db.prepare("SELECT kind, COUNT(*) AS n, COUNT(DISTINCT ip) AS ips FROM security_events WHERE at > ? GROUP BY kind").all(since);
+  const topIps = db.prepare("SELECT ip, COUNT(*) AS n, GROUP_CONCAT(DISTINCT kind) AS kinds, MAX(at) AS last FROM security_events WHERE at > ? AND kind != 'admin_login_ok' GROUP BY ip ORDER BY n DESC LIMIT 10").all(since);
+  const recent = db.prepare("SELECT at, kind, ip, detail FROM security_events WHERE at > ? ORDER BY id DESC LIMIT 100").all(since);
+  return { days: Math.round((Date.now() - since) / 86_400_000), kinds: KINDS, byKind, topIps, recent };
+}
+
+// نحذف السجلات الأقدم من ٣٠ يوم
+const prune = () => db.prepare("DELETE FROM security_events WHERE at < ?").run(Date.now() - 30 * 86_400_000);
+prune();
+setInterval(prune, 6 * 3_600_000).unref();

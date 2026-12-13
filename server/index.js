@@ -4,7 +4,9 @@ import express from "express";
 import { ROOT, ENV } from "./env.js";
 import { UPLOADS_DIR } from "./db.js";
 import { getConfig } from "./integrations/index.js";
-import { HttpError } from "./util.js";
+import { HttpError, setRateLimitHook } from "./util.js";
+import { securityEvent, securityScan, setSecurityNotifier } from "./security.js";
+import { securityAlert } from "./notify.js";
 import { adminRouter } from "./routes/admin.js";
 import { feedRouter } from "./routes/feed.js";
 import { paymentsRouter } from "./routes/payments.js";
@@ -38,6 +40,9 @@ const app = express();
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(trafficCounter);
+setSecurityNotifier(securityAlert);
+setRateLimitHook((name, req) => securityEvent("rate_limited", req.ip, name));
+app.use(securityScan);
 // رؤوس حماية: منع تضمين الموقع في إطار من مواقع ثانية (سرقة النقرات)، ونسمح لموقعنا بس (معاينة خريطة النقرات)، ومنع الـ plugins وتغيير base، وتحديد الميزات المسموحة
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");

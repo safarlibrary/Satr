@@ -161,3 +161,9 @@ export function customerProblem(p) {
   run("telegram", "customer.problem", (cfg) => telegram.send(cfg, text));
   ownerEmail("customer.problem", (send) => send({ subject: `مشكلة في الموقع: ${PROBLEM_NAMES[p.kind] ?? p.kind}`, text }));
 }
+
+// تنبيه أمني للمالك (تيليجرام + إيميل). المحتوى عربي دايمًا.
+export function securityAlert(text) {
+  run("telegram", "security.alert", (cfg) => telegram.send(cfg, text));
+  ownerEmail("security.alert", (send) => send({ subject: "تنبيه أمني — سفر", text }));
+}

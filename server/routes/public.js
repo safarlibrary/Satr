@@ -9,6 +9,7 @@ import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
 import { customerProblem, orderCreated, schoolListCreated } from "../notify.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
+import { securityEvent } from "../security.js";
 import { isBot, recordEvents, recordVisit } from "../analytics.js";
 import { DELIVERY, MIN_ORDER_TOTAL, isRiyadh } from "../../shared/delivery.js";
 import { round2, vatAmount } from "../../shared/tax.js";
@@ -160,7 +161,10 @@ publicRouter.post(
 publicRouter.post("/orders/track", rateLimit("track", 30, 10 * 60 * 1000), (req, res) => {
   const { number, phone } = req.body ?? {};
   const order = getOrderByNumber(String(number ?? "").trim().toUpperCase());
-  if (!order || order.customer.phone !== normalizePhone(phone)) fail(404, "ما لقينا طلب بهذا الرقم والجوال");
+  if (!order || order.customer.phone !== normalizePhone(phone)) {
+    securityEvent("track_fail", req.ip);
+    fail(404, "ما لقينا طلب بهذا الرقم والجوال");
+  }
   res.json({
     number: order.number,
     customerName: order.customer.name,

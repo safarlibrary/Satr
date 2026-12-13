@@ -46,6 +46,10 @@ export const EXTENSIONS = {
 
 // حد بسيط لعدد الطلبات من نفس الجهاز، عشان ما ينضرب الموقع بطلبات وهمية
 const buckets = new Map();
+let onLimited = null;
+export const setRateLimitHook = (fn) => {
+  onLimited = fn;
+};
 export function rateLimit(name, max, windowMs) {
   return (req, res, next) => {
     const key = `${name}:${req.ip}`;
@@ -55,7 +59,10 @@ export function rateLimit(name, max, windowMs) {
       buckets.set(key, { count: 1, reset: now + windowMs });
       return next();
     }
-    if (bucket.count >= max) return res.status(429).json({ error: "طلبات كثيرة، انتظر شوي وجرّب مرة ثانية." });
+    if (bucket.count >= max) {
+      onLimited?.(name, req);
+      return res.status(429).json({ error: "طلبات كثيرة، انتظر شوي وجرّب مرة ثانية." });
+    }
     bucket.count += 1;
     next();
   };
