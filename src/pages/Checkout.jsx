@@ -438,6 +438,7 @@ export function CheckoutPage() {
             <dd className="m-0 text-end">{formatPrice(r)}</dd>
             <dt>{t("التوصيل")}</dt>
             <dd className="m-0 text-end">{C ? formatPrice(C) : t("مجاني")}</dd>
+            {m.city && <dd className="m-0 col-span-2 text-[14px] text-ink-soft">{t(outside ? DELIVERY.other : DELIVERY.riyadh)}</dd>}
             {vat > 0 && (
               <>
                 <dt>{t("ضريبة القيمة المضافة ({r}٪)", { r: vatRate.toLocaleString(loc()) })}</dt>

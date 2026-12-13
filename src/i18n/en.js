@@ -238,7 +238,7 @@ export const EN = {
   "أضف ملاحظة (اختياري)": "Add a note (optional)",
   "مثلًا: تغليف هدية، أو وقت مناسب للتوصيل…": "e.g. gift wrapping, or a convenient delivery time…",
   "داخل الرياض: توصيل خلال ٢٤ ساعة وبحد أقصى ٤٨ ساعة، واستلام عند الباب.": "Within Riyadh: delivery within 24 hours, 48 at most, handed to you at the door.",
-  "خارج الرياض: شحن، والدفع إلكتروني فقط.": "Outside Riyadh: shipping, with online payment only.",
+  "خارج الرياض: شحن خلال ٣ إلى ٧ أيام، والدفع إلكتروني فقط.": "Outside Riyadh: shipping within 3 to 7 days, with online payment only.",
   "الدفع عند الاستلام داخل الرياض فقط. اختر الدفع الإلكتروني.": "Cash on delivery is available in Riyadh only. Please choose online payment.",
   "طريقة الدفع": "Payment method",
   "الدفع عند الاستلام": "Cash on delivery",

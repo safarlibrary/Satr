@@ -1,7 +1,7 @@
 import { colorName, getLang } from "../lib/i18n";
 import { loc } from "../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
-import { ArrowRight, Truck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { CatalogState } from "../components/CatalogState";
 import { ProductCard } from "../components/ProductCard";
 import { QtyStepper } from "../components/QtyStepper";
@@ -25,7 +25,6 @@ export function ProductPage({ id: c }) {
     add: f,
     setPanel: g,
     catalog: m,
-    shipping,
     ratings,
     store,
   } = useStore();
@@ -134,9 +133,9 @@ export function ProductPage({ id: c }) {
                 : t("كل لون تختاره بـ {v0}", { v0: formatPrice(E.price) })}
             </p>
           )}
-          {cq && qtyTotal > 0 && (
-            <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
-              {t("{v0} × {v1} للحبة", { v0: qtyTotal.toLocaleString(loc()), v1: formatPrice(E.price) })}
+          {cq && (
+            <p className={`mt-1 mb-0 text-[15px] text-ink-soft min-h-[24px] ${qtyTotal > 0 ? "" : "invisible"}`} aria-live="polite">
+              {t("{v0} × {v1} للحبة", { v0: Math.max(1, qtyTotal).toLocaleString(loc()), v1: formatPrice(E.price) })}
             </p>
           )}
           {!multi && !cq && b > 1 && (
@@ -285,19 +284,6 @@ export function ProductPage({ id: c }) {
           {(E.stock <= 0 || z.some((w) => !inStock(w))) && (
             <NotifyMe product={E} soldOut={E.stock <= 0 ? [] : z.filter((w) => !inStock(w))} />
           )}
-          <ul className="mt-8 p-0 list-none grid gap-3 text-[15px]">
-            <li className="flex items-center gap-3">
-              <Truck
-                size={22}
-                className="text-leaf shrink-0"
-                aria-hidden="true"
-              />
-              {t("الرياض: توصيل خلال ٢٤ ساعة (٤٨ كحد أقصى) واستلام عند الباب")}
-              {shipping.fee > 0
-                ? t("، ومجاني فوق {v0} ر.س.", { v0: shipping.freeMin.toLocaleString(loc()) })
-                : t("، ومجاني لكل الطلبات.")}
-            </li>
-          </ul>
         </div>
       </div>
       {C.length > 0 && (

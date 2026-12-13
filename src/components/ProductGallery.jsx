@@ -63,7 +63,9 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
     if (!el) return;
     const n = Math.max(0, Math.min(slides.length - 1, i));
     // الاتجاه من اليمين لليسار: نستخدم موقع العنصر نفسه
-    el.children[n]?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "nearest", inline: "start" });
+    // نحرّك الشريط نفسه أفقيًا فقط (scrollIntoView كان يرفع الصفحة كلها لفوق)
+    const child = el.children[n];
+    if (child) el.scrollBy({ left: child.getBoundingClientRect().left - el.getBoundingClientRect().left, behavior: smooth ? "smooth" : "auto" });
   };
 
   const onScroll = () => {

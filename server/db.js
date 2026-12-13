@@ -278,6 +278,17 @@ for (const id of ["notebook-spiral-a5-60","notebook-hardcover-a4-60","notebook-h
   }
 }
 
+// الفاصل « · » بجنب الأرقام العربية كان يبان كصفر زيادة (٦٠ تبان ٦٠٠): نبدّله بفاصلة في أسماء الدفاتر، لو الاسم ما زال القديم.
+for (const id of ["notebook-spiral-blue", "notebook-spiral-a5-60", "notebook-hardcover-a4-60", "notebook-hardcover-a4-80"]) {
+  const row = db.prepare("SELECT data FROM products WHERE id = ?").get(id);
+  const seed = SEED_PRODUCTS.find((p) => p.id === id);
+  const data = row && JSON.parse(row.data);
+  if (data && seed && data.name.includes(" · ")) {
+    data.name = seed.name;
+    db.prepare("UPDATE products SET data = ? WHERE id = ?").run(JSON.stringify(data), id);
+  }
+}
+
 for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky", "highlighter-pastel-set"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });

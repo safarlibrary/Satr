@@ -548,7 +548,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "notebook-spiral-blue",
-    name: "دفتر سلك بريما A5 · ٨٠ ورقة",
+    name: "دفتر سلك بريما A5، ٨٠ ورقة",
     category: "notebooks",
     price: 12,
     art: "notebook",
@@ -570,7 +570,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "notebook-spiral-a5-60",
-    name: "دفتر سلك بريما A5 · ٦٠ ورقة",
+    name: "دفتر سلك بريما A5، ٦٠ ورقة",
     category: "notebooks",
     price: 10,
     art: "notebook",
@@ -592,7 +592,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "notebook-hardcover-a4-60",
-    name: "دفتر مجلّد أبيض A4 · ٦٠ ورقة (دزينة ١٠ دفاتر)",
+    name: "دفتر مجلّد أبيض A4، ٦٠ ورقة (دزينة ١٠ دفاتر)",
     category: "notebooks",
     price: 22,
     art: "notebook",
@@ -606,7 +606,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "notebook-hardcover-a4-80",
-    name: "دفتر مجلّد أبيض A4 · ٨٠ ورقة (دزينة ١٠ دفاتر)",
+    name: "دفتر مجلّد أبيض A4، ٨٠ ورقة (دزينة ١٠ دفاتر)",
     category: "notebooks",
     price: 25,
     art: "notebook",
