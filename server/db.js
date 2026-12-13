@@ -262,7 +262,7 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
 }
 
 // منتجات أضيفت بعد التشغيل الأول: نضيف الناقص منها لقاعدة موجودة (ما نلمس اللي موجود).
-for (const id of ["notebook-spiral-a5-60","notebook-hardcover-a4-60","notebook-hardcover-a4-80","notebook-divider-b5","notebook-divider-a4","notebook-clear-a6","notebook-college-a6"]) {
+for (const id of ["notebook-spiral-a5-60","notebook-hardcover-a4-60","notebook-hardcover-a4-80","notebook-divider-b5","notebook-divider-a4","notebook-clear-a6","notebook-college-a6","pen-uniball-eye-micro","pen-prima-ball","pen-prima-6set","pen-topball-857","pen-zoro-fineliner-10","pen-betterfine-6","pen-zoro-fineliner-12","pen-sarasa-clip-10","pen-correction","pencil-zoro-nonsharpening-12","marker-maxiflo-4","marker-roco-4","marker-maxpoint-6","math-set-roco","calc-casio-ds1jt","calc-prima-scientific","sticky-cube","sticky-popup-dispenser","scissors-zoro","lunchbox-be-wise","lunchbox-hello-friends"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });
 }
