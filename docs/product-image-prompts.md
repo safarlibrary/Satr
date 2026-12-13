@@ -403,6 +403,26 @@ Image 3: The small bear-shaped lunch box with spoon, copy the colours and the be
 ```
 
 
+## ١٦) دفتر مجلد بريما (درزن ١٠ حبات)
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 2 are done, each as a separate square image. The attached reference photo is the source of truth: copy the cover exactly (white linen-textured cover, ornate black scroll border with flourishes at the corners and the middle of each side, a small "PRIMA" logo box at the top centre, and a ruled label box near the bottom with "NAME", "CLASS" and "SUBJECT" lines). Do not change, add or remove any printed element, and do not invent other text.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so it fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour, cream #F4EBDD, no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label: a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: A single closed hardcover notebook standing upright, front cover facing the camera, very slightly turned to show a thin spine on the left, exactly like the reference. Size label "A4".
+Image 2: A neat pack of ten identical notebooks of the same design, stacked flat in a tidy pile with the top notebook's cover facing the camera, tied with a plain kraft paper band around the middle. Three-quarter view from slightly above. Size label "x10".
+```
+
+
 ## ملاحظات
 - قلم الـ١٠ ألوان بالشخصيات ما له برومبت: شخصياته علامات تجارية وChatGPT بيغيّرها أو يرفض، وصورتك الحالية مناسبة.
 - لما تخلص أرسل الصور كلها، وأنا أحطها في أماكنها.
