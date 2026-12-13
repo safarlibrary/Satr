@@ -163,7 +163,7 @@ export function customerProblem(p) {
 }
 
 // تنبيه أمني للمالك (تيليجرام + إيميل). المحتوى عربي دايمًا.
-export function securityAlert(text) {
+export function securityAlert(text, subject = "تنبيه أمني — سفر") {
   run("telegram", "security.alert", (cfg) => telegram.send(cfg, text));
-  ownerEmail("security.alert", (send) => send({ subject: "تنبيه أمني — سفر", text }));
+  ownerEmail("security.alert", (send) => send({ subject, text }));
 }
