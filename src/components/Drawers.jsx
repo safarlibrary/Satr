@@ -66,7 +66,7 @@ export function MenuDrawer({ route: c }) {
                   aria-current={m ? "page" : undefined}
                   className="flex items-center justify-between min-h-12 text-[18px] font-bold text-ink no-underline"
                 >
-                  {g.label}
+                  {t(g.label)}
                   {m && (
                     <Squiggle
                       className="w-16 h-3"
