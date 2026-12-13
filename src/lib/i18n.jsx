@@ -3,14 +3,28 @@ import { EN, SERVER_PATTERNS } from "../i18n/en";
 import { CATEGORY_EN, COLOR_EN, PRODUCT_EN } from "../../shared/catalog-en.js";
 
 // لغة الموقع للعميل: عربي (الافتراضي) أو إنجليزي. لوحة التحكم تبقى عربي دايمًا.
+import { STATIC_PREVIEW, isEnPrefixed, isRealPath, stripEn, withEn } from "./langpath";
+
 const KEY = "satr-lang";
 let current = "ar";
 
+// لغة الصفحات المفهرسة من الرابط: /en/... إنجليزي، و/shop أو /product/... عربي. غيرها من اللغة المحفوظة.
+const pathLang = () => {
+  if (STATIC_PREVIEW) return null;
+  const p = window.location.pathname.replace(/\/+$/, "") || "/";
+  if (isEnPrefixed(p)) return "en";
+  return isRealPath(p) ? "ar" : null;
+};
 const read = () => {
+  const fromPath = pathLang();
   try {
+    if (fromPath) {
+      localStorage.setItem(KEY, fromPath);
+      return fromPath;
+    }
     return localStorage.getItem(KEY) === "en" ? "en" : "ar";
   } catch {
-    return "ar";
+    return fromPath ?? "ar";
   }
 };
 
@@ -46,7 +60,11 @@ export function LangProvider({ children }) {
   const [pref, setPref] = useState(read);
   const [admin, setAdmin] = useState(() => /^#?\/?admin/.test(window.location.hash.replace(/^#/, "").replace(/^\//, "")) || window.location.pathname.startsWith("/admin"));
   useEffect(() => {
-    const on = () => setAdmin(/^#?\/?admin/.test(window.location.hash.replace(/^#\/?/, "")) || window.location.pathname.startsWith("/admin"));
+    const on = () => {
+      const fromPath = pathLang();
+      if (fromPath) setPref(fromPath);
+      setAdmin(/^#?\/?admin/.test(window.location.hash.replace(/^#\/?/, "")) || window.location.pathname.startsWith("/admin"));
+    };
     window.addEventListener("hashchange", on);
     window.addEventListener("popstate", on);
     return () => {
@@ -56,6 +74,15 @@ export function LangProvider({ children }) {
   }, []);
   const lang = admin ? "ar" : pref;
   current = lang;
+  // الرئيسية وهو مفضّل الإنجليزي: ننقله لنسخة /en
+  useEffect(() => {
+    if (STATIC_PREVIEW || lang !== "en") return;
+    const { pathname, search, hash } = window.location;
+    const p = pathname.replace(/\/+$/, "") || "/";
+    const homeOnly = p === "/" && (!hash || hash === "#" || hash === "#/");
+    if (homeOnly) window.history.replaceState(null, "", withEn(p) + search);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
@@ -67,6 +94,13 @@ export function LangProvider({ children }) {
         try {
           localStorage.setItem(KEY, l);
         } catch {}
+        // الصفحات المفهرسة: نبدّل الرابط بين /xxx و /en/xxx بدون ما يتغير المحتوى
+        if (!STATIC_PREVIEW) {
+          const { pathname, search, hash } = window.location;
+          const p = stripEn(pathname.replace(/\/+$/, "") || "/");
+          const homeOnly = p === "/" && (!hash || hash === "#" || hash === "#/");
+          if (isRealPath(p) || homeOnly || isEnPrefixed(pathname)) window.history.replaceState(null, "", (l === "en" ? withEn(p) : p) + search);
+        }
         setPref(l);
       },
       t: (ar, vars) => translate(ar, vars, lang),

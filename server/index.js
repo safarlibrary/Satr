@@ -19,8 +19,20 @@ import { invoicePage } from "./messages.js";
 import { L, orderLang } from "./i18n.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
-import { HOME_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
+import { SEO_EN, HOME_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
 import { categories, getProduct, listProducts } from "./db.js";
+import { CATEGORY_EN, COLOR_EN, PRODUCT_EN } from "../shared/catalog-en.js";
+import { EN } from "../src/i18n/en.js";
+
+// نسخة إنجليزية من الصفحات المفهرسة تحت /en (الواجهة تقرأ اللغة من الرابط)
+const enPath = (p) => (p === "/" ? "/en" : `/en${p}`);
+const langPath = (p, lang) => (lang === "en" ? enPath(p) : p);
+const enText = (ar) => EN[ar] ?? ar;
+const enCategory = (c) => ({ ...c, name: c.en || CATEGORY_EN[c.id] || c.name });
+function enProduct(p) {
+  const e = { ...(PRODUCT_EN[p.id] ?? {}), ...Object.fromEntries(Object.entries(p.en ?? {}).filter(([, v]) => (Array.isArray(v) ? v.length : String(v ?? "").trim()))) };
+  return { ...p, name: e.name || p.name, description: e.description || p.description, details: e.details?.length ? e.details : p.details, colors: (p.colors ?? []).map((c) => COLOR_EN[c] ?? c) };
+}
 
 const app = express();
 app.set("trust proxy", 1);
@@ -109,59 +121,84 @@ app.get("/sitemap.xml", (req, res) => {
     "/contact",
     ...ALL_TOOL_PAGES.map((t) => t.path),
   ];
+  const abs = (p) => `${base}${p === "/" ? "" : p}`;
+  const arOnly = new Set(["/returns", "/contact"]);
+  const entry = (p, lang) => {
+    const loc = abs(langPath(p, lang));
+    if (arOnly.has(p)) return `  <url><loc>${loc}</loc></url>`;
+    return `  <url><loc>${loc}</loc>\n    <xhtml:link rel="alternate" hreflang="ar" href="${abs(p)}"/>\n    <xhtml:link rel="alternate" hreflang="en" href="${abs(enPath(p))}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${abs(p)}"/>\n  </url>`;
+  };
+  const urls = paths.flatMap((p) => (arOnly.has(p) ? [entry(p, "ar")] : [entry(p, "ar"), entry(p, "en")]));
   res.type("application/xml").send(
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths
-      .map((p) => `  <url><loc>${base}${p === "/" ? "" : p}</loc></url>`)
-      .join("\n")}\n</urlset>\n`,
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`,
   );
 });
 
 const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 // يحط العنوان والوصف والرابط الأساسي وبيانات منظّمة (مجاني) في صفحة الأداة قبل ما توصل للمتصفح
-function toolPageHtml(html, meta, req) {
+// روابط النسخ (عربي/إنجليزي) لجوجل
+const alternates = (req, p) => {
+  const base = baseUrl(req);
+  const ar = `${base}${p === "/" ? "" : p}`;
+  return [
+    `<link rel="alternate" hreflang="ar" href="${escapeHtml(ar)}" />`,
+    `<link rel="alternate" hreflang="en" href="${escapeHtml(`${base}${enPath(p)}`)}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${escapeHtml(ar)}" />`,
+  ];
+};
+
+function toolPageHtml(html, meta, req, lang = "ar") {
   const settings = getSettings();
-  const url = `${baseUrl(req)}${meta.path}`;
-  const title = `${meta.title} | ${settings.storeName}`;
+  const en = lang === "en";
+  const url = `${baseUrl(req)}${langPath(meta.path, lang)}`;
+  const mTitle = en ? enText(meta.title) : meta.title;
+  const mDesc = en ? enText(meta.description) : meta.description;
+  const title = `${mTitle} | ${en ? "Safar" : settings.storeName}`;
   const data = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    name: meta.title,
-    description: meta.description,
+    name: mTitle,
+    description: mDesc,
     url,
-    inLanguage: "ar",
+    inLanguage: lang,
     applicationCategory: "EducationalApplication",
     operatingSystem: "Any",
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "SAR" },
-    provider: { "@type": "Organization", name: settings.storeName },
+    provider: { "@type": "Organization", name: en ? "Safar" : settings.storeName },
   };
   const head = [
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
+    ...alternates(req, meta.path),
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:locale" content="ar_SA" />`,
-    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:locale" content="${en ? "en_US" : "ar_SA"}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(en ? "Safar" : SITE_NAME)}" />`,
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
-    `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
+    `<meta property="og:description" content="${escapeHtml(mDesc)}" />`,
     `<meta property="og:url" content="${escapeHtml(url)}" />`,
     `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`,
   ].join("\n    ");
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
-    .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escapeHtml(meta.description)}" />`)
+    .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escapeHtml(mDesc)}" />`)
+    .replace(/<html lang="ar" dir="rtl">/, en ? '<html lang="en" dir="ltr">' : "$&")
     .replace("</head>", `    ${head}\n  </head>`);
 }
 
 // عنوان ووصف وبيانات منظّمة لصفحات المتجر (الرئيسية، الأقسام، المنتجات)
 const imageUrlOf = (req, image) => (!image ? null : image.startsWith("/") ? `${baseUrl(req)}${image}` : `${baseUrl(req)}/catalog-images/${image}`);
 
-function pageHtml(html, { title, description, path: pagePath, image, jsonld = [], noindex = false }, req) {
-  const url = `${baseUrl(req)}${pagePath === "/" ? "" : pagePath}`;
+function pageHtml(html, { title, description, path: pagePath, image, jsonld = [], noindex = false, lang = "ar" }, req) {
+  const en = lang === "en";
+  const shown = langPath(pagePath, lang);
+  const url = `${baseUrl(req)}${shown === "/" ? "" : shown}`;
   const head = [
     noindex ? `<meta name="robots" content="noindex" />` : `<link rel="canonical" href="${escapeHtml(url)}" />`,
+    ...(noindex ? [] : alternates(req, pagePath)),
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:locale" content="ar_SA" />`,
-    `<meta property="og:site_name" content="${escapeHtml(SITE_NAME)}" />`,
+    `<meta property="og:locale" content="${en ? "en_US" : "ar_SA"}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(en ? "Safar" : SITE_NAME)}" />`,
     `<meta property="og:title" content="${escapeHtml(title)}" />`,
     `<meta property="og:description" content="${escapeHtml(description)}" />`,
     `<meta property="og:url" content="${escapeHtml(url)}" />`,
@@ -173,90 +210,106 @@ function pageHtml(html, { title, description, path: pagePath, image, jsonld = []
   return html
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, `<meta name="description" content="${escapeHtml(description)}" />`)
+    .replace(/<html lang="ar" dir="rtl">/, en ? '<html lang="en" dir="ltr">' : "$&")
     .replace("</head>", `    ${head}\n  </head>`);
 }
 
-const breadcrumb = (req, items) => ({
+const breadcrumb = (req, items, lang = "ar") => ({
   "@context": "https://schema.org",
   "@type": "BreadcrumbList",
-  itemListElement: items.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${baseUrl(req)}${p === "/" ? "" : p}` })),
+  itemListElement: items.map(([name, p], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${baseUrl(req)}${langPath(p, lang) === "/" ? "" : langPath(p, lang)}` })),
 });
 
-function homeMeta(req) {
+function homeMeta(req, lang = "ar") {
   const settings = getSettings();
   const base = baseUrl(req);
+  const en = lang === "en";
+  const seo = en ? SEO_EN.home : HOME_SEO;
+  const url = en ? `${base}/en` : base;
   return {
-    ...HOME_SEO,
+    ...seo,
     path: "/",
+    lang,
     jsonld: [
       {
         "@context": "https://schema.org",
         "@type": "Store",
-        name: settings.storeName,
-        url: base,
-        description: HOME_SEO.description,
-        inLanguage: "ar",
+        name: en ? "Safar" : settings.storeName,
+        url,
+        description: seo.description,
+        inLanguage: lang,
         currenciesAccepted: "SAR",
         areaServed: "SA",
       },
-      { "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, alternateName: SITE_ALT_NAMES, url: base, inLanguage: "ar" },
+      { "@context": "https://schema.org", "@type": "WebSite", name: en ? "Safar Library" : SITE_NAME, alternateName: SITE_ALT_NAMES, url, inLanguage: lang },
     ],
   };
 }
 
-function printMeta(req) {
+function printMeta(req, lang = "ar") {
   const settings = getSettings();
+  const en = lang === "en";
+  const seo = en ? SEO_EN.print : PRINT_SEO;
   return {
-    ...PRINT_SEO,
+    ...seo,
     path: "/print",
+    lang,
     jsonld: [
       {
         "@context": "https://schema.org",
         "@type": "Service",
-        name: "نسخ وطباعة وتجليد",
-        serviceType: "طباعة ونسخ وتجليد",
-        description: PRINT_SEO.description,
-        provider: { "@type": "Organization", name: settings.storeName, url: baseUrl(req) },
-        areaServed: { "@type": "City", name: "الرياض" },
-        url: `${baseUrl(req)}/print`,
+        name: en ? "Printing, copying and binding" : "نسخ وطباعة وتجليد",
+        serviceType: en ? "Printing, copying and binding" : "طباعة ونسخ وتجليد",
+        description: seo.description,
+        provider: { "@type": "Organization", name: en ? "Safar" : settings.storeName, url: baseUrl(req) },
+        areaServed: { "@type": "City", name: en ? "Riyadh" : "الرياض" },
+        url: `${baseUrl(req)}${langPath("/print", lang)}`,
       },
-      breadcrumb(req, [["الرئيسية", "/"], ["نسخ وطباعة", "/print"]]),
+      breadcrumb(req, [[en ? "Home" : "الرئيسية", "/"], [en ? "Printing" : "نسخ وطباعة", "/print"]], lang),
     ],
   };
 }
 
-function shopMeta(req, categoryId) {
+function shopMeta(req, categoryId, lang = "ar") {
+  const en = lang === "en";
+  const home = en ? "Home" : "الرئيسية";
   if (!categoryId) {
-    return { ...SHOP_SEO, path: "/shop", jsonld: [breadcrumb(req, [["الرئيسية", "/"], ["المتجر", "/shop"]])] };
+    return { ...(en ? SEO_EN.shop : SHOP_SEO), path: "/shop", lang, jsonld: [breadcrumb(req, [[home, "/"], [en ? "Shop" : "المتجر", "/shop"]], lang)] };
   }
-  const category = categories.find((c) => c.id === categoryId);
-  if (!category) return null;
-  const products = listProducts().filter((p) => p.category === category.id);
+  const raw = categories.find((c) => c.id === categoryId);
+  if (!raw) return null;
+  const category = en ? enCategory(raw) : raw;
+  const products = listProducts().filter((p) => p.category === raw.id).map((p) => (en ? enProduct(p) : p));
   if (!products.length) return null;
-  const seo = categorySeo(category, products);
+  const seo = categorySeo(category, products, lang);
   const pagePath = categoryPath(category.id);
   return {
     ...seo,
     path: pagePath,
+    lang,
     image: imageUrlOf(req, products[0].image),
     jsonld: [
-      breadcrumb(req, [["الرئيسية", "/"], ["المتجر", "/shop"], [category.name, pagePath]]),
+      breadcrumb(req, [[home, "/"], [en ? "Shop" : "المتجر", "/shop"], [category.name, pagePath]], lang),
       {
         "@context": "https://schema.org",
         "@type": "ItemList",
         name: category.name,
-        itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${baseUrl(req)}${productPath(p.id)}`, name: p.name })),
+        itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${baseUrl(req)}${langPath(productPath(p.id), lang)}`, name: p.name })),
       },
     ],
   };
 }
 
-function productMeta(req, id) {
-  const p = getProduct(id);
-  if (!p || !p.active) return null;
+function productMeta(req, id, lang = "ar") {
+  const raw = getProduct(id);
+  if (!raw || !raw.active) return null;
+  const en = lang === "en";
+  const p = en ? enProduct(raw) : raw;
   const settings = getSettings();
-  const category = categories.find((c) => c.id === p.category);
-  const seo = productSeo(p, category, settings.storeName);
+  const rawCategory = categories.find((c) => c.id === p.category);
+  const category = rawCategory && en ? enCategory(rawCategory) : rawCategory;
+  const storeName = en ? "Safar" : settings.storeName;
+  const seo = productSeo(p, category, storeName, lang);
   const pagePath = productPath(p.id);
   const images = [p.image, ...Object.values(p.colorImages ?? {}), ...(p.images ?? [])]
     .filter((v, i, a) => v && !String(v).startsWith("data:") && a.indexOf(v) === i)
@@ -269,25 +322,26 @@ function productMeta(req, id) {
     description: seo.description,
     sku: p.id,
     ...(images.length && { image: images }),
-    brand: { "@type": "Brand", name: p.brand || settings.storeName },
+    brand: { "@type": "Brand", name: p.brand || storeName },
     ...(category && { category: category.name }),
     offers: {
       "@type": "Offer",
-      url: `${baseUrl(req)}${pagePath}`,
+      url: `${baseUrl(req)}${langPath(pagePath, lang)}`,
       priceCurrency: "SAR",
       price: Number(p.price).toFixed(2),
       itemCondition: "https://schema.org/NewCondition",
       availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      seller: { "@type": "Organization", name: settings.storeName },
+      seller: { "@type": "Organization", name: storeName },
     },
   };
   return {
     ...seo,
     path: pagePath,
+    lang,
     image: images[0],
     jsonld: [
       product,
-      breadcrumb(req, [["الرئيسية", "/"], ["المتجر", "/shop"], ...(category ? [[category.name, categoryPath(category.id)]] : []), [p.name, pagePath]]),
+      breadcrumb(req, [[en ? "Home" : "الرئيسية", "/"], [en ? "Shop" : "المتجر", "/shop"], ...(category ? [[category.name, categoryPath(category.id)]] : []), [p.name, pagePath]], lang),
     ],
   };
 }
@@ -298,23 +352,27 @@ if (ENV.isProduction) {
   const indexHtml = readFileSync(path.join(dist, "index.html"), "utf8");
   app.use("/assets", express.static(path.join(dist, "assets"), { maxAge: "1y", immutable: true }));
   app.use(express.static(dist, { index: false }));
-  app.get("/", (req, res) => res.type("html").send(pageHtml(indexHtml, homeMeta(req), req)));
-  app.get("/print", (req, res) => res.type("html").send(pageHtml(indexHtml, printMeta(req), req)));
-  app.get(["/shop", "/shop/:category"], (req, res) => {
-    const meta = shopMeta(req, req.params.category);
-    if (!meta) return res.status(404).type("html").send(pageHtml(indexHtml, { ...SHOP_SEO, path: "/shop", noindex: true }, req));
-    res.type("html").send(pageHtml(indexHtml, meta, req));
-  });
-  app.get("/product/:id", (req, res) => {
-    const meta = productMeta(req, req.params.id);
-    if (!meta) return res.status(404).type("html").send(pageHtml(indexHtml, { ...SHOP_SEO, path: "/shop", noindex: true }, req));
-    res.type("html").send(pageHtml(indexHtml, meta, req));
-  });
-  app.get(["/tools", "/tools/*"], (req, res) => {
-    const meta = toolMeta(req.path.replace(/\/+$/, "") || "/");
-    if (!meta) return res.status(404).type("html").send(indexHtml);
-    res.type("html").send(toolPageHtml(indexHtml, meta, req));
-  });
+  for (const lang of ["ar", "en"]) {
+    const pre = lang === "en" ? "/en" : "";
+    const notFound = (req, res) => res.status(404).type("html").send(pageHtml(indexHtml, { ...(lang === "en" ? SEO_EN.shop : SHOP_SEO), path: "/shop", noindex: true, lang }, req));
+    app.get(pre || "/", (req, res) => res.type("html").send(pageHtml(indexHtml, homeMeta(req, lang), req)));
+    app.get(`${pre}/print`, (req, res) => res.type("html").send(pageHtml(indexHtml, printMeta(req, lang), req)));
+    app.get([`${pre}/shop`, `${pre}/shop/:category`], (req, res) => {
+      const meta = shopMeta(req, req.params.category, lang);
+      if (!meta) return notFound(req, res);
+      res.type("html").send(pageHtml(indexHtml, meta, req));
+    });
+    app.get(`${pre}/product/:id`, (req, res) => {
+      const meta = productMeta(req, req.params.id, lang);
+      if (!meta) return notFound(req, res);
+      res.type("html").send(pageHtml(indexHtml, meta, req));
+    });
+    app.get([`${pre}/tools`, `${pre}/tools/*`], (req, res) => {
+      const meta = toolMeta((req.path.slice(pre.length) || "/").replace(/\/+$/, "") || "/");
+      if (!meta) return res.status(404).type("html").send(indexHtml);
+      res.type("html").send(toolPageHtml(indexHtml, meta, req, lang));
+    });
+  }
   app.get("*", (req, res) => res.sendFile(path.join(dist, "index.html")));
 } else {
   const { createServer } = await import("vite");

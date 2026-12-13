@@ -23,11 +23,15 @@ function LangButton() {
 
 export const NAV_LINKS = [
   {
-    href: "#/",
+    get href() {
+      return linkTo("/");
+    },
     label: "الرئيسية",
   },
   {
-    href: linkTo("/shop"),
+    get href() {
+      return linkTo("/shop");
+    },
     label: "المتجر",
     active: (route) => route === "/shop" || route.startsWith("/shop/") || route.startsWith("/product/"),
   },
@@ -36,12 +40,16 @@ export const NAV_LINKS = [
     label: "قائمة المدرسة",
   },
   {
-    href: linkTo("/print"),
+    get href() {
+      return linkTo("/print");
+    },
     label: "نسخ وطباعة",
     active: (route) => route === "/print",
   },
   {
-    href: linkTo("/tools"),
+    get href() {
+      return linkTo("/tools");
+    },
     label: "أدوات الطالب",
     active: (route) => route === "/tools" || route.startsWith("/tools/"),
   },
@@ -65,7 +73,7 @@ function Logo() {
     }
   };
   return (
-    <a href="#/" onClick={onClick} className="flex items-center no-underline" aria-label={t("سفر — الرئيسية")}>
+    <a href={linkTo("/")} onClick={onClick} className="flex items-center no-underline" aria-label={t("سفر — الرئيسية")}>
       <BrandMark />
     </a>
   );
