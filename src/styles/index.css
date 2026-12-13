@@ -256,6 +256,7 @@
 
 /* ───────── متغيرات عامة ───────── */
 :root {
+  color-scheme: light only;
   --line: 2px;
   --shadow-sm: 3px 3px 0 var(--color-ink);
   --shadow: 5px 5px 0 var(--color-ink);
