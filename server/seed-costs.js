@@ -36,7 +36,6 @@ export const SEED_COSTS = {
   "notebook-divider-b5": 5.0,
   "notebook-divider-a4": 6.5,
   "notebook-clear-a6": 1.75,
-  "notebook-college-a6": 2.0,
   "pen-uniball-eye-micro": 2.83,
   "pen-prima-ball": 0.28,
   "pen-prima-6set": 2.25,

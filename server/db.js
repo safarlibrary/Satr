@@ -262,7 +262,7 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
 }
 
 // منتجات أضيفت بعد التشغيل الأول: نضيف الناقص منها لقاعدة موجودة (ما نلمس اللي موجود).
-for (const id of ["notebook-spiral-a5-60","notebook-hardcover-a4-60","notebook-hardcover-a4-80","notebook-divider-b5","notebook-divider-a4","notebook-clear-a6","notebook-college-a6","pen-uniball-eye-micro","pen-prima-ball","pen-prima-6set","pen-topball-857","pen-zoro-fineliner-10","pen-betterfine-6","pen-zoro-fineliner-12","pen-sarasa-clip-10","pen-correction","pencil-zoro-nonsharpening-12","marker-maxiflo-4","marker-roco-4","marker-maxpoint-6","math-set-roco","calc-casio-ds1jt","calc-prima-scientific","sticky-cube","sticky-popup-dispenser","scissors-zoro","lunchbox-be-wise","lunchbox-hello-friends"]) {
+for (const id of ["notebook-spiral-a5-60","notebook-hardcover-a4-60","notebook-hardcover-a4-80","notebook-divider-b5","notebook-divider-a4","notebook-clear-a6","pen-uniball-eye-micro","pen-prima-ball","pen-prima-6set","pen-topball-857","pen-zoro-fineliner-10","pen-betterfine-6","pen-zoro-fineliner-12","pen-sarasa-clip-10","pen-correction","pencil-zoro-nonsharpening-12","marker-maxiflo-4","marker-roco-4","marker-maxpoint-6","math-set-roco","calc-casio-ds1jt","calc-prima-scientific","sticky-cube","sticky-popup-dispenser","scissors-zoro","lunchbox-be-wise","lunchbox-hello-friends"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });
 }
@@ -302,7 +302,7 @@ for (const id of ["notebook-hardcover-a4-60", "notebook-hardcover-a4-80"]) {
 }
 
 // الفواصل وكوليدج: صور جديدة (٤ فواصل، ١٠٠ ورقة). نحدّث الوصف والمميزات في قاعدة موجودة لو ما زالت القديمة.
-for (const id of ["notebook-divider-b5", "notebook-divider-a4", "notebook-college-a6"]) {
+for (const id of ["notebook-divider-b5", "notebook-divider-a4"]) {
   const row = db.prepare("SELECT data FROM products WHERE id = ?").get(id);
   const seed = SEED_PRODUCTS.find((p) => p.id === id);
   const data = row && JSON.parse(row.data);
@@ -313,6 +313,19 @@ for (const id of ["notebook-divider-b5", "notebook-divider-a4", "notebook-colleg
   }
 }
 
+// «دفترين كوليدج» انحذف من المتجر (صورته صارت صورة دفتر A6 بـ٩): نشيله من قاعدة موجودة.
+db.prepare("DELETE FROM products WHERE id = 'notebook-college-a6'").run();
+// دفتر A6 صورته الجديدة (أخضر وأصفر): نحدّث وصفه لو ما زال القديم.
+{
+  const row = db.prepare("SELECT data FROM products WHERE id = 'notebook-clear-a6'").get();
+  const seed = SEED_PRODUCTS.find((p) => p.id === "notebook-clear-a6");
+  const data = row && JSON.parse(row.data);
+  if (data && seed && data.details?.includes("٨٠ ورقة")) {
+    Object.assign(data, { description: seed.description, details: seed.details });
+    delete data.en;
+    db.prepare("UPDATE products SET data = ? WHERE id = 'notebook-clear-a6'").run(JSON.stringify(data));
+  }
+}
 for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky", "highlighter-pastel-set"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });

@@ -202,13 +202,8 @@ export const PRODUCT_EN = {
   },
   "notebook-clear-a6": {
     name: "A6 Spiral Notebook with Clear Cover",
-    description: "A small pocket notebook with a clear cover and spiral binding, 80 ruled sheets.",
-    details: ["A6 size", "80 sheets", "Clear cover"],
-  },
-  "notebook-college-a6": {
-    name: "College A6 Notebooks (Pair)",
-    description: "A set of two small spiral notebooks with green and yellow covers, 100 sheets each.",
-    details: ["A6 size", "Set of two", "100 sheets", "Spiral binding"],
+    description: "A small pocket notebook with a clear cover, spiral binding and ruled pages.",
+    details: ["A6 size", "Clear cover", "Spiral binding"],
   },
   "pen-uniball-eye-micro": {"name": "uni-ball Eye Micro Pen", "description": "A liquid-ink pen with a fine tip and smooth writing. Pick colours and quantities, or take one of each colour.", "details": ["0.5 mm fine tip", "Water-based ink", "4 colours", "Price per pen"]},
   "pen-prima-ball": {"name": "Prima Ball Pen", "description": "A light ball pen that writes smoothly. Pick colours and quantities, or take one of each colour.", "details": ["4 colours", "Price per pen"]},
