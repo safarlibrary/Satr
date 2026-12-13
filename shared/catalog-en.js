@@ -192,13 +192,13 @@ export const PRODUCT_EN = {
   },
   "notebook-divider-b5": {
     name: "Spiral Notebook with Colour Dividers B5",
-    description: "A spiral notebook with grid pages and five colour dividers to organise your subjects.",
-    details: ["B5 size", "Grid pages", "5 colour dividers", "Spiral binding"],
+    description: "A spiral notebook with four colour dividers to organise your subjects, 100 sheets.",
+    details: ["B5 size", "100 sheets", "4 colour dividers", "Spiral binding"],
   },
   "notebook-divider-a4": {
     name: "Spiral Notebook with Colour Dividers A4",
-    description: "A spiral notebook with grid pages and five colour dividers to organise your subjects.",
-    details: ["A4 size", "Grid pages", "5 colour dividers", "Spiral binding"],
+    description: "A spiral notebook with four colour dividers to organise your subjects, 100 sheets.",
+    details: ["A4 size", "100 sheets", "4 colour dividers", "Spiral binding"],
   },
   "notebook-clear-a6": {
     name: "A6 Spiral Notebook with Clear Cover",
@@ -207,8 +207,8 @@ export const PRODUCT_EN = {
   },
   "notebook-college-a6": {
     name: "College A6 Notebooks (Pair)",
-    description: "A set of two small notebooks with coloured covers and a label panel on the front.",
-    details: ["A6 size", "Set of two", "Assorted colours"],
+    description: "A set of two small spiral notebooks with green and yellow covers, 100 sheets each.",
+    details: ["A6 size", "Set of two", "100 sheets", "Spiral binding"],
   },
   "pen-uniball-eye-micro": {"name": "uni-ball Eye Micro Pen", "description": "A liquid-ink pen with a fine tip and smooth writing. Pick colours and quantities, or take one of each colour.", "details": ["0.5 mm fine tip", "Water-based ink", "4 colours", "Price per pen"]},
   "pen-prima-ball": {"name": "Prima Ball Pen", "description": "A light ball pen that writes smoothly. Pick colours and quantities, or take one of each colour.", "details": ["4 colours", "Price per pen"]},

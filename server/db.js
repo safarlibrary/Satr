@@ -301,6 +301,18 @@ for (const id of ["notebook-hardcover-a4-60", "notebook-hardcover-a4-80"]) {
   }
 }
 
+// الفواصل وكوليدج: صور جديدة (٤ فواصل، ١٠٠ ورقة). نحدّث الوصف والمميزات في قاعدة موجودة لو ما زالت القديمة.
+for (const id of ["notebook-divider-b5", "notebook-divider-a4", "notebook-college-a6"]) {
+  const row = db.prepare("SELECT data FROM products WHERE id = ?").get(id);
+  const seed = SEED_PRODUCTS.find((p) => p.id === id);
+  const data = row && JSON.parse(row.data);
+  if (data && seed && (data.description?.includes("خمس فواصل") || data.description?.includes("بطاقة بيانات"))) {
+    Object.assign(data, { description: seed.description, details: seed.details });
+    delete data.en;
+    db.prepare("UPDATE products SET data = ? WHERE id = ?").run(JSON.stringify(data), id);
+  }
+}
+
 for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky", "highlighter-pastel-set"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });
