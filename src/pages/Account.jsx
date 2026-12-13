@@ -12,18 +12,19 @@ import { isSaudiMobile } from "../lib/validate";
 import { CreditCard } from "lucide-react";
 import { useStore } from "../lib/store";
 import { canPayOnline, payErrorText, startOnlinePayment } from "../lib/payOrder";
+import { loc, translate as t, colorName } from "../lib/i18n";
 
-const errorText = (e) => (e instanceof ApiError ? e.message : "صار خطأ، جرّب مرة ثانية.");
+const errorText = (e) => (e instanceof ApiError ? e.message : t("صار خطأ، جرّب مرة ثانية."));
 
 export function AccountPage() {
   const account = useAccount();
   return (
     <section className="wrap pt-10 max-w-[760px]">
       <div className="text-center">
-        <h1 className="section-title !text-[36px]">حسابي</h1>
+        <h1 className="section-title !text-[36px]">{t("حسابي")}</h1>
         <Squiggle />
       </div>
-      {account.status === "loading" && <p className="lead text-center mt-8">جاري التحميل…</p>}
+      {account.status === "loading" && <p className="lead text-center mt-8">{t("جاري التحميل…")}</p>}
       {account.status === "error" && <p className="lead text-center mt-8">{account.message}</p>}
       {account.status === "guest" && <Login />}
       {account.status === "ready" && <Dashboard account={account} />}
@@ -50,9 +51,9 @@ function PasswordForm({ mode, setMode, intro }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (register && form.name.trim().length < 2) return setError("اكتب اسمك");
-    if (!isSaudiMobile(form.phone)) return setError("رقم الجوال مو صحيح، اكتبه مثل 0536689919");
-    if (form.password.length < 6) return setError("الرمز السري لازم يكون ٦ خانات على الأقل");
+    if (register && form.name.trim().length < 2) return setError(t("اكتب اسمك"));
+    if (!isSaudiMobile(form.phone)) return setError(t("رقم الجوال مو صحيح، اكتبه مثل 0536689919"));
+    if (form.password.length < 6) return setError(t("الرمز السري لازم يكون ٦ خانات على الأقل"));
     setBusy(true);
     setError("");
     try {
@@ -73,20 +74,20 @@ function PasswordForm({ mode, setMode, intro }) {
   return (
     <div className="panel stitched !rounded-[28px] p-6 sm:p-8 mt-8 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
       <form className="relative grid gap-4" onSubmit={submit} noValidate>
-        <div className="flex gap-2" role="group" aria-label="نوع الدخول">
+        <div className="flex gap-2" role="group" aria-label={t("نوع الدخول")}>
           <button type="button" className="chip" aria-pressed={!register} onClick={() => { setMode("login"); setError(""); }}>
-            دخول
+            {t("دخول")}
           </button>
           <button type="button" className="chip" aria-pressed={register} onClick={() => { setMode("register"); setError(""); }}>
-            حساب جديد
+            {t("حساب جديد")}
           </button>
         </div>
-        <p className="m-0 text-[17px]">{intro ?? (register ? "اكتب اسمك وجوالك واختر رمز سري، وتصير عندك حساب بدون رسائل." : "ادخل بجوالك ورمزك السري.")}</p>
-        {register && <Field id="acc-name" label="الاسم" autoComplete="name" value={form.name} onChange={set("name")} />}
-        <Field id="acc-phone" label="رقم الجوال" type="tel" dir="ltr" placeholder="05xxxxxxxx" autoComplete="tel" value={form.phone} onChange={set("phone")} />
-        <Field id="acc-password" label="الرمز السري" type={show ? "text" : "password"} dir="ltr" autoComplete={register ? "new-password" : "current-password"} placeholder={register ? "٦ خانات على الأقل" : ""} value={form.password} onChange={set("password")} />
+        <p className="m-0 text-[17px]">{intro ?? (register ? t("اكتب اسمك وجوالك واختر رمز سري، وتصير عندك حساب بدون رسائل.") : t("ادخل بجوالك ورمزك السري."))}</p>
+        {register && <Field id="acc-name" label={t("الاسم")} autoComplete="name" value={form.name} onChange={set("name")} />}
+        <Field id="acc-phone" label={t("رقم الجوال")} type="tel" dir="ltr" placeholder="05xxxxxxxx" autoComplete="tel" value={form.phone} onChange={set("phone")} />
+        <Field id="acc-password" label={t("الرمز السري")} type={show ? "text" : "password"} dir="ltr" autoComplete={register ? "new-password" : "current-password"} placeholder={register ? t("٦ خانات على الأقل") : ""} value={form.password} onChange={set("password")} />
         <label className="flex items-center gap-2 text-[14px] cursor-pointer">
-          <input type="checkbox" className="w-4 h-4 accent-[var(--color-leaf)]" checked={show} onChange={(e) => setShow(e.target.checked)} /> أظهر الرمز السري
+          <input type="checkbox" className="w-4 h-4 accent-[var(--color-leaf)]" checked={show} onChange={(e) => setShow(e.target.checked)} /> {t("أظهر الرمز السري")}
         </label>
         {error && (
           <p role="alert" className="m-0 font-bold text-[#b0354f]">
@@ -95,7 +96,7 @@ function PasswordForm({ mode, setMode, intro }) {
         )}
         <div className="flex flex-wrap items-center gap-3">
           <button className="btn" disabled={busy}>
-            {busy ? "لحظة…" : register ? "سجّل حسابي" : "دخول"}
+            {busy ? t("لحظة…") : register ? t("سجّل حسابي") : t("دخول")}
           </button>
           {/* نسيان الرقم السري: يتواصل مع المتجر واتساب ونغيّره له من لوحة التحكم (بدون SMS) */}
           {waNumber ? (
@@ -105,10 +106,10 @@ function PasswordForm({ mode, setMode, intro }) {
               target="_blank"
               rel="noopener noreferrer"
             >
-              نسيت الرقم السري؟ كلّمنا واتساب ونغيّره لك
+              {t("نسيت الرقم السري؟ كلّمنا واتساب ونغيّره لك")}
             </a>
           ) : (
-            <span className="text-[14px] text-ink-soft">نسيت الرقم السري؟ تواصل معنا ونغيّره لك.</span>
+            <span className="text-[14px] text-ink-soft">{t("نسيت الرقم السري؟ تواصل معنا ونغيّره لك.")}</span>
           )}
         </div>
       </form>
@@ -128,7 +129,7 @@ function OtpLogin({ intro, onBack }) {
 
   const requestCode = async (e) => {
     e?.preventDefault();
-    if (!isSaudiMobile(phone)) return setError("رقم الجوال مو صحيح، اكتبه مثل 0536689919");
+    if (!isSaudiMobile(phone)) return setError(t("رقم الجوال مو صحيح، اكتبه مثل 0536689919"));
     setBusy(true);
     setError("");
     try {
@@ -159,14 +160,14 @@ function OtpLogin({ intro, onBack }) {
     <div className="panel stitched !rounded-[28px] p-6 sm:p-8 mt-8 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
       <form className="relative grid gap-4" onSubmit={step === "phone" ? requestCode : verify} noValidate>
         <p className="m-0 text-[17px]">
-          {step === "phone" ? intro ?? "سجّل برقم جوالك، ونرسل لك رمز دخول برسالة نصية." : `أرسلنا رمز من ٤ أرقام إلى ${phone}`}
+          {step === "phone" ? intro ?? t("سجّل برقم جوالك، ونرسل لك رمز دخول برسالة نصية.") : t("أرسلنا رمز من ٤ أرقام إلى {phone}", { phone: phone })}
         </p>
         {step === "phone" ? (
-          <Field id="acc-phone" label="رقم الجوال" type="tel" dir="ltr" placeholder="05xxxxxxxx" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <Field id="acc-phone" label={t("رقم الجوال")} type="tel" dir="ltr" placeholder="05xxxxxxxx" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
         ) : (
           <Field
             id="acc-code"
-            label="رمز الدخول"
+            label={t("رمز الدخول")}
             inputMode="numeric"
             autoComplete="one-time-code"
             dir="ltr"
@@ -176,7 +177,7 @@ function OtpLogin({ intro, onBack }) {
             autoFocus
           />
         )}
-        {devCode && step === "code" && <p className="m-0 text-[14px] text-ink-soft">وضع التجربة (الرسائل مو مفعّلة): الرمز {devCode}</p>}
+        {devCode && step === "code" && <p className="m-0 text-[14px] text-ink-soft">{t("وضع التجربة (الرسائل مو مفعّلة): الرمز {code}", { code: devCode })}</p>}
         {error && (
           <p role="alert" className="m-0 font-bold text-[#b0354f]">
             {error}
@@ -184,15 +185,15 @@ function OtpLogin({ intro, onBack }) {
         )}
         <div className="flex flex-wrap gap-3">
           <button className="btn" disabled={busy}>
-            {busy ? "لحظة…" : step === "phone" ? "أرسل الرمز" : "دخول"}
+            {busy ? t("لحظة…") : step === "phone" ? t("أرسل الرمز") : t("دخول")}
           </button>
           {step === "code" && (
             <button type="button" className="btn btn-sm btn-paper" disabled={busy} onClick={() => { setStep("phone"); setCode(""); }}>
-              غيّر الرقم
+              {t("غيّر الرقم")}
             </button>
           )}
           <button type="button" className="btn btn-sm btn-paper" onClick={onBack}>
-            رجوع
+            {t("رجوع")}
           </button>
         </div>
       </form>
@@ -219,7 +220,7 @@ function Dashboard({ account }) {
     e.preventDefault();
     try {
       await api("/api/me", { method: "PUT", json: form });
-      setMsg({ ok: true, text: "انحفظ ✓" });
+      setMsg({ ok: true, text: t("انحفظ ✓") });
       account.reload();
     } catch (err) {
       setMsg({ ok: false, text: errorText(err) });
@@ -229,31 +230,31 @@ function Dashboard({ account }) {
     <div className="grid gap-8 mt-8">
       {linked > 0 && (
         <p role="status" className="panel m-0 p-4 font-bold">
-          ربطنا {linked === 1 ? "طلبك السابق" : `${linked.toLocaleString("ar-SA")} طلبات سابقة`} من هذا الجهاز بحسابك ✓
+          {t("ربطنا {what} من هذا الجهاز بحسابك ✓", { what: linked === 1 ? t("طلبك السابق") : t("{v0} طلبات سابقة", { v0: linked.toLocaleString(loc()) }) })}
         </p>
       )}
       <form className="panel p-6 grid gap-4 sm:grid-cols-2" onSubmit={save} noValidate>
         <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="m-0 text-[22px] font-extrabold">هلا {customer.name || ""} 👋</h2>
+          <h2 className="m-0 text-[22px] font-extrabold">{t("هلا {name} 👋", { name: customer.name || "" })}</h2>
           <button type="button" className="btn btn-sm btn-paper" onClick={account.logout}>
-            تسجيل خروج
+            {t("تسجيل خروج")}
           </button>
         </div>
-        <Field id="me-name" label="الاسم" value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
-        <Field id="me-email" label="البريد (للفواتير)" type="email" dir="ltr" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
+        <Field id="me-name" label={t("الاسم")} value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} />
+        <Field id="me-email" label={t("البريد (للفواتير)")} type="email" dir="ltr" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} />
         <p className="m-0 text-[15px] text-ink-soft sm:col-span-2" dir="auto">
-          الجوال: <span dir="ltr">{customer.phone}</span>
+          {t("الجوال:")} <span dir="ltr">{customer.phone}</span>
         </p>
         {msg.text && <p className={`m-0 font-bold sm:col-span-2 ${msg.ok ? "text-leaf" : "text-[#b0354f]"}`}>{msg.text}</p>}
         <div className="sm:col-span-2">
-          <button className="btn btn-sm">احفظ</button>
+          <button className="btn btn-sm">{t("احفظ")}</button>
         </div>
       </form>
 
       {invoices.length > 0 && (
         <section aria-labelledby="my-invoices" className="grid gap-3">
           <h2 id="my-invoices" className="m-0 text-[24px] font-extrabold">
-            فواتير بانتظار الدفع
+            {t("فواتير بانتظار الدفع")}
           </h2>
           {invoices.map((inv) => (
             <article key={inv.code} className="panel p-5 grid gap-3">
@@ -266,16 +267,16 @@ function Dashboard({ account }) {
                   {inv.items.map((it, i) => (
                     <li key={i} className="flex justify-between gap-3">
                       <span>
-                        {it.name} × {it.qty.toLocaleString("ar-SA")}
+                        {t(it.name)} × {it.qty.toLocaleString(loc())}
                       </span>
                       <span>{formatPrice(it.qty * it.price)}</span>
                     </li>
                   ))}
                 </ul>
               )}
-              {inv.needsDetails && <p className="m-0 text-[15px] font-bold">قبل الدفع عبّ اسمك وموقع التوصيل.</p>}
+              {inv.needsDetails && <p className="m-0 text-[15px] font-bold">{t("قبل الدفع عبّ اسمك وموقع التوصيل.")}</p>}
               <a className="btn btn-sm btn-pink justify-self-start" href={`#/pay/${encodeURIComponent(inv.code)}`}>
-                {inv.needsDetails ? "عبّ بياناتك وادفع" : "ادفع الفاتورة"}
+                {inv.needsDetails ? t("عبّ بياناتك وادفع") : t("ادفع الفاتورة")}
               </a>
             </article>
           ))}
@@ -285,7 +286,7 @@ function Dashboard({ account }) {
       {payments.length > 0 && (
         <section aria-labelledby="my-payments" className="panel p-5 grid gap-3">
           <h2 id="my-payments" className="m-0 text-[20px] font-extrabold">
-            مدفوعات على رقمك
+            {t("مدفوعات على رقمك")}
           </h2>
           <ul className="list-none p-0 m-0 grid gap-2">
             {payments.map((p, i) => (
@@ -300,11 +301,11 @@ function Dashboard({ account }) {
 
       <section aria-labelledby="my-orders">
         <h2 id="my-orders" className="m-0 mb-4 text-[24px] font-extrabold">
-          طلباتي
+          {t("طلباتي")}
         </h2>
         {orders.length === 0 ? (
           <p className="lead m-0">
-            ما عندك طلبات لين الحين. <a href="#/shop">ابدأ تسوّق</a>
+            {t("ما عندك طلبات لين الحين.")} <a href="#/shop">{t("ابدأ تسوّق")}</a>
           </p>
         ) : (
           <div className="grid gap-4">
@@ -336,14 +337,14 @@ function MyOrder({ order, phone, reviews, onReviewed }) {
         <p className="m-0 font-extrabold text-[18px]" dir="ltr">
           {order.number}
         </p>
-        <p className="m-0 text-[14px] text-ink-soft">{new Date(order.createdAt).toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" })}</p>
+        <p className="m-0 text-[14px] text-ink-soft">{new Date(order.createdAt).toLocaleDateString(loc(), { year: "numeric", month: "long", day: "numeric" })}</p>
       </div>
       <OrderProgress status={order.status} />
       <p className="m-0 text-[15px]">
-        الإجمالي <b>{formatPrice(order.total)}</b> · الدفع: <b>{PAYMENT_STATUS[order.paymentStatus] ?? order.paymentStatus}</b>
+        {t("الإجمالي")} <b>{formatPrice(order.total)}</b> · {t("الدفع:")} <b>{t(PAYMENT_STATUS[order.paymentStatus] ?? order.paymentStatus)}</b>
         {order.trackingNumber && (
           <>
-            {" · الشحنة: "}
+            {t(" · الشحنة: ")}
             {order.trackingUrl ? (
               <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-leaf" dir="ltr">
                 {order.trackingNumber}
@@ -356,9 +357,9 @@ function MyOrder({ order, phone, reviews, onReviewed }) {
       </p>
       {canPayOnline(order, { onlinePayment, demoPayment }) && (
         <div className="grid gap-2 rounded-[18px] border-2 border-ink bg-mint-soft p-4">
-          <p className="m-0 font-bold">وصلك الطلب؟ تقدر تدفع الحين بدل الكاش (مدى أو Apple Pay){!onlinePayment && " · تجريبي"}.</p>
+          <p className="m-0 font-bold">{t("وصلك الطلب؟ تقدر تدفع الحين بدل الكاش (مدى أو Apple Pay)")}{!onlinePayment && t(" · تجريبي")}.</p>
           <button type="button" className="btn btn-sm btn-pink justify-center" disabled={pay.busy} onClick={payNow}>
-            <CreditCard size={18} aria-hidden="true" /> {pay.busy ? "لحظة…" : `ادفع الآن ${formatPrice(order.total)}`}
+            <CreditCard size={18} aria-hidden="true" /> {pay.busy ? t("لحظة…") : t("ادفع الآن {v0}", { v0: formatPrice(order.total) })}
           </button>
           {pay.error && (
             <p role="alert" className="m-0 font-bold text-[#b0354f]">
@@ -378,17 +379,17 @@ function MyOrder({ order, phone, reviews, onReviewed }) {
                   <a href={linkTo(`/product/${item.id}`)} className="text-ink font-bold">
                     {item.name}
                   </a>
-                  {item.color && ` (${item.color})`} × {item.qty.toLocaleString("ar-SA")}
-                  {item.note && <span className="block text-[14px] text-ink-soft break-words">ملاحظة: {item.note}</span>}
+                  {item.color && ` (${colorName(item.color)})`} × {item.qty.toLocaleString(loc())}
+                  {item.note && <span className="block text-[14px] text-ink-soft break-words">{t("ملاحظة:")} {item.note}</span>}
                 </span>
                 {order.status === "delivered" &&
                   (review ? (
                     <button type="button" className="inline-flex items-center gap-1 bg-transparent border-0 text-[14px] text-ink-soft" onClick={() => setOpen(open === key ? null : key)}>
-                      <Stars value={review.rating} /> عدّل تقييمك
+                      <Stars value={review.rating} /> {t("عدّل تقييمك")}
                     </button>
                   ) : (
                     <button type="button" className="btn btn-sm btn-butter !min-h-9" onClick={() => setOpen(open === key ? null : key)}>
-                      قيّم المنتج
+                      {t("قيّم المنتج")}
                     </button>
                   ))}
               </div>
@@ -418,7 +419,7 @@ function ReviewForm({ order, item, review, onDone }) {
   const [busy, setBusy] = useState(false);
   const submit = async (e) => {
     e.preventDefault();
-    if (!rating) return setError("اختر عدد النجوم");
+    if (!rating) return setError(t("اختر عدد النجوم"));
     setBusy(true);
     try {
       await api("/api/reviews", { method: "POST", json: { orderNumber: order.number, productId: item.id, rating, comment } });
@@ -432,12 +433,12 @@ function ReviewForm({ order, item, review, onDone }) {
     <form className="rounded-[18px] border-2 border-ink bg-mint-soft p-4 grid gap-3" onSubmit={submit} noValidate>
       <StarPicker value={rating} onChange={setRating} />
       <label className="sr-only" htmlFor={`rv-${item.id}`}>
-        تعليقك
+        {t("تعليقك")}
       </label>
       <textarea
         id={`rv-${item.id}`}
         className="field min-h-20"
-        placeholder="وش عجبك في المنتج؟ (اختياري)"
+        placeholder={t("وش عجبك في المنتج؟ (اختياري)")}
         maxLength={600}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
@@ -449,7 +450,7 @@ function ReviewForm({ order, item, review, onDone }) {
       )}
       <div>
         <button className="btn btn-sm" disabled={busy}>
-          {busy ? "جاري الإرسال…" : "أرسل التقييم"}
+          {busy ? t("جاري الإرسال…") : t("أرسل التقييم")}
         </button>
       </div>
     </form>

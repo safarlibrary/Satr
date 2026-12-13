@@ -10,8 +10,9 @@ import { Field } from "../components/Field";
 import { MapPicker } from "../components/MapPicker";
 import { MAIN_CITIES, OTHER_SORTED } from "../../shared/cities";
 import { formatPrice } from "../lib/format";
+import { loc, translate as t } from "../lib/i18n";
 
-const errorText = (e) => (e instanceof ApiError ? e.message : "صار خطأ، جرّب مرة ثانية.");
+const errorText = (e) => (e instanceof ApiError ? e.message : t("صار خطأ، جرّب مرة ثانية."));
 
 // صفحة «ادفع طلبك» (رابط يرسله لك المتجر): الرابط السري يكفي بدون تسجيل دخول، والعميل يدفع بميسّر أو بعد الاستلام
 export function PayPage({ code }) {
@@ -19,7 +20,7 @@ export function PayPage({ code }) {
 }
 
 const STAMP = { open: "بانتظار الدفع", received: "بانتظار الدفع", paid: "مدفوع ✓", cancelled: "ملغي" };
-const day = (iso) => new Date(iso || Date.now()).toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" });
+const day = (iso) => new Date(iso || Date.now()).toLocaleDateString(loc(), { year: "numeric", month: "long", day: "numeric" });
 
 function Request({ code }) {
   const [state, setState] = useState({ status: "loading" });
@@ -52,7 +53,7 @@ function Request({ code }) {
   if (state.status === "loading")
     return (
       <section className="wrap pt-10 max-w-[640px]">
-        <p className="lead text-center mt-8">جاري تحميل الطلب…</p>
+        <p className="lead text-center mt-8">{t("جاري تحميل الطلب…")}</p>
       </section>
     );
   if (state.status === "error")
@@ -70,36 +71,36 @@ function Request({ code }) {
   const receipt = (
     <Receipt
       meta={[
-        ...(r.name ? [{ label: "العميل", value: r.name }] : []),
-        { label: "التاريخ", value: day(r.createdAt) },
-        { label: "الرقم", value: ref, mono: true },
+        ...(r.name ? [{ label: t("العميل"), value: r.name }] : []),
+        { label: t("التاريخ"), value: day(r.createdAt) },
+        { label: t("الرقم"), value: ref, mono: true },
       ]}
       items={
         r.items?.length
           ? r.items.map((it, i) => ({
-              name: it.name,
-              sub: [`${it.qty.toLocaleString("ar-SA")} × ${formatPrice(it.price)}`, i === 0 ? r.note : ""].filter(Boolean).join(" · "),
+              name: t(it.name),
+              sub: [`${it.qty.toLocaleString(loc())} × ${formatPrice(it.price)}`, i === 0 ? r.note : ""].filter(Boolean).join(" · "),
               price: formatPrice(it.qty * it.price),
             }))
           : [{ name: r.title, sub: r.note, price: formatPrice(r.amount) }]
       }
-      rows={r.vat > 0 ? [{ label: "المبلغ", value: formatPrice(r.amount) }, { label: "ضريبة القيمة المضافة", value: formatPrice(r.vat) }] : []}
+      rows={r.vat > 0 ? [{ label: t("المبلغ"), value: formatPrice(r.amount) }, { label: t("ضريبة القيمة المضافة"), value: formatPrice(r.vat) }] : []}
       total={formatPrice(r.total ?? r.amount)}
-      stamp={STAMP[r.status] ?? STAMP.open}
+      stamp={t(STAMP[r.status] ?? STAMP.open)}
       stampTone={r.status === "cancelled" ? "warn" : "leaf"}
       note={!(r.vat > 0) ? vatNote(vatRate) : ""}
       code={ref}
     />
   );
   return (
-    <ReceiptPrinter title="ادفع طلبك" receipt={receipt}>
+    <ReceiptPrinter title={t("ادفع طلبك")} receipt={receipt}>
       <SavePdfButton name={`safarlibrary-${ref}`} className="btn btn-sm btn-butter justify-center" />
       {r.status === "paid" && (
         <div className="panel !bg-mint p-5 flex items-center gap-3 justify-center font-extrabold text-[18px]">
-          <CheckCircle2 aria-hidden="true" /> تم الدفع، شكرًا لك 💚
+          <CheckCircle2 aria-hidden="true" /> {t("تم الدفع، شكرًا لك 💚")}
         </div>
       )}
-      {r.status === "cancelled" && <p className="panel p-5 m-0 text-center font-bold">هذا الطلب ملغي. تواصل معنا لو تحتاج مساعدة.</p>}
+      {r.status === "cancelled" && <p className="panel p-5 m-0 text-center font-bold">{t("هذا الطلب ملغي. تواصل معنا لو تحتاج مساعدة.")}</p>}
 
       {(r.status === "open" || r.status === "received") && (
         <DetailsForm key={r.delivery ? "saved" : "empty"} code={code} r={r} onSaved={load} />
@@ -109,12 +110,12 @@ function Request({ code }) {
       {r.status === "open" && !r.mode && (
         <div className="grid gap-4">
           <button className="btn btn-pink justify-center" disabled={!r.onlineAvailable || busy !== ""} onClick={pay}>
-            <CreditCard size={20} aria-hidden="true" /> {busy === "pay" ? "لحظة…" : "ادفع الآن بالبطاقة أو مدى"}
+            <CreditCard size={20} aria-hidden="true" /> {busy === "pay" ? t("لحظة…") : t("ادفع الآن بالبطاقة أو مدى")}
           </button>
-          {!r.onlineAvailable && <p className="m-0 text-center text-[14px] text-ink-soft">الدفع الإلكتروني غير متاح حاليًا، تواصل معنا.</p>}
+          {!r.onlineAvailable && <p className="m-0 text-center text-[14px] text-ink-soft">{t("الدفع الإلكتروني غير متاح حاليًا، تواصل معنا.")}</p>}
           {r.allowAfter && (
             <button className="btn btn-butter justify-center" disabled={busy !== ""} onClick={() => act("after", "choose")}>
-              <HandCoins size={20} aria-hidden="true" /> استلام يد بيد، وأدفع بعد الاستلام
+              <HandCoins size={20} aria-hidden="true" /> {t("استلام يد بيد، وأدفع بعد الاستلام")}
             </button>
           )}
         </div>
@@ -122,26 +123,26 @@ function Request({ code }) {
 
       {r.status === "open" && r.mode === "after" && (
         <div className="panel p-5 grid gap-3 text-center">
-          <p className="m-0 font-bold text-[17px]">تمام، تستلم طلبك أول وبعدها تدفع.</p>
-          <p className="m-0 text-[15px] text-ink-soft">لما يوصلك الطلب اضغط الزر، ويظهر لك الدفع.</p>
+          <p className="m-0 font-bold text-[17px]">{t("تمام، تستلم طلبك أول وبعدها تدفع.")}</p>
+          <p className="m-0 text-[15px] text-ink-soft">{t("لما يوصلك الطلب اضغط الزر، ويظهر لك الدفع.")}</p>
           <button className="btn justify-center" disabled={busy !== ""} onClick={() => act("received", "received")}>
-            {busy === "received" ? "لحظة…" : "وصلني الطلب ✓"}
+            {busy === "received" ? t("لحظة…") : t("وصلني الطلب ✓")}
           </button>
         </div>
       )}
 
       {r.status === "received" && (
         <div className="grid gap-3">
-          <p className="m-0 text-center font-bold">استلمت طلبك، تقدر تدفع الحين:</p>
+          <p className="m-0 text-center font-bold">{t("استلمت طلبك، تقدر تدفع الحين:")}</p>
           <button className="btn btn-pink justify-center" disabled={!r.onlineAvailable || busy !== ""} onClick={pay}>
-            <CreditCard size={20} aria-hidden="true" /> {busy === "pay" ? "لحظة…" : "ادفع الآن"}
+            <CreditCard size={20} aria-hidden="true" /> {busy === "pay" ? t("لحظة…") : t("ادفع الآن")}
           </button>
         </div>
       )}
 
       {r.status === "open" && r.mode === "now" && (
         <button className="btn btn-pink justify-center" disabled={busy !== ""} onClick={pay}>
-          <CreditCard size={20} aria-hidden="true" /> ادفع الآن
+          <CreditCard size={20} aria-hidden="true" /> {t("ادفع الآن")}
         </button>
       )}
 
@@ -152,7 +153,7 @@ function Request({ code }) {
           {error}
         </p>
       )}
-      <p className="m-0 text-center text-[14px] text-ink-soft">الدفع عن طريق ميسّر (صفحة آمنة)، ما نشوف بيانات بطاقتك.</p>
+      <p className="m-0 text-center text-[14px] text-ink-soft">{t("الدفع عن طريق ميسّر (صفحة آمنة)، ما نشوف بيانات بطاقتك.")}</p>
     </ReceiptPrinter>
   );
 }
@@ -186,27 +187,27 @@ function DetailsForm({ code, r, onSaved }) {
   if (!editing && saved)
     return (
       <div className="panel p-5 grid gap-2">
-        <b>التوصيل إلى</b>
+        <b>{t("التوصيل إلى")}</b>
         <p className="m-0 text-[16px]">
           {r.name} · <span dir="ltr">{r.phone}</span>
           <br />
           {saved.city} · {saved.district} · {saved.address}
         </p>
         <button type="button" className="btn btn-sm btn-paper justify-self-start" onClick={() => setEditing(true)}>
-          تعديل
+          {t("تعديل")}
         </button>
       </div>
     );
 
   return (
     <form className="panel p-5 grid gap-4" onSubmit={submit} noValidate>
-      <h2 className="m-0 text-[20px] font-extrabold">بياناتك وموقع التوصيل</h2>
-      <p className="m-0 text-[15px] text-ink-soft">عبّها قبل الدفع عشان نوصّل طلبك.</p>
-      <Field id="pd-name" label="الاسم" autoComplete="name" value={f.name} onChange={set("name")} />
-      <Field id="pd-phone" label="رقم الجوال" dir="ltr" value={r.phone} readOnly onChange={() => {}} />
+      <h2 className="m-0 text-[20px] font-extrabold">{t("بياناتك وموقع التوصيل")}</h2>
+      <p className="m-0 text-[15px] text-ink-soft">{t("عبّها قبل الدفع عشان نوصّل طلبك.")}</p>
+      <Field id="pd-name" label={t("الاسم")} autoComplete="name" value={f.name} onChange={set("name")} />
+      <Field id="pd-phone" label={t("رقم الجوال")} dir="ltr" value={r.phone} readOnly onChange={() => {}} />
       <div>
         <label className="label" htmlFor="pd-city">
-          المدينة
+          {t("المدينة")}
         </label>
         <select
           id="pd-city"
@@ -217,18 +218,18 @@ function DetailsForm({ code, r, onSaved }) {
             setLocation(null);
           }}
         >
-          <option value="">اختر المدينة</option>
-          <optgroup label="المدن الرئيسية">
+          <option value="">{t("اختر المدينة")}</option>
+          <optgroup label={t("المدن الرئيسية")}>
             {MAIN_CITIES.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {t(c)}
               </option>
             ))}
           </optgroup>
-          <optgroup label="كل المدن">
+          <optgroup label={t("كل المدن")}>
             {OTHER_SORTED.map((c) => (
               <option key={c} value={c}>
-                {c}
+                {t(c)}
               </option>
             ))}
           </optgroup>
@@ -245,16 +246,16 @@ function DetailsForm({ code, r, onSaved }) {
           }}
         />
       )}
-      <Field id="pd-district" label="الحي" autoComplete="address-level3" value={f.district} onChange={set("district")} />
-      <Field id="pd-address" label="الشارع ورقم المبنى" autoComplete="street-address" value={f.address} onChange={set("address")} />
-      <Field id="pd-note" label="ملاحظة للتوصيل (اختياري)" value={f.note} onChange={set("note")} />
+      <Field id="pd-district" label={t("الحي")} autoComplete="address-level3" value={f.district} onChange={set("district")} />
+      <Field id="pd-address" label={t("الشارع ورقم المبنى")} autoComplete="street-address" value={f.address} onChange={set("address")} />
+      <Field id="pd-note" label={t("ملاحظة للتوصيل (اختياري)")} value={f.note} onChange={set("note")} />
       {err && (
         <p role="alert" className="m-0 font-bold text-[#b0354f]">
           {err}
         </p>
       )}
       <button className="btn justify-center" disabled={busy}>
-        {busy ? "لحظة…" : "احفظ البيانات"}
+        {busy ? t("لحظة…") : t("احفظ البيانات")}
       </button>
     </form>
   );

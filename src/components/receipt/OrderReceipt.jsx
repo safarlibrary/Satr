@@ -3,6 +3,7 @@ import { Receipt } from "./Receipt";
 import { ReceiptPrinter } from "./ReceiptPrinter";
 import { SavePdfButton } from "./SavePdfButton";
 import { formatPrice } from "../../lib/format";
+import { translate as t } from "../../lib/i18n";
 
 const KEY = "satr-last-order";
 // نحفظ رقم الطلب وجوال صاحبه في هذا التبويب بس (sessionStorage) عشان نعرض له فاتورته بعد الدفع بدون ما يكتبهم من جديد
@@ -31,26 +32,26 @@ export function OrderReceipt({ order }) {
   const returned = true;
   const lines = order.items.map((l) => ({
     name: l.qty > 1 ? `${l.name} × ${l.qty}` : l.name,
-    sub: [l.color && `اللون: ${l.color}`, l.note && `ملاحظة: ${l.note}`].filter(Boolean).join(" · "),
+    sub: [l.color && t("اللون: {color}", { color: l.color }), l.note && t("ملاحظة: {note}", { note: l.note })].filter(Boolean).join(" · "),
     price: formatPrice(l.price * l.qty),
   }));
   const rows = [
-    { label: "المنتجات", value: formatPrice(order.subtotal) },
-    { label: "التوصيل", value: order.shipping ? formatPrice(order.shipping) : "مجاني" },
-    ...(order.vat > 0 ? [{ label: "ضريبة القيمة المضافة", value: formatPrice(order.vat) }] : []),
+    { label: t("المنتجات"), value: formatPrice(order.subtotal) },
+    { label: t("التوصيل"), value: order.shipping ? formatPrice(order.shipping) : t("مجاني") },
+    ...(order.vat > 0 ? [{ label: t("ضريبة القيمة المضافة"), value: formatPrice(order.vat) }] : []),
   ];
   return (
     <ReceiptPrinter
       compact
-      title={confirmed || returned ? "تم الدفع، شكرًا لك" : "استلمنا طلبك، شكرًا لك"}
+      title={confirmed || returned ? t("تم الدفع، شكرًا لك") : t("استلمنا طلبك، شكرًا لك")}
       receipt={
         <Receipt
           compact
-          meta={[...(order.customerName ? [{ label: "العميل", value: order.customerName }] : []), { label: "التاريخ", value: day(order.createdAt) }, { label: "رقم الطلب", value: order.number, mono: true }]}
+          meta={[...(order.customerName ? [{ label: t("العميل"), value: order.customerName }] : []), { label: t("التاريخ"), value: day(order.createdAt) }, { label: t("رقم الطلب"), value: order.number, mono: true }]}
           items={lines}
           rows={rows}
           total={formatPrice(order.total)}
-          stamp="مدفوع"
+          stamp={t("مدفوع")}
           code={order.number}
         />
       }
@@ -60,10 +61,10 @@ export function OrderReceipt({ order }) {
           <SavePdfButton name={`safarlibrary-${order.number}`} />
         </div>
         <a href={`#/track/${encodeURIComponent(order.number)}`} className="btn btn-sm btn-paper justify-center">
-          تتبع الطلب
+          {t("تتبع الطلب")}
         </a>
         <a href="#/shop" className="btn btn-sm justify-center">
-          ارجع للمتجر
+          {t("ارجع للمتجر")}
         </a>
       </div>
     </ReceiptPrinter>

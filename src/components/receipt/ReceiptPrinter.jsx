@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import background from "../../assets/media/receipt-bg.webp";
 import "./receipt.css";
+import { translate as t } from "../../lib/i18n";
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const reduced = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -207,12 +208,12 @@ export function ReceiptPrinter({ title, receipt, children, ready = true, compact
   return (
     <div className={`rp-stage ${compact ? "rp-compact" : ""}`} style={{ "--rp-bg": `url(${background})` }}>
       <div className="rp-inner">
-        <button type="button" className="rp-sound" aria-pressed={soundOn} aria-label={soundOn ? "أوقف صوت الطابعة" : "شغّل صوت الطابعة"} onClick={toggleSound}>
+        <button type="button" className="rp-sound" aria-pressed={soundOn} aria-label={soundOn ? t("أوقف صوت الطابعة") : t("شغّل صوت الطابعة")} onClick={toggleSound}>
           {soundOn ? <Volume2 size={20} aria-hidden="true" /> : <VolumeX size={20} aria-hidden="true" />}
         </button>
         {title && <h1 className="rp-title">{title}</h1>}
         <div className={`rp-printer ${phase === "printing" ? "is-printing" : ""}`}>
-          <button type="button" className="rp-front" aria-label="اطبع الفاتورة من جديد" onClick={() => phaseRef.current === "ready" && tearOff()}>
+          <button type="button" className="rp-front" aria-label={t("اطبع الفاتورة من جديد")} onClick={() => phaseRef.current === "ready" && tearOff()}>
             <span className="rp-slot" />
             <span className="rp-led" />
             <span className="rp-vents" />
@@ -224,12 +225,12 @@ export function ReceiptPrinter({ title, receipt, children, ready = true, compact
           <div ref={paper} className={`rc-paper ${phase === "ready" ? "is-grab" : ""}`} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
             {receipt}
             <span className="rc-grab" aria-hidden="true">
-              اسحب ⬇
+              {t("اسحب ⬇")}
             </span>
           </div>
         </div>
         <p className="rp-hint" aria-live="polite">
-          {phase === "ready" ? "اسحب الورقة لتحت، أو اضغط الطابعة تطبعها من جديد" : phase === "printing" ? "جاري طباعة فاتورتك…" : ""}
+          {phase === "ready" ? t("اسحب الورقة لتحت، أو اضغط الطابعة تطبعها من جديد") : phase === "printing" ? t("جاري طباعة فاتورتك…") : ""}
         </p>
         <div ref={actions} className="rp-actions" inert={phase !== "ready" || undefined}>
           {children}

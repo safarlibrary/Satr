@@ -2,6 +2,7 @@ import boyImage from "../../assets/brand/boy.webp";
 import wordPath from "../../assets/brand/wordmark.path?raw";
 import wordMeta from "../../assets/brand/wordmark.meta?raw";
 import { code39Bars } from "./barcode";
+import { translate as t } from "../../lib/i18n";
 
 const WORD_WIDTH = Number(wordMeta) || 4720;
 
@@ -9,7 +10,7 @@ function Barcode({ value }) {
   const { bars, width, text } = code39Bars(value);
   if (!text) return null;
   return (
-    <svg className="rc-barcode" viewBox={`0 0 ${width} 40`} preserveAspectRatio="none" role="img" aria-label={`باركود ${text}`}>
+    <svg className="rc-barcode" viewBox={`0 0 ${width} 40`} preserveAspectRatio="none" role="img" aria-label={t("باركود {text}", { text: text })}>
       {bars.map(([x, w]) => (
         <rect key={x} x={x} y="0" width={w} height="40" fill="#2b2438" />
       ))}
@@ -27,7 +28,7 @@ export function Receipt({ compact = false, meta = [], items = [], rows = [], tot
           <svg viewBox={`-20 -900 ${WORD_WIDTH + 60} 1330`} role="img" aria-label="safarlibrary">
             <path d={wordPath} fill="#3f7963" stroke="#3b3242" strokeWidth="26" paintOrder="stroke" strokeLinejoin="round" />
           </svg>
-          <small>مكتبة سفر · فاتورة</small>
+          <small>{t("مكتبة سفر · فاتورة")}</small>
         </div>
         <img className="rc-boy" src={boyImage} alt="" draggable={false} />
       </div>
@@ -41,7 +42,7 @@ export function Receipt({ compact = false, meta = [], items = [], rows = [], tot
         ))}
       </dl>
       <hr className="rc-dash" />
-      <h2 className="rc-h">الطلب</h2>
+      <h2 className="rc-h">{t("الطلب")}</h2>
       <ol className="rc-items">
         {items.map((it, i) => (
           <li key={i}>
@@ -64,14 +65,14 @@ export function Receipt({ compact = false, meta = [], items = [], rows = [], tot
         ))}
       </dl>
       <div className="rc-total">
-        <span>الإجمالي</span>
+        <span>{t("الإجمالي")}</span>
         <span>{total}</span>
       </div>
       {stamp && <span className={`rc-stamp rc-stamp-${stampTone}`}>{stamp}</span>}
       {note && <p className="rc-note">{note}</p>}
       <hr className="rc-dash" />
       <div className="rc-foot">
-        <p className="rc-thanks">يعطيك العافية 💚</p>
+        <p className="rc-thanks">{t("يعطيك العافية 💚")}</p>
         {code && <Barcode value={code} />}
         {code && <span className="rc-mono rc-code">{code}</span>}
         <span className="rc-mono rc-code">{site}</span>

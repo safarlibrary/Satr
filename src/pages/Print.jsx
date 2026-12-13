@@ -7,6 +7,7 @@ import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
 import { useSeo } from "../lib/seo";
 import { PRINT_SEO } from "../../shared/seo";
+import { loc, translate as t } from "../lib/i18n";
 
 // صفحة «نسخ وطباعة»: العميل يضغط ويعبّي خانات، وتتولّد رسالة واتساب جاهزة. الملفات والكتب (الشي الثقيل) تنرسل بالواتساب مباشرة.
 const parse = (text) =>
@@ -64,7 +65,7 @@ function Chips({ label, options, value, onChange }) {
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <button key={o} type="button" className="chip !min-h-11" aria-pressed={value === o} onClick={() => onChange(o)}>
-            {o}
+            {t(o)}
           </button>
         ))}
       </div>
@@ -95,7 +96,7 @@ export function PrintPage() {
       f.location && `📍 الموقع: https://maps.google.com/?q=${f.location.lat},${f.location.lng}`,
       f.name && `الاسم: ${f.name}`,
       f.note && `ملاحظات: ${f.note}`,
-      est && `التقدير من الموقع: ${formatPrice(est.total)} (تقريبي)`,
+      est && `التقدير من الموقع: ${est.total} ر.س (تقريبي)`,
       "",
       "بأرسل لكم الملف الحين 📎",
     ];
@@ -112,23 +113,23 @@ export function PrintPage() {
   return (
     <section className="wrap pt-10 max-w-[860px]">
       <div className="text-center">
-        <h1 className="section-title !text-[34px] sm:!text-[42px]">نسخ وطباعة</h1>
+        <h1 className="section-title !text-[34px] sm:!text-[42px]">{t("نسخ وطباعة")}</h1>
         <Squiggle />
-        <p className="lead mt-2 mb-6 mx-auto max-w-[50ch]">ارسل ملفك واتساب، ونجهزه لك ونوصله لباب بيتك بالرياض. نطبع، ننسخ، ونجلّد.</p>
+        <p className="lead mt-2 mb-6 mx-auto max-w-[50ch]">{t("ارسل ملفك واتساب، ونجهزه لك ونوصله لباب بيتك بالرياض. نطبع، ننسخ، ونجلّد.")}</p>
       </div>
 
-      <ul className="list-none p-0 m-0 mb-2 flex flex-wrap justify-center gap-2" aria-label="ليش تطلب عندنا">
+      <ul className="list-none p-0 m-0 mb-2 flex flex-wrap justify-center gap-2" aria-label={t("ليش تطلب عندنا")}>
         {[
-          "السعر قبل ما نبدأ",
-          "توصيل بنفس اليوم داخل الرياض",
-          "خارج الرياض: شحن ودفع إلكتروني",
-          shipping.freeMin > 0 ? `شحن مجاني فوق ${formatPrice(shipping.freeMin)}` : null,
-          store.freelanceNumber ? `وثيقة العمل الحر ${store.freelanceNumber}` : null,
+          t("السعر قبل ما نبدأ"),
+          t("توصيل بنفس اليوم داخل الرياض"),
+          t("خارج الرياض: شحن ودفع إلكتروني"),
+          shipping.freeMin > 0 ? t("شحن مجاني فوق {v0}", { v0: formatPrice(shipping.freeMin) }) : null,
+          store.freelanceNumber ? t("وثيقة العمل الحر {freelanceNumber}", { freelanceNumber: store.freelanceNumber }) : null,
         ]
           .filter(Boolean)
-          .map((t) => (
-            <li key={t} className="tag !bg-mint inline-flex items-center gap-1.5">
-              <ShieldCheck size={15} aria-hidden="true" /> {t}
+          .map((tag) => (
+            <li key={tag} className="tag !bg-mint inline-flex items-center gap-1.5">
+              <ShieldCheck size={15} aria-hidden="true" /> {tag}
             </li>
           ))}
         {store.printGuarantee && (
@@ -138,7 +139,7 @@ export function PrintPage() {
         )}
       </ul>
 
-      <h2 className="m-0 mt-8 mb-4 text-[24px] font-extrabold">وش نقدّم</h2>
+      <h2 className="m-0 mt-8 mb-4 text-[24px] font-extrabold">{t("وش نقدّم")}</h2>
       <ul className="list-none p-0 m-0 grid gap-4 sm:grid-cols-2">
         {services.map((s, i) => (
           <li key={s.name}>
@@ -150,11 +151,11 @@ export function PrintPage() {
               style={{ background: ["var(--color-mint)", "var(--color-butter)", "var(--color-pink)", "var(--color-lilac)"][i % 4] }}
             >
               <span className="text-[20px] font-extrabold flex items-center gap-2">
-                <Copy size={20} aria-hidden="true" /> {s.name}
+                <Copy size={20} aria-hidden="true" /> {t(s.name)}
               </span>
-              {s.note && <span className="text-[16px]">{s.note}</span>}
-              <span className="font-bold text-[16px]">{s.price || "السعر حسب الملف"}</span>
-              <span className="text-[14px] underline">{service === s.name ? "تم الاختيار ✓" : "اختار هذي الخدمة"}</span>
+              {s.note && <span className="text-[16px]">{t(s.note)}</span>}
+              <span className="font-bold text-[16px]">{s.price ? t(s.price) : t("السعر حسب الملف")}</span>
+              <span className="text-[14px] underline">{service === s.name ? t("تم الاختيار ✓") : t("اختار هذي الخدمة")}</span>
             </button>
           </li>
         ))}
@@ -163,21 +164,21 @@ export function PrintPage() {
       <div ref={formRef} className="scroll-mt-24" />
       <form className="panel stitched !rounded-[26px] p-5 sm:p-7 mt-10 grid gap-5" onSubmit={(e) => e.preventDefault()} noValidate aria-labelledby="print-form">
         <h2 id="print-form" className="relative m-0 text-[24px] font-extrabold">
-          عبّي طلبك
+          {t("عبّي طلبك")}
         </h2>
         <div className="relative grid gap-5">
-          {services.length > 0 && <Chips label="الخدمة" options={services.map((s) => s.name)} value={service} onChange={set("service")} />}
-          <Chips label="اللون" options={COLORS} value={f.color} onChange={set("color")} />
+          {services.length > 0 && <Chips label={t("الخدمة")} options={services.map((s) => s.name)} value={service} onChange={set("service")} />}
+          <Chips label={t("اللون")} options={COLORS} value={f.color} onChange={set("color")} />
           <div className="grid gap-5 sm:grid-cols-2">
-            <Chips label="المقاس" options={SIZES} value={f.size} onChange={set("size")} />
-            <Chips label="الطباعة" options={SIDES} value={f.sides} onChange={set("sides")} />
+            <Chips label={t("المقاس")} options={SIZES} value={f.size} onChange={set("size")} />
+            <Chips label={t("الطباعة")} options={SIDES} value={f.sides} onChange={set("sides")} />
           </div>
-          <Chips label="التجليد" options={BINDING} value={f.binding} onChange={set("binding")} />
+          <Chips label={t("التجليد")} options={BINDING} value={f.binding} onChange={set("binding")} />
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="pr-pages" label="عدد الصفحات (تقريبي)" inputMode="numeric" dir="ltr" value={f.pages} onChange={(e) => set("pages")(e.target.value.replace(/\D/g, ""))} />
-            <Field id="pr-copies" label="عدد النسخ" inputMode="numeric" dir="ltr" value={f.copies} onChange={(e) => set("copies")(e.target.value.replace(/\D/g, ""))} />
-            <Field id="pr-city" label="المدينة والحي (التوصيل بنفس اليوم للرياض فقط)" value={f.city} onChange={set("city")} />
-            <Field id="pr-name" label="اسمك (اختياري)" autoComplete="name" value={f.name} onChange={set("name")} />
+            <Field id="pr-pages" label={t("عدد الصفحات (تقريبي)")} inputMode="numeric" dir="ltr" value={f.pages} onChange={(e) => set("pages")(e.target.value.replace(/\D/g, ""))} />
+            <Field id="pr-copies" label={t("عدد النسخ")} inputMode="numeric" dir="ltr" value={f.copies} onChange={(e) => set("copies")(e.target.value.replace(/\D/g, ""))} />
+            <Field id="pr-city" label={t("المدينة والحي (التوصيل بنفس اليوم للرياض فقط)")} value={f.city} onChange={set("city")} />
+            <Field id="pr-name" label={t("اسمك (اختياري)")} autoComplete="name" value={f.name} onChange={set("name")} />
           </div>
           <MapPicker
             city="الرياض"
@@ -192,47 +193,47 @@ export function PrintPage() {
           />
           <div>
             <label className="label" htmlFor="pr-note">
-              ملاحظات
+              {t("ملاحظات")}
             </label>
-            <textarea id="pr-note" className="field min-h-24 resize-y leading-relaxed" value={f.note} onChange={set("note")} placeholder="مثلًا: من صفحة ٥ إلى ٣٠ ألوان، والباقي أبيض وأسود" />
+            <textarea id="pr-note" className="field min-h-24 resize-y leading-relaxed" value={f.note} onChange={set("note")} placeholder={t("مثلًا: من صفحة ٥ إلى ٣٠ ألوان، والباقي أبيض وأسود")} />
           </div>
 
           {est && (
             <div className="rounded-2xl border-2 border-ink bg-mint p-4 text-center" aria-live="polite">
-              <p className="m-0 text-[14px] font-bold text-ink-soft">تقدير السعر</p>
+              <p className="m-0 text-[14px] font-bold text-ink-soft">{t("تقدير السعر")}</p>
               <p className="m-0 text-[32px] font-extrabold leading-tight">{formatPrice(est.total)}</p>
-              <p className="m-0 text-[13px] text-ink-soft">تقريبي، والسعر النهائي نؤكده لك بعد مراجعة الملف</p>
+              <p className="m-0 text-[13px] text-ink-soft">{t("تقريبي، والسعر النهائي نؤكده لك بعد مراجعة الملف")}</p>
             </div>
           )}
           <div className="rounded-2xl border-2 border-dashed border-ink/30 bg-card p-4">
-            <p className="m-0 mb-2 font-bold text-[15px] text-ink-soft">هذي الرسالة اللي توصلنا:</p>
+            <p className="m-0 mb-2 font-bold text-[15px] text-ink-soft">{t("هذي الرسالة اللي توصلنا (بالعربي):")}</p>
             <p className="m-0 whitespace-pre-line text-[15px] leading-relaxed">{message}</p>
           </div>
 
           {number ? (
             <div className="grid gap-3">
               <a href={link(message)} target="_blank" rel="noopener noreferrer" className="btn btn-pink justify-center">
-                <MessageCircle size={20} aria-hidden="true" /> أرسل طلبي بالواتساب
+                <MessageCircle size={20} aria-hidden="true" /> {t("أرسل طلبي بالواتساب")}
               </a>
-              <p className="m-0 text-center text-[14px] text-ink-soft">بعد ما يفتح واتساب، أرسل لنا الملف في نفس المحادثة. ما نخزّن ملفاتك في الموقع.</p>
+              <p className="m-0 text-center text-[14px] text-ink-soft">{t("بعد ما يفتح واتساب، أرسل لنا الملف في نفس المحادثة. ما نخزّن ملفاتك في الموقع.")}</p>
             </div>
           ) : (
-            <p className="m-0 text-center font-bold">قريبًا: رقم الواتساب لاستقبال الطلبات.</p>
+            <p className="m-0 text-center font-bold">{t("قريبًا: رقم الواتساب لاستقبال الطلبات.")}</p>
           )}
         </div>
       </form>
 
       {heavy && (
         <div className="panel !bg-butter p-5 mt-6 grid gap-3 text-center">
-          <p className="m-0 font-extrabold text-[18px]">كتاب أو ملف كبير أو طلب خاص؟</p>
-          <p className="m-0 text-[15px]">لا تتعب نفسك بالخانات، تواصل معنا مباشرة وإحنا نرتّبه معك.</p>
+          <p className="m-0 font-extrabold text-[18px]">{t("كتاب أو ملف كبير أو طلب خاص؟")}</p>
+          <p className="m-0 text-[15px]">{t("لا تتعب نفسك بالخانات، تواصل معنا مباشرة وإحنا نرتّبه معك.")}</p>
           <a href={heavy} target="_blank" rel="noopener noreferrer" className="btn btn-paper justify-self-center">
-            <MessageCircle size={20} aria-hidden="true" /> تواصل معنا بالواتساب
+            <MessageCircle size={20} aria-hidden="true" /> {t("تواصل معنا بالواتساب")}
           </a>
         </div>
       )}
 
-      <h2 className="m-0 mt-12 mb-4 text-[24px] font-extrabold">كيف تشتغل؟</h2>
+      <h2 className="m-0 mt-12 mb-4 text-[24px] font-extrabold">{t("كيف تشتغل؟")}</h2>
       <ol className="list-none p-0 m-0 grid gap-3">
         {STEPS.map(([Icon, title, body], i) => (
           <li key={title} className="panel !rounded-[20px] p-4 flex gap-4 items-start">
@@ -241,19 +242,19 @@ export function PrintPage() {
             </span>
             <div>
               <p className="m-0 font-extrabold text-[18px]">
-                {(i + 1).toLocaleString("ar-SA")}. {title}
+                {(i + 1).toLocaleString(loc())}. {t(title)}
               </p>
-              <p className="m-0 text-[16px] text-ink-soft">{body}</p>
+              <p className="m-0 text-[16px] text-ink-soft">{t(body)}</p>
             </div>
           </li>
         ))}
       </ol>
-      <h2 className="m-0 mt-12 mb-4 text-[24px] font-extrabold">أسئلة شائعة</h2>
+      <h2 className="m-0 mt-12 mb-4 text-[24px] font-extrabold">{t("أسئلة شائعة")}</h2>
       <div className="grid gap-3 mb-4">
         {FAQ.map(([q, a]) => (
           <details key={q} className="panel !rounded-[18px] p-4">
-            <summary className="cursor-pointer font-bold text-[17px]">{q}</summary>
-            <p className="m-0 mt-2 text-[16px] text-ink-soft">{a}</p>
+            <summary className="cursor-pointer font-bold text-[17px]">{t(q)}</summary>
+            <p className="m-0 mt-2 text-[16px] text-ink-soft">{t(a)}</p>
           </details>
         ))}
       </div>
