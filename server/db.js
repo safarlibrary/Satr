@@ -351,6 +351,8 @@ if (!db.prepare("SELECT 1 FROM settings WHERE key = 'migrated_hide_clear_pocket'
     "tote-japanese-pink.webp": "tote-japanese-pink-cover.webp",
     "tote-japanese-black.webp": "tote-japanese-black-cover.webp",
     "tote-japanese-green.webp": "tote-japanese-green-cover.webp",
+    "tote-japanese-khaki.webp": "tote-japanese-khaki-cover.webp",
+    "tote-japanese-offwhite.webp": "tote-japanese-offwhite-cover.webp",
     "pen-10color-bunny.webp": "pen-10color-bunny-cover.webp",
     "sticky-pullout-cover.webp": "sticky-pullout-blue-cover.webp",
     "backpack-new-trend-cover.webp": "backpack-new-trend-beige-cover.webp",

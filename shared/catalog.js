@@ -65,8 +65,8 @@ export const SEED_PRODUCTS = [
       وردي: "tote-japanese-pink-cover.webp",
       أسود: "tote-japanese-black-cover.webp",
       أخضر: "tote-japanese-green-cover.webp",
-      "أبيض سكري": "tote-japanese-offwhite.webp",
-      كاكي: "tote-japanese-khaki.webp",
+      "أبيض سكري": "tote-japanese-offwhite-cover.webp",
+      كاكي: "tote-japanese-khaki-cover.webp",
     },
     colorStock: {
       وردي: 6,
