@@ -11,6 +11,7 @@ import {
 import { api } from "./api";
 import { FREE_SHIPPING_MIN, SHIPPING_FEE } from "./format";
 import { initTracking, track } from "./tracking";
+import { catName, localProduct, useLang } from "./i18n";
 
 const sameLine = (c, r, o) => c.id === r && (c.color ?? null) === (o ?? null);
 
@@ -111,8 +112,9 @@ export function StoreProvider({ children: c }) {
     },
     [r, syncCart],
   );
-  const z = useMemo(() => (m.status === "ready" ? m.products : []), [m]);
-  const Q = useMemo(() => (m.status === "ready" ? m.categories : []), [m]);
+  const { lang } = useLang();
+  const z = useMemo(() => (m.status === "ready" ? m.products.map((p) => ({ ...localProduct(p, lang), nameAr: p.name })) : []), [m, lang]);
+  const Q = useMemo(() => (m.status === "ready" ? m.categories.map((c) => ({ ...c, nameAr: c.name, name: catName(c, lang) })) : []), [m, lang]);
   const Z = useMemo(() => {
     const O = r.flatMap((w) => {
       const Y = z.find((J) => J.id === w.id);
@@ -165,7 +167,7 @@ export function StoreProvider({ children: c }) {
         if (product && product.stock > 0) {
           track("add_to_cart", {
             value: product.price * Y,
-            items: [{ id: product.id, name: product.name, price: product.price, qty: Y, color: J }],
+            items: [{ id: product.id, name: product.nameAr ?? product.name, price: product.price, qty: Y, color: J }],
           });
           logAddToCart(product.id, J);
         }

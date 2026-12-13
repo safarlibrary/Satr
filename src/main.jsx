@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { StoreProvider } from "./lib/store";
+import { LangProvider } from "./lib/i18n";
 import "./styles/index.css";
 
 // بعد كل تحديث للموقع تتغيّر أسماء ملفات الكود. لو صفحة مفتوحة قديمة طلبت ملف ما عاد موجود (مثل الخريطة)، نحدّث الصفحة مرة وحدة.
@@ -15,8 +16,10 @@ window.addEventListener("vite:preloadError", () => {
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <StoreProvider>
-      <App />
-    </StoreProvider>
+    <LangProvider>
+      <StoreProvider>
+        <App />
+      </StoreProvider>
+    </LangProvider>
   </StrictMode>,
 );

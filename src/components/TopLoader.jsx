@@ -1,3 +1,4 @@
+import { translate as t } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { WalkingCat } from "./Cat";
 
@@ -57,7 +58,7 @@ export function TopLoader({ route: c }) {
       <div
         className={`top-loader ${f === "done" ? "is-done" : ""}`}
         role="progressbar"
-        aria-label="جاري تحميل الصفحة"
+        aria-label={t("جاري تحميل الصفحة")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(r * 100)}

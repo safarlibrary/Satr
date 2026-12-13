@@ -1,3 +1,4 @@
+import { loc } from "../lib/i18n";
 import { resolveProductImage } from "../lib/product-images";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -27,6 +28,7 @@ import { useStore } from "../lib/store";
 
 import mishmishVideo from "../assets/media/mishmish-guard.mp4";
 import guardPoster from "../assets/media/mishmish-guard-poster.webp";
+import { translate as t } from "../lib/i18n";
 
 export function HomePage() {
   const { catalog: c } = useStore();
@@ -39,12 +41,12 @@ export function HomePage() {
         <div className="my-10 lg:my-14">
           <Marquee
             words={[
-              "دفاتر",
-              "أقلام",
-              "شنط ظهر",
-              "شنط كتف",
-              "ملاحظات لاصقة",
-              "تقاويم مكتبية",
+              t("دفاتر"),
+              t("أقلام"),
+              t("شنط ظهر"),
+              t("شنط كتف"),
+              t("ملاحظات لاصقة"),
+              t("تقاويم مكتبية"),
             ]}
           />
         </div>
@@ -69,16 +71,16 @@ function Hero() {
       />
       <div>
         <span className="tag !bg-mint -rotate-[4deg] inline-flex items-center gap-1.5">
-          قرطاسية مختارة بعناية
+          {t("قرطاسية مختارة بعناية")}
           <Heart className="w-4 h-4" />
         </span>
         <h1 className="mt-5 mb-0 text-[40px] lg:text-[64px] font-extrabold leading-[1.2] tracking-tight">
-          دفاترك وأقلامك
+          {t("دفاترك وأقلامك")}
           <br />
-          وشنطتك،
+          {t("وشنطتك،")}
           <br />
           <span className="relative inline-block text-leaf">
-            جاهزة للدراسة
+            {t("جاهزة للدراسة")}
             <svg
               viewBox="0 0 220 14"
               className="absolute -bottom-3 right-0 w-full h-3.5"
@@ -96,26 +98,25 @@ function Hero() {
           </span>
         </h1>
         <p className="lead mt-7 mb-0 max-w-[40ch] lg:text-[19px]">
-          دفاتر، أقلام، شنط وملاحظات لاصقة — نختارها قطعة قطعة، ونوصلها لباب بيتك قبل
-          أول يوم دراسة.
+          {t("دفاتر، أقلام، شنط وملاحظات لاصقة — نختارها قطعة قطعة، ونوصلها لباب بيتك قبل أول يوم دراسة.")}
         </p>
         <div className="mt-8 flex flex-col items-start gap-[14px]">
           <a href={linkTo("/shop")} className="btn w-[min(100%,250px)] justify-center">
-            تسوّق الآن
+            {t("تسوّق الآن")}
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
           <a href={linkTo("/print")} className="btn btn-butter w-[min(100%,270px)] justify-center !text-[20px]">
-            نــطــبـع لــك 🖨️
+            {t("نــطــبـع لــك 🖨️")}
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
           <a href={linkTo("/tools")} className="btn btn-pink w-[min(100%,290px)] justify-center">
-            أدوات الطالب المجانية
+            {t("أدوات الطالب المجانية")}
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
         </div>
-        <p className="mt-7 mb-0 font-bold text-[16px]">طرق دفع سهلة:</p>
+        <p className="mt-7 mb-0 font-bold text-[16px]">{t("طرق دفع سهلة:")}</p>
         <p className="m-0 text-ink-soft text-[15px]">
-          {paymentMethods(store).join("، ")}
+          {paymentMethods(store).join(t("، "))}
         </p>
       </div>
       <div className="relative mx-auto w-[min(86vw,440px)] aspect-square">
@@ -126,7 +127,7 @@ function Hero() {
           className="absolute left-1/2 top-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2"
         />
         <div className="absolute top-[7%] left-1/2 -translate-x-1/2 bg-card border-2 border-ink rounded-2xl px-4 py-1 text-[16px] font-bold whitespace-nowrap shadow-[3px_3px_0_var(--color-ink)]">
-          <span aria-live="polite">{c ? "هلا! أنا مشمش" : "نايم… اضغطني"}</span>
+          <span aria-live="polite">{c ? t("هلا! أنا مشمش") : t("نايم… اضغطني")}</span>
           <span className="absolute -bottom-[9px] left-1/2 -translate-x-1/2 w-4 h-4 bg-card border-b-2 border-l-2 border-ink -rotate-45" />
         </div>
         <Star className="absolute -top-1 -right-2 w-11 h-11 rotate-12" />
@@ -155,7 +156,7 @@ function Categories() {
   return (
     <section className="wrap py-6" aria-labelledby="cats">
       <div id="cats">
-        <SectionTitle title="تسوّق حسب القسم" />
+        <SectionTitle title={t("تسوّق حسب القسم")} />
       </div>
       <ul className="list-none p-0 m-0 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 lg:gap-5">
         {c.map((r) => (
@@ -199,8 +200,8 @@ function NewArrivals() {
         <div className="wrap">
           <div id="new">
             <SectionTitle
-              title="وصل جديد"
-              sub="أحدث اللي نزل على الرفوف — الكميات محدودة."
+              title={t("وصل جديد")}
+              sub={t("أحدث اللي نزل على الرفوف — الكميات محدودة.")}
             />
           </div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
@@ -210,7 +211,7 @@ function NewArrivals() {
           </div>
           <div className="text-center mt-10">
             <a href={linkTo("/shop")} className="btn btn-butter">
-              شوف كل المنتجات
+              {t("شوف كل المنتجات")}
               <ArrowLeft size={20} strokeWidth={2.6} />
             </a>
           </div>
@@ -248,7 +249,7 @@ function Steps() {
   return (
     <section className="wrap py-16" aria-labelledby="steps">
       <div id="steps">
-        <SectionTitle title="كيف يوصلك طلبك" />
+        <SectionTitle title={t("كيف يوصلك طلبك")} />
       </div>
       <ol className="list-none p-0 m-0 grid gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
         {STEPS.map((c, r) => (
@@ -257,13 +258,13 @@ function Steps() {
               <c.icon size={34} strokeWidth={2} className="text-leaf" />
             </span>
             <p className="m-0 mt-3 text-leaf font-bold text-[18px]">
-              {(r + 1).toLocaleString("ar-SA", {
+              {(r + 1).toLocaleString(loc(), {
                 minimumIntegerDigits: 2,
               })}
             </p>
-            <h3 className="m-0 text-[22px] font-extrabold">{c.title}</h3>
+            <h3 className="m-0 text-[22px] font-extrabold">{t(c.title)}</h3>
             <p className="lead m-0 mt-1 text-[16px] max-w-[26ch] mx-auto">
-              {c.body}
+              {t(c.body)}
             </p>
           </li>
         ))}
@@ -304,16 +305,15 @@ function SchoolListPromo() {
           />
         </svg>
         <div className="relative">
-          <span className="tag !bg-butter rotate-[-3deg]">وفّر وقتك</span>
+          <span className="tag !bg-butter rotate-[-3deg]">{t("وفّر وقتك")}</span>
           <h2 className="mt-4 mb-0 text-[30px] lg:text-[40px] font-extrabold leading-tight">
-            عندك قائمة أدوات من المدرسة؟
+            {t("عندك قائمة أدوات من المدرسة؟")}
           </h2>
           <p className="mt-3 mb-0 text-[17px] max-w-[44ch]">
-            صوّر القائمة وارفعها، ونجهّز لك كل الأدوات في طلب واحد. يوصلك السعر
-            للمراجعة قبل ما تدفع.
+            {t("صوّر القائمة وارفعها، ونجهّز لك كل الأدوات في طلب واحد. يوصلك السعر للمراجعة قبل ما تدفع.")}
           </p>
           <a href="#/school-list" className="btn btn-paper mt-6">
-            ارفع القائمة
+            {t("ارفع القائمة")}
             <ArrowLeft size={20} strokeWidth={2.6} />
           </a>
         </div>
@@ -325,11 +325,11 @@ function SchoolListPromo() {
 
 function ListNote() {
   const c = [
-    "دفتر ٦٠ ورقة × ٤",
-    "أقلام رصاص HB",
-    "ألوان خشب ١٢",
-    "مسطرة ٣٠ سم",
-    "صمغ عصا",
+    t("دفتر ٦٠ ورقة × ٤"),
+    t("أقلام رصاص HB"),
+    t("ألوان خشب ١٢"),
+    t("مسطرة ٣٠ سم"),
+    t("صمغ عصا"),
   ];
   return (
     <div
@@ -338,7 +338,7 @@ function ListNote() {
     >
       <span className="absolute -top-3 left-1/2 -translate-x-1/2 w-24 h-6 bg-mint/80 border border-ink/20 rotate-[-4deg]" />
       <p className="m-0 font-extrabold text-[18px] border-b-2 border-pink-deep pb-1">
-        قائمة الصف الثالث
+        {t("قائمة الصف الثالث")}
       </p>
       <ul className="list-none p-0 m-0 mt-2">
         {c.map((r, o) => (
@@ -361,7 +361,7 @@ function ListNote() {
   );
 }
 
-function MishmishVideo({ src = mishmishVideo, poster = guardPoster, label = "مشمش القطو يمشي بين رفوف وصناديق المنتجات كأنه يحرسها" }) {
+function MishmishVideo({ src = mishmishVideo, poster = guardPoster, label = t("مشمش القطو يمشي بين رفوف وصناديق المنتجات كأنه يحرسها") }) {
   const c = useRef(null);
   useEffect(() => {
     const r = c.current;
@@ -427,26 +427,24 @@ function About() {
           <MishmishVideo />
         )}
         <figcaption className="text-center text-[17px] font-bold pt-2">
-          {c ? "ركّب الصورة وخلّ مشمش يقوم" : "مشمش حارس المخزن"}
+          {c ? t("ركّب الصورة وخلّ مشمش يقوم") : t("مشمش حارس المخزن")}
         </figcaption>
       </figure>
       <div>
         <h2 className="m-0 text-[30px] lg:text-[40px] font-extrabold">
-          هلا فيك!
+          {t("هلا فيك!")}
         </h2>
         <p className="mt-3 mb-0 text-[17px] text-ink-soft max-w-[48ch]">
-          سفر متجر قرطاسية صغير، نحب الورق الحلو والأقلام اللي تكتب بنعومة.
-          نجرّب كل منتج قبل ما نعرضه، ونختار اللي يستاهل يرافقك طول السنة
-          الدراسية.
+          {t("سفر متجر قرطاسية صغير، نحب الورق الحلو والأقلام اللي تكتب بنعومة. نجرّب كل منتج قبل ما نعرضه، ونختار اللي يستاهل يرافقك طول السنة الدراسية.")}
         </p>
         <button
           type="button"
           className="btn btn-butter mt-6"
           onClick={() => r((o) => !o)}
         >
-          {c ? "رجّع مشمش يمشي" : "العب مع مشمش"}
+          {c ? t("رجّع مشمش يمشي") : t("العب مع مشمش")}
         </button>
-        <p className="mt-3 mb-0 text-[15px] text-ink-soft">— فريق سفر</p>
+        <p className="mt-3 mb-0 text-[15px] text-ink-soft">{t("— فريق سفر")}</p>
       </div>
     </section>
   );

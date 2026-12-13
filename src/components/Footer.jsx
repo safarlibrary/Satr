@@ -1,8 +1,10 @@
+import { loc } from "../lib/i18n";
 import { BrandMark } from "./Brand";
 import { WavyEdge } from "./Decor";
 import { paymentMethods } from "../lib/format";
 import { linkTo } from "../lib/router";
 import { useStore } from "../lib/store";
+import { translate as t } from "../lib/i18n";
 
 const SOCIAL = [
   ["instagram", "إنستقرام"],
@@ -28,28 +30,28 @@ export function Footer() {
           <div>
             <BrandMark size="lg" />
             <p className="m-0 mt-2 text-ink-soft max-w-[34ch]">
-              قرطاسية وأدوات مدرسية نختارها بعناية، ونوصلها لباب بيتك في الرياض ونشحنها لباقي المدن.
+              {t("قرطاسية وأدوات مدرسية نختارها بعناية، ونوصلها لباب بيتك في الرياض ونشحنها لباقي المدن.")}
             </p>
           </div>
           <FooterLinks
-            title="المتجر"
+            title={t("المتجر")}
             links={[
-              ["كل المنتجات", linkTo("/shop")],
-              ["قائمة المدرسة", "#/school-list"],
-              ["نسخ وطباعة", linkTo("/print")],
-              ["أدوات الطالب المجانية", linkTo("/tools")],
+              [t("كل المنتجات"), linkTo("/shop")],
+              [t("قائمة المدرسة"), "#/school-list"],
+              [t("نسخ وطباعة"), linkTo("/print")],
+              [t("أدوات الطالب المجانية"), linkTo("/tools")],
             ]}
           />
           <FooterLinks
-            title="مساعدة"
+            title={t("مساعدة")}
             links={[
-              ["تتبع طلبك", "#/track"],
-              ["الاسترجاع والاستبدال", "#/returns"],
-              ["تواصل معنا", "#/contact"],
+              [t("تتبع طلبك"), "#/track"],
+              [t("الاسترجاع والاستبدال"), "#/returns"],
+              [t("تواصل معنا"), "#/contact"],
             ]}
           />
           <div>
-            <p className="font-extrabold text-[20px] m-0 mb-3">ندفع بـ</p>
+            <p className="font-extrabold text-[20px] m-0 mb-3">{t("ندفع بـ")}</p>
             <ul className="flex flex-wrap gap-2 list-none p-0 m-0">
               {paymentMethods(storeState).map((c) => (
                 <li key={c} className="chip !min-h-9 !text-[14px] !bg-card">
@@ -63,7 +65,7 @@ export function Footer() {
           <div className="wrap pb-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-[15px]">
             {social.map(([key, label]) => (
               <a key={key} href={store[key]} target="_blank" rel="noopener noreferrer" className="font-bold text-ink no-underline hover:underline">
-                {label}
+                {t(label)}
               </a>
             ))}
             {store.officialEmail && (
@@ -79,7 +81,7 @@ export function Footer() {
             <div className="grid gap-1 text-[14px] text-ink-soft">
               {freelance && (
                 <p className="m-0">
-                  <span>وثيقة العمل الحر: </span>
+                  <span>{t("وثيقة العمل الحر:")} </span>
                   {legalInfo.freelanceUrl ? (
                     <a href={legalInfo.freelanceUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-ink" dir="ltr">
                       {freelance}
@@ -93,7 +95,7 @@ export function Footer() {
               )}
               {businessCenter && (
                 <p className="m-0">
-                  <span>السجل / مركز الأعمال: </span>
+                  <span>{t("السجل / مركز الأعمال:")} </span>
                   <b className="text-ink" dir="ltr">
                     {businessCenter}
                   </b>
@@ -101,8 +103,8 @@ export function Footer() {
               )}
               <p className="m-0">
                 {"© "}
-                {new Date().getFullYear().toLocaleString("ar-SA", { useGrouping: false })}
-                {" سفر. جميع الحقوق محفوظة."}
+                {new Date().getFullYear().toLocaleString(loc(), { useGrouping: false })}
+                {t(" سفر. جميع الحقوق محفوظة.")}
               </p>
             </div>
           </div>

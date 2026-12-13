@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import catImage from "../assets/media/mishmish.webp";
+import { translate as t } from "../lib/i18n";
 
 const CAT_INK = "#1c2040";
 
@@ -125,7 +126,7 @@ export function SleepyCatButton({ className: c, onWake: r }) {
       className={`cat-btn ${c ?? ""}`}
       aria-pressed={f}
       aria-label={
-        f ? "القطو صاحي — اضغط عشان ينام" : "القطو نايم — اضغط عشان يصحى"
+        f ? t("القطو صاحي — اضغط عشان ينام") : t("القطو نايم — اضغط عشان يصحى")
       }
       onClick={() => {
         g((S) => !S);

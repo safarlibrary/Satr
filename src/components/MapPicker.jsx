@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { LocateFixed } from "lucide-react";
 import { api } from "../lib/api";
+import { translate as t } from "../lib/i18n";
 
 // خريطة تحديد الموقع في صفحة إتمام الطلب (OpenStreetMap).
 // العميل يضغط على الخريطة أو يسحب الدبوس، ونعبّي الحي والشارع تلقائيًا.
@@ -33,14 +34,14 @@ export function MapPicker({ city, value, onPick }) {
         place(p.lat, p.lng);
       });
     } else if (marker.current) marker.current.setLatLng([lat, lng]);
-    setStatus("جاري جلب العنوان…");
+    setStatus(t("جاري جلب العنوان…"));
     try {
       const address = await api(`/api/geo/reverse?lat=${lat}&lng=${lng}`);
       pickRef.current({ lat, lng, ...address });
-      setStatus(address.street || address.district ? "تم تعبئة الحي والشارع، عدّلها إذا تحتاج" : "حدّدنا الموقع، اكتب الحي والشارع");
+      setStatus(address.street || address.district ? t("تم تعبئة الحي والشارع، عدّلها إذا تحتاج") : t("حدّدنا الموقع، اكتب الحي والشارع"));
     } catch {
       pickRef.current({ lat, lng });
-      setStatus("حدّدنا الموقع، اكتب الحي والشارع");
+      setStatus(t("حدّدنا الموقع، اكتب الحي والشارع"));
     }
   };
 
@@ -97,12 +98,12 @@ export function MapPicker({ city, value, onPick }) {
   }, [city]);
 
   const locate = () => {
-    if (!navigator.geolocation) return setStatus("جهازك ما يدعم تحديد الموقع");
-    setStatus("جاري تحديد موقعك…");
+    if (!navigator.geolocation) return setStatus(t("جهازك ما يدعم تحديد الموقع"));
+    setStatus(t("جاري تحديد موقعك…"));
     let done = false;
     // لو المتصفح ما رد (مثلًا نافذة الإذن مخفية) ما نخلي الرسالة معلّقة
     const stuck = setTimeout(() => {
-      if (!done) setStatus("ما وصلنا موقعك. تأكد إن الموقع مسموح للمتصفح، أو اكتب الحي والشارع يدوي.");
+      if (!done) setStatus(t("ما وصلنا موقعك. تأكد إن الموقع مسموح للمتصفح، أو اكتب الحي والشارع يدوي."));
     }, 15000);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -114,7 +115,7 @@ export function MapPicker({ city, value, onPick }) {
       (err) => {
         done = true;
         clearTimeout(stuck);
-        setStatus(err?.code === 1 ? "الموقع غير مسموح للمتصفح. فعّله من إعدادات الموقع، أو اكتب الحي والشارع يدوي." : "ما قدرنا نحدد موقعك، اكتب الحي والشارع يدوي.");
+        setStatus(err?.code === 1 ? t("الموقع غير مسموح للمتصفح. فعّله من إعدادات الموقع، أو اكتب الحي والشارع يدوي.") : t("ما قدرنا نحدد موقعك، اكتب الحي والشارع يدوي."));
       },
       { enableHighAccuracy: false, timeout: 12000, maximumAge: 60000 },
     );
@@ -123,25 +124,25 @@ export function MapPicker({ city, value, onPick }) {
   return (
     <div className="grid gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="label !mb-0">حدّد موقعك على الخريطة</span>
+        <span className="label !mb-0">{t("حدّد موقعك على الخريطة")}</span>
         <button type="button" className="btn btn-sm btn-paper !min-h-10" onClick={locate}>
           <LocateFixed size={18} aria-hidden="true" />
-          موقعي الحالي
+          {t("موقعي الحالي")}
         </button>
       </div>
       <div
         ref={box}
         className="relative z-0 h-64 sm:h-72 rounded-[18px] border-2 border-ink overflow-hidden bg-mint-soft"
         role="application"
-        aria-label="خريطة لتحديد موقع التوصيل"
+        aria-label={t("خريطة لتحديد موقع التوصيل")}
       />
       {mapError && (
         <p role="alert" className="m-0 text-[14px] font-bold text-[#b0354f]">
-          الخريطة ما حمّلت (قد يكون النت ضعيف). تقدر تكمّل بدونها: اكتب الحي والشارع، أو حدّث الصفحة وجرّب.
+          {t("الخريطة ما حمّلت (قد يكون النت ضعيف). تقدر تكمّل بدونها: اكتب الحي والشارع، أو حدّث الصفحة وجرّب.")}
         </p>
       )}
       <p className="m-0 text-[14px] text-ink-soft" aria-live="polite">
-        {status || "اضغط على مكان بيتك في الخريطة، ونعبّي الحي والشارع تلقائيًا."}
+        {status || t("اضغط على مكان بيتك في الخريطة، ونعبّي الحي والشارع تلقائيًا.")}
       </p>
     </div>
   );

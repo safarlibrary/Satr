@@ -5,6 +5,7 @@ import { OrderProgress } from "../components/Order";
 import { api } from "../lib/api";
 import { useStore } from "../lib/store";
 import { OrderReceipt, rememberedPhone } from "../components/receipt/OrderReceipt";
+import { translate as t } from "../lib/i18n";
 
 // حدث "شراء" للتحليلات — مرة وحدة لكل طلب (حتى لو العميل حدّث الصفحة)
 function purchased(order) {
@@ -106,20 +107,20 @@ export function OrderPage({ number: c }) {
   return (
     <section className="wrap pt-10 max-w-[640px]">
       {r.status === "loading" && (
-        <p className="lead text-center">جاري تحميل الطلب…</p>
+        <p className="lead text-center">{t("جاري تحميل الطلب…")}</p>
       )}
       {r.status === "error" && (
         <div className="text-center">
           <h1 className="text-[26px] font-extrabold m-0">{r.message}</h1>
           <a href="#/track" className="btn mt-6">
-            تتبع طلب ثاني
+            {t("تتبع طلب ثاني")}
           </a>
         </div>
       )}
       {r.status === "ready" && (
         <div className="grid gap-6">
           <div className="text-center">
-            <h1 className="section-title !text-[32px]">شكراً! استلمنا طلبك</h1>
+            <h1 className="section-title !text-[32px]">{t("شكراً! استلمنا طلبك")}</h1>
             <Squiggle />
           </div>
           <div className="panel p-6 sm:p-8 grid gap-6">
@@ -132,15 +133,15 @@ export function OrderPage({ number: c }) {
             <OrderProgress status={r.order.status} />
             <p className="m-0 text-center text-[15px]">
               {r.order.paymentStatus === "awaiting_payment"
-                ? "لم نستلم الدفع بعد. إذا انقطعت أثناء الدفع، ارجع لصفحة الدفع من جديد."
+                ? t("لم نستلم الدفع بعد. إذا انقطعت أثناء الدفع، ارجع لصفحة الدفع من جديد.")
                 : r.order.paymentMethod === "cod"
-                  ? "بندفع عند الاستلام، ما تحتاج تسوي شي الحين."
-                  : "تم الدفع، شكراً لك."}
+                  ? t("بندفع عند الاستلام، ما تحتاج تسوي شي الحين.")
+                  : t("تم الدفع، شكراً لك.")}
             </p>
           </div>
           <div className="text-center">
             <a href={`#/track/${encodeURIComponent(r.order.number)}`} className="btn btn-paper">
-              تابع طلبك لاحقاً بالجوال
+              {t("تابع طلبك لاحقاً بالجوال")}
             </a>
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { colorName } from "../lib/i18n";
+import { loc } from "../lib/i18n";
 import { useEffect, useState } from "react";
 import { rememberOrder } from "../components/receipt/OrderReceipt";
 import { ProductArt } from "../components/Art";
@@ -15,26 +17,27 @@ import { DELIVERY, isRiyadh } from "../../shared/delivery";
 import { vatAmount, vatNote, round2 } from "../../shared/tax";
 import { MapPicker } from "../components/MapPicker";
 import { MAIN_CITIES, OTHER_SORTED } from "../../shared/cities";
+import { translate as t } from "../lib/i18n";
 
 function validateAddress(c) {
   const r = {};
   if (c.name.trim().length < 2) {
-    r.name = "اكتب اسمك";
+    r.name = t("اكتب اسمك");
   }
   if (!isSaudiMobile(c.phone)) {
-    r.phone = "رقم الجوال مو صحيح، اكتبه مثل 0536689919";
+    r.phone = t("رقم الجوال مو صحيح، اكتبه مثل 0536689919");
   }
   if (c.city.trim().length < 2) {
-    r.city = "اختر المدينة";
+    r.city = t("اختر المدينة");
   }
   if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email.trim())) {
-    r.email = "البريد غير صحيح";
+    r.email = t("البريد غير صحيح");
   }
   if (c.district.trim().length < 2) {
-    r.district = "اكتب الحي";
+    r.district = t("اكتب الحي");
   }
   if (c.address.trim().length < 3) {
-    r.address = "اكتب الشارع ورقم المبنى";
+    r.address = t("اكتب الشارع ورقم المبنى");
   }
   return r;
 }
@@ -122,7 +125,7 @@ export function CheckoutPage() {
     if (ready) {
       track("begin_checkout", {
         value: r,
-        items: c.map((l) => ({ id: l.id, name: l.product.name, price: l.product.price, qty: l.qty, color: l.color })),
+        items: c.map((l) => ({ id: l.id, name: l.product.nameAr ?? l.product.name, price: l.product.price, qty: l.qty, color: l.color })),
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -147,12 +150,12 @@ export function CheckoutPage() {
     return (
       <section className="wrap py-16 text-center">
         <SleepingCat className="w-32 mx-auto" />
-        <h1 className="text-[30px] font-extrabold mt-4 mb-1">السلة فاضية</h1>
+        <h1 className="text-[30px] font-extrabold mt-4 mb-1">{t("السلة فاضية")}</h1>
         <p className="lead m-0">
-          أضف منتجات من المتجر وبعدها كمّل الطلب من هنا.
+          {t("أضف منتجات من المتجر وبعدها كمّل الطلب من هنا.")}
         </p>
         <a href="#/shop" className="btn mt-6">
-          تسوّق الآن
+          {t("تسوّق الآن")}
         </a>
       </section>
     );
@@ -162,7 +165,7 @@ export function CheckoutPage() {
     const et = validateAddress(m);
     y(et);
     if (Object.keys(et).length) {
-      O("في حقول ناقصة، راجعها تحت.");
+      O(t("في حقول ناقصة، راجعها تحت."));
       return;
     }
     O("");
@@ -170,7 +173,7 @@ export function CheckoutPage() {
     try {
       if (h === "online" && demoPayment && !g) {
         // وضع تجريبي: ما ننشئ طلب، نحفظ ملخص السلة ونفتح صفحة الدفع التجريبية
-        const lines = c.map((W) => ({ name: W.product.name, color: W.color, qty: W.qty, price: W.product.price }));
+        const lines = c.map((W) => ({ name: W.product.nameAr ?? W.product.name, color: W.color, qty: W.qty, price: W.product.price }));
         try {
           sessionStorage.setItem("satr-demo-pay", JSON.stringify({ lines, customer: { name: m.name, city: m.city }, shipping: C, vat, total: grandTotal, subtotal: r }));
         } catch {}
@@ -205,19 +208,19 @@ export function CheckoutPage() {
       o();
       window.location.hash = `#/order/${K.number}`;
     } catch (K) {
-      O(K instanceof ApiError ? K.message : "صار خطأ، جرّب مرة ثانية.");
+      O(K instanceof ApiError ? K.message : t("صار خطأ، جرّب مرة ثانية."));
       Q(false);
     }
   };
   return (
     <section className="wrap pt-10">
       <div className="text-center">
-        <h1 className="section-title !text-[36px]">إتمام الطلب</h1>
+        <h1 className="section-title !text-[36px]">{t("إتمام الطلب")}</h1>
         <Squiggle />
       </div>
       {payFailed && (
         <p role="alert" className="panel mt-6 mb-0 p-4 font-bold text-center">
-          ما اكتمل الدفع، وما انسحب منك شي. بياناتك محفوظة، تأكد منها وجرّب الدفع من جديد.
+          {t("ما اكتمل الدفع، وما انسحب منك شي. بياناتك محفوظة، تأكد منها وجرّب الدفع من جديد.")}
         </p>
       )}
       <div className="mt-8 grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-start">
@@ -227,11 +230,11 @@ export function CheckoutPage() {
           onSubmit={Y}
           noValidate
         >
-          <h2 className="m-0 text-[22px] font-extrabold">عنوان التوصيل</h2>
+          <h2 className="m-0 text-[22px] font-extrabold">{t("عنوان التوصيل")}</h2>
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
               id="c-name"
-              label="الاسم"
+              label={t("الاسم")}
               autoComplete="name"
               value={m.name}
               onChange={w("name")}
@@ -240,7 +243,7 @@ export function CheckoutPage() {
             />
             <Field
               id="c-phone"
-              label="رقم الجوال"
+              label={t("رقم الجوال")}
               type="tel"
               autoComplete="tel"
               placeholder="05xxxxxxxx"
@@ -252,7 +255,7 @@ export function CheckoutPage() {
             />
             <Field
               id="c-email"
-              label="البريد (اختياري، للفاتورة)"
+              label={t("البريد (اختياري، للفاتورة)")}
               type="email"
               autoComplete="email"
               dir="ltr"
@@ -262,7 +265,7 @@ export function CheckoutPage() {
             />
             <div>
               <label className="label" htmlFor="c-city">
-                المدينة
+                {t("المدينة")}
               </label>
               <select
                 id="c-city"
@@ -275,24 +278,24 @@ export function CheckoutPage() {
                 }}
                 aria-invalid={S.city ? true : undefined}
               >
-                <option value="">اختر المدينة</option>
-                <optgroup label="المدن الرئيسية">
+                <option value="">{t("اختر المدينة")}</option>
+                <optgroup label={t("المدن الرئيسية")}>
                   {MAIN_CITIES.map((city) => (
                     <option key={city} value={city}>
-                      {city}
+                      {t(city)}
                     </option>
                   ))}
                 </optgroup>
-                <optgroup label="كل المدن">
+                <optgroup label={t("كل المدن")}>
                   {OTHER_SORTED.map((city) => (
                     <option key={city} value={city}>
-                      {city}
+                      {t(city)}
                     </option>
                   ))}
                 </optgroup>
               </select>
               {S.city && <p className="m-0 mt-1.5 text-[14px] font-bold text-[#b0354f]">{S.city}</p>}
-              {m.city && <p className="m-0 mt-1.5 text-[14px] text-ink-soft">{outside ? DELIVERY.other : DELIVERY.riyadh}</p>}
+              {m.city && <p className="m-0 mt-1.5 text-[14px] text-ink-soft">{t(outside ? DELIVERY.other : DELIVERY.riyadh)}</p>}
             </div>
           </div>
           {m.city && (
@@ -314,7 +317,7 @@ export function CheckoutPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             <Field
               id="c-district"
-              label="الحي"
+              label={t("الحي")}
               autoComplete="address-level3"
               value={m.district}
               onChange={w("district")}
@@ -322,7 +325,7 @@ export function CheckoutPage() {
             />
             <Field
               id="c-address"
-              label="الشارع ورقم المبنى"
+              label={t("الشارع ورقم المبنى")}
               autoComplete="street-address"
               value={m.address}
               onChange={w("address")}
@@ -331,12 +334,12 @@ export function CheckoutPage() {
           </div>
           <div>
             <label className="label" htmlFor="c-note">
-              أضف ملاحظة (اختياري)
+              {t("أضف ملاحظة (اختياري)")}
             </label>
             <textarea
               id="c-note"
               className="field min-h-24 resize-y leading-relaxed"
-              placeholder="مثلًا: تغليف هدية، أو وقت مناسب للتوصيل…"
+              placeholder={t("مثلًا: تغليف هدية، أو وقت مناسب للتوصيل…")}
               maxLength={500}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -344,35 +347,35 @@ export function CheckoutPage() {
           </div>
           <fieldset className="border-0 p-0 m-0 mt-2">
             <legend className="m-0 mb-3 text-[22px] font-extrabold">
-              طريقة الدفع
+              {t("طريقة الدفع")}
             </legend>
             <div className="grid gap-3">
               <PaymentOption
                 checked={h === "cod"}
                 disabled={outside}
                 onSelect={() => E("cod")}
-                title="الدفع عند الاستلام"
-                note={outside ? "متاح داخل الرياض فقط" : "ادفع للمندوب نقداً أو بالبطاقة عند التوصيل"}
+                title={t("الدفع عند الاستلام")}
+                note={outside ? t("متاح داخل الرياض فقط") : t("ادفع للمندوب نقداً أو بالبطاقة عند التوصيل")}
               />
               <PaymentOption
                 checked={h === "online"}
                 disabled={!g && !demoPayment}
                 onSelect={() => E("online")}
-                title={demoPayment && !g ? "مدى، Apple Pay (تجريبي)" : "مدى، Apple Pay، بطاقات"}
+                title={demoPayment && !g ? t("مدى، Apple Pay (تجريبي)") : t("مدى، Apple Pay، بطاقات")}
                 note={
                   g
-                    ? "تنتقل لصفحة الدفع الآمنة وترجع للطلب"
+                    ? t("تنتقل لصفحة الدفع الآمنة وترجع للطلب")
                     : demoPayment
-                      ? "صفحة تجربة: تعبّي بيانات وهمية ويطلع لك فاتورة، بدون خصم"
-                      : "الدفع الإلكتروني غير مفعّل حالياً"
+                      ? t("صفحة تجربة: تعبّي بيانات وهمية ويطلع لك فاتورة، بدون خصم")
+                      : t("الدفع الإلكتروني غير مفعّل حالياً")
                 }
               />
               {tabby && (
                 <PaymentOption
                   checked={h === "tabby"}
                   onSelect={() => E("tabby")}
-                  title="تابي — قسّمها على ٤ دفعات"
-                  note="بدون فوائد، تنتقل لصفحة تابي وترجع للطلب"
+                  title={t("تابي — قسّمها على ٤ دفعات")}
+                  note={t("بدون فوائد، تنتقل لصفحة تابي وترجع للطلب")}
                 />
               )}
             </div>
@@ -388,9 +391,9 @@ export function CheckoutPage() {
         </form>
         <aside
           className="panel !bg-mint-soft p-6 lg:sticky lg:top-24"
-          aria-label="ملخص الطلب"
+          aria-label={t("ملخص الطلب")}
         >
-          <h2 className="m-0 text-[22px] font-extrabold">ملخص الطلب</h2>
+          <h2 className="m-0 text-[22px] font-extrabold">{t("ملخص الطلب")}</h2>
           <ul className="list-none p-0 m-0 mt-4 grid gap-3">
             {c.map((J) => (
               <li
@@ -403,25 +406,25 @@ export function CheckoutPage() {
                     background: J.product.tint,
                   }}
                 >
-                  <ProductArt product={J.product} color={J.color} className="w-9 h-9" />
+                  <ProductArt product={J.product} color={colorName(J.color)} className="w-9 h-9" />
                 </span>
                 <span className="flex-1 text-[15px] font-bold leading-snug">
                   {J.product.name}
                   {J.color && (
                     <span className="block font-normal text-ink-soft">
-                      {"اللون: "}
+                      {t("اللون: ")}
                       {J.color}
                     </span>
                   )}
                   {J.note && (
                     <span className="block font-normal text-ink-soft break-words">
-                      {"ملاحظة: "}
+                      {t("ملاحظة: ")}
                       {J.note}
                     </span>
                   )}
                   <span className="block font-normal text-ink-soft">
                     {"× "}
-                    {J.qty.toLocaleString("ar-SA")}
+                    {J.qty.toLocaleString(loc())}
                   </span>
                 </span>
                 <span className="font-bold">
@@ -431,29 +434,29 @@ export function CheckoutPage() {
             ))}
           </ul>
           <dl className="m-0 mt-5 pt-4 border-t-2 border-dashed border-ink/30 grid grid-cols-2 gap-y-1.5 text-[16px]">
-            <dt>المنتجات</dt>
+            <dt>{t("المنتجات")}</dt>
             <dd className="m-0 text-end">{formatPrice(r)}</dd>
-            <dt>التوصيل</dt>
-            <dd className="m-0 text-end">{C ? formatPrice(C) : "مجاني"}</dd>
+            <dt>{t("التوصيل")}</dt>
+            <dd className="m-0 text-end">{C ? formatPrice(C) : t("مجاني")}</dd>
             {vat > 0 && (
               <>
-                <dt>ضريبة القيمة المضافة ({vatRate.toLocaleString("ar-SA")}٪)</dt>
+                <dt>{t("ضريبة القيمة المضافة ({r}٪)", { r: vatRate.toLocaleString(loc()) })}</dt>
                 <dd className="m-0 text-end">{formatPrice(vat)}</dd>
               </>
             )}
-            <dt className="font-extrabold text-[19px] pt-2">الإجمالي</dt>
+            <dt className="font-extrabold text-[19px] pt-2">{t("الإجمالي")}</dt>
             <dd className="m-0 text-end font-extrabold text-[19px] pt-2">
               {formatPrice(grandTotal)}
             </dd>
           </dl>
-          {vatNote(vatRate) && <p className="m-0 mt-2 text-[14px] text-ink-soft">{vatNote(vatRate)}</p>}
+          {vatNote(vatRate) && <p className="m-0 mt-2 text-[14px] text-ink-soft">{t("الأسعار غير شاملة ضريبة القيمة المضافة ({r}٪)، وتنضاف عند الدفع.", { r: Number(vatRate).toLocaleString(loc()) })}</p>}
           <button
             type="submit"
             form="checkout-form"
             className="btn btn-pink w-full mt-5"
             disabled={z}
           >
-            {z ? "جاري تأكيد الطلب…" : `أكّد الطلب - ${formatPrice(grandTotal)}`}
+            {z ? t("جاري تأكيد الطلب…") : t("أكّد الطلب - {v0}", { v0: formatPrice(grandTotal) })}
           </button>
         </aside>
       </div>

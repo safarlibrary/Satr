@@ -2,6 +2,7 @@ import { mkdirSync, rmSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { CATEGORIES, SEED_PRODUCTS } from "../shared/catalog.js";
+import { PRODUCT_EN } from "../shared/catalog-en.js";
 import { ENV } from "./env.js";
 import { SEED_COSTS } from "./seed-costs.js";
 import { DEFAULT_SETTINGS, PUBLIC_SETTING_KEYS } from "../shared/settings.js";
@@ -215,7 +216,7 @@ export function publicProduct(p) {
   return rest;
 }
 
-const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost", "perPiece", "multiColor"];
+const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost", "perPiece", "multiColor", "en"];
 const productData = (product) => JSON.stringify(Object.fromEntries(PRODUCT_FIELDS.filter((k) => product[k] !== undefined).map((k) => [k, product[k]])));
 
 export function insertProduct(product) {
@@ -395,6 +396,8 @@ if (!db.prepare("SELECT 1 FROM settings WHERE key = 'migrated_hide_clear_pocket'
     if (row.id === "tote-fleece" && data.images === undefined) {
       data.images = ["tote-fleece-green-back-cover.webp"];
     }
+    // الترجمة الإنجليزية الجاهزة: تنحط مرة وحدة وتتعدّل بعدها من لوحة التحكم
+    if (!data.en && PRODUCT_EN[row.id]) data.en = PRODUCT_EN[row.id];
     const image = row.image ? fix(row.image) : row.image;
     if (JSON.stringify(data) !== before || image !== row.image) {
       db.prepare("UPDATE products SET data = ?, image = ? WHERE id = ?").run(JSON.stringify(data), image, row.id);

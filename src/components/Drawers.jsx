@@ -1,3 +1,5 @@
+import { colorName } from "../lib/i18n";
+import { loc } from "../lib/i18n";
 import { useEffect } from "react";
 import { Trash2, X } from "lucide-react";
 import { ProductArt } from "./Art";
@@ -7,6 +9,7 @@ import { NAV_LINKS } from "./Header";
 import { QtyStepper } from "./QtyStepper";
 import { formatPrice } from "../lib/format";
 import { useStore } from "../lib/store";
+import { translate as t } from "../lib/i18n";
 
 function useDrawer(c, r) {
   const { returnFocus: o } = useStore();
@@ -39,13 +42,13 @@ export function MenuDrawer({ route: c }) {
           className="drawer drawer-right"
           role="dialog"
           aria-modal="true"
-          aria-label="القائمة"
+          aria-label={t("القائمة")}
         >
           <div className="flex items-center justify-between px-5 h-[68px] border-b-2 border-ink">
-            <span className="text-[22px] font-extrabold">القائمة</span>
+            <span className="text-[22px] font-extrabold">{t("القائمة")}</span>
             <button
               className="icon-btn !bg-pink"
-              aria-label="إغلاق القائمة"
+              aria-label={t("إغلاق القائمة")}
               onClick={f}
               autoFocus
             >
@@ -104,13 +107,13 @@ export function CartDrawer() {
         className="drawer drawer-left"
         role="dialog"
         aria-modal="true"
-        aria-label="السلة"
+        aria-label={t("السلة")}
       >
         <div className="flex items-center justify-between px-5 h-[68px] border-b-2 border-ink">
-          <span className="text-[22px] font-extrabold">سلتك</span>
+          <span className="text-[22px] font-extrabold">{t("سلتك")}</span>
           <button
             className="icon-btn !bg-pink"
-            aria-label="إغلاق السلة"
+            aria-label={t("إغلاق السلة")}
             onClick={b}
             autoFocus
           >
@@ -120,10 +123,10 @@ export function CartDrawer() {
         {o.length === 0 ? (
           <div className="flex-1 grid place-content-center text-center gap-3 p-6">
             <SleepingCat className="w-28 mx-auto" />
-            <p className="text-[20px] font-bold m-0">السلة فاضية</p>
-            <p className="lead m-0">ابدأ من المتجر وضيف اللي تحتاجه للدراسة.</p>
+            <p className="text-[20px] font-bold m-0">{t("السلة فاضية")}</p>
+            <p className="lead m-0">{t("ابدأ من المتجر وضيف اللي تحتاجه للدراسة.")}</p>
             <a href="#/shop" className="btn mx-auto mt-2" onClick={b}>
-              تسوّق الآن
+              {t("تسوّق الآن")}
             </a>
           </div>
         ) : (
@@ -131,12 +134,10 @@ export function CartDrawer() {
             <div className="px-5 py-3 border-b-2 border-dashed border-ink/20 text-[15px]">
               {S > 0 ? (
                 <>
-                  {"باقي "}
-                  <b>{formatPrice(S)}</b>
-                  {" وتوصلك الطلبية مجانًا"}
+                  {t("باقي {amount} وتوصلك الطلبية مجانًا", { amount: formatPrice(S) })}
                 </>
               ) : (
-                <b>التوصيل مجاني لطلبك 🎉</b>
+                <b>{t("التوصيل مجاني لطلبك 🎉")}</b>
               )}
               <div className="mt-2 h-3 rounded-full border-2 border-ink bg-card overflow-hidden">
                 <div
@@ -159,7 +160,7 @@ export function CartDrawer() {
                       background: y.product.tint,
                     }}
                   >
-                    <ProductArt product={y.product} color={y.color} className="w-14 h-14" />
+                    <ProductArt product={y.product} color={colorName(y.color)} className="w-14 h-14" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="m-0 font-bold leading-snug">
@@ -167,13 +168,13 @@ export function CartDrawer() {
                     </p>
                     {y.color && (
                       <p className="m-0 text-[14px] text-ink-soft">
-                        {"اللون: "}
+                        {t("اللون: ")}
                         {y.color}
                       </p>
                     )}
                     {y.note && (
                       <p className="m-0 text-[14px] text-ink-soft break-words">
-                        {"ملاحظة: "}
+                        {t("ملاحظة: ")}
                         {y.note}
                       </p>
                     )}
@@ -181,7 +182,7 @@ export function CartDrawer() {
                       <b>{formatPrice(y.product.price * y.qty)}</b>
                       {y.qty > 1 && (
                         <span className="text-ink-soft">
-                          {` (${y.qty.toLocaleString("ar-SA")} × ${formatPrice(y.product.price)})`}
+                          {` (${y.qty.toLocaleString(loc())} × ${formatPrice(y.product.price)})`}
                         </span>
                       )}
                     </p>
@@ -194,7 +195,7 @@ export function CartDrawer() {
                       />
                       <button
                         className="grid place-items-center w-11 h-11 rounded-xl bg-transparent border-0 text-ink-soft"
-                        aria-label={`حذف ${y.product.name}`}
+                        aria-label={t("حذف {name}", { name: y.product.name })}
                         onClick={() => m(y.id, y.color)}
                       >
                         <Trash2 size={18} />
@@ -206,11 +207,11 @@ export function CartDrawer() {
             </ul>
             <div className="p-5 border-t-2 border-ink bg-card">
               <div className="flex justify-between text-[18px] font-bold mb-3">
-                <span>المجموع</span>
+                <span>{t("المجموع")}</span>
                 <span>{formatPrice(f)}</span>
               </div>
               <a href="#/checkout" className="btn btn-pink w-full" onClick={b}>
-                كمّل الطلب
+                {t("كمّل الطلب")}
               </a>
             </div>
           </>

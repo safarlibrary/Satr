@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 
 import puzzleImage from "../assets/media/puzzle-mishmish.webp";
+import { translate as t } from "../lib/i18n";
 
 const PZ_INK = "#3b3242";
 
@@ -158,12 +159,12 @@ export function Puzzle({ onDone: c }) {
       if (Z === GRID * GRID) {
         if (!h.current) {
           h.current = true;
-          b("كملتها! مشمش يقوم ويمشي...");
+          b(t("كملتها! مشمش يقوم ويمشي..."));
           E.current = window.setTimeout(() => z.current(), 1600);
         }
         return;
       }
-      b(`تمام! باقي ${GRID * GRID - Z} قطع`);
+      b(t("تمام! باقي {v0} قطع", { v0: GRID * GRID - Z }));
     }
   }, [Z]);
   function O(W) {
@@ -253,7 +254,7 @@ export function Puzzle({ onDone: c }) {
     const R = r.pieces[W];
     if (!R.placed) {
       if (!C(W) && isOverBoard(R)) {
-        b("القطعة ما تركب هنا، جرّب مكان ثاني");
+        b(t("القطعة ما تركب هنا، جرّب مكان ثاني"));
       }
     }
   }
@@ -288,7 +289,7 @@ export function Puzzle({ onDone: c }) {
     if (W.key === "Enter" || W.key === " ") {
       W.preventDefault();
       if (!C(R) && isOverBoard(r.pieces[R])) {
-        b("القطعة ما تركب هنا، جرّب مكان ثاني");
+        b(t("القطعة ما تركب هنا، جرّب مكان ثاني"));
       }
     }
   }
@@ -354,8 +355,8 @@ export function Puzzle({ onDone: c }) {
               tabIndex={W.placed ? -1 : 0}
               aria-label={
                 W.placed
-                  ? `قطعة ${R + 1} مركّبة`
-                  : `قطعة ${R + 1} من ${GRID * GRID}. اسحبها لمكانها، أو حرّكها بالأسهم واضغط Enter`
+                  ? t("قطعة {v0} مركّبة", { v0: R + 1 })
+                  : t("قطعة {v0} من {v1}. اسحبها لمكانها، أو حرّكها بالأسهم واضغط Enter", { v0: R + 1, v1: GRID * GRID })
               }
               onKeyDown={(Vt) => et(Vt, R)}
               className="absolute outline-none focus-visible:ring-4 focus-visible:ring-pink-deep/60 rounded-md"
@@ -412,10 +413,10 @@ export function Puzzle({ onDone: c }) {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-[15px] font-bold" aria-live="polite">
-          {m || "ركّب الصورة، كل قطعة لها مكانها بس"}
+          {m || t("ركّب الصورة، كل قطعة لها مكانها بس")}
         </p>
         <button type="button" className="btn btn-sm" onClick={K}>
-          من أول
+          {t("من أول")}
         </button>
       </div>
     </div>

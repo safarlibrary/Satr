@@ -1,3 +1,4 @@
+import { translate as t } from "../lib/i18n";
 import emblem from "../assets/brand/emblem.webp";
 
 // كلمة «سفر» مرسومة بخط Noto Kufi Arabic (ثقيل): الحروف بالأخضر الداكن، ومكان نقطة الفاء شمس صغيرة مثل شمس الشعار
@@ -8,7 +9,7 @@ const WORD = {
 
 export function Wordmark({ className = "" }) {
   return (
-    <svg viewBox={WORD.viewBox} className={`block w-auto overflow-visible ${className}`} role="img" aria-label="سفر">
+    <svg viewBox={WORD.viewBox} className={`block w-auto overflow-visible ${className}`} role="img" aria-label={t("سفر")}>
       <path d={WORD.body} fill="#042724" />
       {/* شمس صغيرة مكان نقطة الفاء: قرص بلون شمس الشعار وأشعة بالأخضر الداكن */}
       <path d="M691 -769L630 -804 M748 -827L714 -887 M828 -848L828 -918 M906 -827L942 -887 M964 -769L1025 -804" stroke="#042724" strokeWidth="40" strokeLinecap="round" fill="none" />

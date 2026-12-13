@@ -661,3 +661,11 @@ body {
     display: none;
   }
 }
+
+/* النسخة الإنجليزية (LTR): أسهم الأيقونات تنعكس عشان تشاور للاتجاه الصحيح */
+html[dir="ltr"] .lucide-arrow-left,
+html[dir="ltr"] .lucide-arrow-right,
+html[dir="ltr"] .lucide-chevron-left,
+html[dir="ltr"] .lucide-chevron-right {
+  transform: scaleX(-1);
+}

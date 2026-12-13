@@ -6,12 +6,14 @@ import { startBehavior } from "./lib/behavior";
 import { Suspense, lazy } from "react";
 import { isToolsPath, useRoute } from "./lib/router";
 import { useStore } from "./lib/store";
+import { translate, useLang } from "./lib/i18n";
 import { HomePage } from "./pages/Home";
 import { ProductPage } from "./pages/Product";
 import { ShopPage } from "./pages/Shop";
 
 export function App() {
   const c = useRoute();
+  const { lang, t } = useLang();
   const [r, o = ""] = c.split("?");
   useEffect(() => {
     track("page_view");
@@ -19,9 +21,9 @@ export function App() {
   }, [r]);
   useEffect(() => startBehavior(), []);
   return (
-    <Layout route={r}>
+    <Layout key={lang} route={r}>
       <Suspense fallback={<Loading />}>
-        <Routes path={r} query={new URLSearchParams(o)} />
+        <Routes key={lang} path={r} query={new URLSearchParams(o)} />
       </Suspense>
     </Layout>
   );
@@ -46,7 +48,7 @@ const ToolsRouter = lazy(() => import("./pages/tools/ToolsRouter"));
 function Loading() {
   return (
     <div className="min-h-[100svh] grid place-items-start justify-items-center pt-24">
-      <p className="lead m-0">جاري التحميل…</p>
+      <p className="lead m-0">{translate("جاري التحميل…")}</p>
     </div>
   );
 }

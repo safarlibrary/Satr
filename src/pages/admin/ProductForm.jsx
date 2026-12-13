@@ -38,6 +38,9 @@ const emptyProduct = (c) => ({
   badge: "",
   description: "",
   details: "",
+  enName: "",
+  enDescription: "",
+  enDetails: "",
   stock: "25",
   brand: "",
   madeIn: "",
@@ -65,6 +68,9 @@ export function ProductForm({
           description: o.description,
           details: o.details.join(`
 `),
+          enName: o.en?.name ?? "",
+          enDescription: o.en?.description ?? "",
+          enDetails: (o.en?.details ?? []).join("\n"),
           stock: String(o.stock),
           brand: o.brand ?? "",
           madeIn: o.madeIn ?? "",
@@ -114,6 +120,11 @@ export function ProductForm({
         )
         .map((Y) => Y.trim())
         .filter(Boolean),
+      en: {
+        name: m.enName.trim(),
+        description: m.enDescription.trim(),
+        details: m.enDetails.split("\n").map((Y) => Y.trim()).filter(Boolean),
+      },
       stock: Number(m.stock),
       brand: m.brand.trim() || undefined,
       madeIn: m.madeIn.trim() || undefined,
@@ -274,6 +285,22 @@ export function ProductForm({
           onChange={(C) => Z("details", C.target.value)}
         />
       </label>
+      <fieldset className="sm:col-span-2 grid gap-3 border-2 border-dashed border-ink/30 rounded-2xl p-4 m-0">
+        <legend className="label px-2">النسخة الإنجليزية (تظهر لما العميل يختار English)</legend>
+        <label className="grid gap-2">
+          <span className="label m-0">الاسم بالإنجليزي</span>
+          <input className="field" dir="ltr" lang="en" value={m.enName} onChange={(C) => Z("enName", C.target.value)} />
+        </label>
+        <label className="grid gap-2">
+          <span className="label m-0">الوصف بالإنجليزي</span>
+          <textarea className="field min-h-20" dir="ltr" lang="en" value={m.enDescription} onChange={(C) => Z("enDescription", C.target.value)} />
+        </label>
+        <label className="grid gap-2">
+          <span className="label m-0">التفاصيل بالإنجليزي (سطر لكل تفصيل)</span>
+          <textarea className="field min-h-20" dir="ltr" lang="en" value={m.enDetails} onChange={(C) => Z("enDetails", C.target.value)} />
+        </label>
+        <p className="m-0 text-[14px] text-ink-soft">لو تركتها فاضية يظهر المنتج بالعربي للعميل الإنجليزي.</p>
+      </fieldset>
       <Field
         id="p-brand"
         label="الشركة"

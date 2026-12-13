@@ -1,4 +1,6 @@
+import { loc } from "../lib/i18n";
 import { formatPrice } from "../lib/format";
+import { translate as t } from "../lib/i18n";
 
 export const ORDER_STATUS = {
   new: "استلمنا طلبك",
@@ -19,14 +21,14 @@ export const PAYMENT_STATUS = {
 export function OrderProgress({ status: c }) {
   if (c === "cancelled") {
     return (
-      <p className="m-0 font-bold text-[#b0354f]">{ORDER_STATUS.cancelled}</p>
+      <p className="m-0 font-bold text-[#b0354f]">{t(ORDER_STATUS.cancelled)}</p>
     );
   }
   const r = STATUS_STEPS.indexOf(c);
   return (
     <ol
       className="list-none p-0 m-0 grid grid-cols-4 gap-2"
-      aria-label="حالة الطلب"
+      aria-label={t("حالة الطلب")}
     >
       {STATUS_STEPS.map((o, f) => (
         <li
@@ -37,10 +39,10 @@ export function OrderProgress({ status: c }) {
           <span
             className={`mx-auto grid place-items-center w-9 h-9 rounded-full border-2 border-ink font-bold ${f <= r ? "bg-mint" : "bg-card"} ${f === r ? "shadow-[3px_3px_0_var(--color-ink)]" : ""}`}
           >
-            {(f + 1).toLocaleString("ar-SA")}
+            {(f + 1).toLocaleString(loc())}
           </span>
           <span className="block mt-1.5 text-[13px] font-bold leading-tight">
-            {ORDER_STATUS[o]}
+            {t(ORDER_STATUS[o])}
           </span>
         </li>
       ))}
@@ -52,22 +54,22 @@ export function OrderSummary({ order: c }) {
   return (
     <div className="panel p-6 sm:p-8 grid gap-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="m-0 text-[15px] text-ink-soft">رقم الطلب</p>
+        <p className="m-0 text-[15px] text-ink-soft">{t("رقم الطلب")}</p>
         <p className="m-0 font-extrabold text-[22px] tracking-wide" dir="ltr">
           {c.number}
         </p>
       </div>
       <OrderProgress status={c.status} />
       <p className="m-0 text-[15px]">
-        {"الدفع: "}
-        <b>{PAYMENT_STATUS[c.paymentStatus] ?? c.paymentStatus}</b>
+        {t("الدفع: ")}
+        <b>{t(PAYMENT_STATUS[c.paymentStatus] ?? c.paymentStatus)}</b>
         {c.paymentMethod === "online" &&
           c.paymentStatus !== "paid" &&
-          " — إذا ما دفعت بعد، رجّع لصفحة الدفع من الطلب الجديد"}
+          t(" — إذا ما دفعت بعد، رجّع لصفحة الدفع من الطلب الجديد")}
       </p>
       {c.trackingNumber && (
         <p className="m-0 text-[15px]">
-          {"الشحنة: "}
+          {t("الشحنة: ")}
           <b>{c.carrier}</b>
           {" · "}
           {c.trackingUrl ? (
@@ -85,18 +87,18 @@ export function OrderSummary({ order: c }) {
             <span>
               {r.name}
               {" × "}
-              {r.qty.toLocaleString("ar-SA")}
+              {r.qty.toLocaleString(loc())}
             </span>
             <span className="font-bold">{formatPrice(r.price * r.qty)}</span>
           </li>
         ))}
       </ul>
       <dl className="m-0 grid grid-cols-2 gap-y-1.5 text-[16px] border-t-2 border-dashed border-ink/20 pt-4">
-        <dt>التوصيل</dt>
+        <dt>{t("التوصيل")}</dt>
         <dd className="m-0 text-end">
-          {c.shipping ? formatPrice(c.shipping) : "مجاني"}
+          {c.shipping ? formatPrice(c.shipping) : t("مجاني")}
         </dd>
-        <dt className="font-extrabold text-[18px]">الإجمالي</dt>
+        <dt className="font-extrabold text-[18px]">{t("الإجمالي")}</dt>
         <dd className="m-0 text-end font-extrabold text-[18px]">
           {formatPrice(c.total)}
         </dd>

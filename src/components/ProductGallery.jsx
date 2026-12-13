@@ -1,7 +1,9 @@
+import { colorName } from "../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Art } from "./Art";
 import { resolveProductImage, resolveProductThumb } from "../lib/product-images";
+import { translate as t } from "../lib/i18n";
 
 // كل صور المنتج بالترتيب: الأساسية، صورة كل لون، وبعدها الصور الإضافية (زوايا ثانية)
 export function galleryOf(product) {
@@ -98,10 +100,10 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
         ref={track}
         onScroll={onScroll}
         className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        aria-roledescription="معرض صور"
+        aria-roledescription={t("معرض صور")}
       >
         {slides.map((s, i) => (
-          <div key={s.name} className="relative shrink-0 w-full h-full snap-start" aria-label={s.color ? `اللون ${s.color}` : `صورة ${i + 1}`}>
+          <div key={s.name} className="relative shrink-0 w-full h-full snap-start" aria-label={s.color ? t("اللون {color}", { color: colorName(s.color) }) : t("صورة {v0}", { v0: i + 1 })}>
             <Slide product={product} name={s.name} small={small} priority={priority && i === 0} />
           </div>
         ))}
@@ -116,7 +118,7 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
       </div>
       <button
         type="button"
-        aria-label="الصورة السابقة"
+        aria-label={t("الصورة السابقة")}
         onClick={arrow(-1)}
         className="hidden md:grid absolute top-1/2 right-2 -translate-y-1/2 w-9 h-9 place-items-center rounded-full bg-card border-2 border-ink opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity disabled:invisible"
         disabled={index === 0}
@@ -125,7 +127,7 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
       </button>
       <button
         type="button"
-        aria-label="الصورة التالية"
+        aria-label={t("الصورة التالية")}
         onClick={arrow(1)}
         className="hidden md:grid absolute top-1/2 left-2 -translate-y-1/2 w-9 h-9 place-items-center rounded-full bg-card border-2 border-ink opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity disabled:invisible"
         disabled={index === slides.length - 1}

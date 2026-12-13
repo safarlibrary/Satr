@@ -1,3 +1,4 @@
+import { loc } from "../../lib/i18n";
 import { Receipt } from "./Receipt";
 import { ReceiptPrinter } from "./ReceiptPrinter";
 import { SavePdfButton } from "./SavePdfButton";
@@ -21,7 +22,7 @@ export const rememberedPhone = (number) => {
   }
 };
 
-const day = (iso) => new Date(iso).toLocaleDateString("ar-SA", { year: "numeric", month: "long", day: "numeric" });
+const day = (iso) => new Date(iso).toLocaleDateString(loc(), { year: "numeric", month: "long", day: "numeric" });
 
 // فاتورة الطلب بتصميم الطابعة مع حفظ PDF. إذا الدفع ما تأكد بعد من طويق باي نكتب «بانتظار تأكيد الدفع» وما نختم «مدفوع»
 export function OrderReceipt({ order }) {

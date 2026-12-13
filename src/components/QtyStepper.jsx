@@ -1,4 +1,6 @@
+import { loc } from "../lib/i18n";
 import { Minus, Plus } from "lucide-react";
+import { translate as t } from "../lib/i18n";
 
 export function QtyStepper({
   value: c,
@@ -13,7 +15,7 @@ export function QtyStepper({
     >
       <button
         className="w-11 h-full grid place-items-center bg-transparent border-0"
-        aria-label={`زيادة كمية ${o}`}
+        aria-label={t("زيادة كمية {o}", { o: o })}
         onClick={() => r(c + 1)}
       >
         <Plus size={18} strokeWidth={2.6} />
@@ -22,11 +24,11 @@ export function QtyStepper({
         className="min-w-8 text-center font-bold text-[17px]"
         aria-live="polite"
       >
-        {c.toLocaleString("ar-SA")}
+        {c.toLocaleString(loc())}
       </span>
       <button
         className="w-11 h-full grid place-items-center bg-transparent border-0"
-        aria-label={`تقليل كمية ${o}`}
+        aria-label={t("تقليل كمية {o}", { o: o })}
         onClick={() => r(c - 1)}
       >
         <Minus size={18} strokeWidth={2.6} />

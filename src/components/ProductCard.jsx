@@ -1,3 +1,5 @@
+import { colorName } from "../lib/i18n";
+import { loc } from "../lib/i18n";
 import { useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
 import { ProductGallery } from "./ProductGallery";
@@ -7,6 +9,7 @@ import { formatPrice } from "../lib/format";
 import { linkTo } from "../lib/router";
 import { useStore } from "../lib/store";
 import { flyToCart } from "../lib/fly";
+import { translate as t } from "../lib/i18n";
 
 const BADGE_COLORS = {
   جديد: "var(--color-butter)",
@@ -52,7 +55,7 @@ export function ProductCard({ product: c, priority = false }) {
             <span
               className="tag absolute top-3 right-3 max-w-[60%] !text-[13px] !whitespace-normal leading-snug text-center -rotate-3"
               style={{
-                background: BADGE_COLORS[c.badge],
+                background: BADGE_COLORS[c.badgeKey ?? c.badge],
               }}
             >
               {c.badge}
@@ -68,14 +71,14 @@ export function ProductCard({ product: c, priority = false }) {
           {rating && (
             <p className="m-0 flex items-center gap-1.5 text-[13px] text-ink-soft">
               <Stars value={rating.avg} size={13} />
-              {`(${rating.count.toLocaleString("ar-SA")})`}
+              {`(${rating.count.toLocaleString(loc())})`}
             </p>
           )}
           {pick && (
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="اختر اللون">
+            <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("اختر اللون")}>
               {colors.map((x) => (
                 <button key={x} type="button" className="chip !min-h-9 !px-3 !text-[14px]" onClick={() => addNow(x)}>
-                  {x}
+                  {colorName(x)}
                 </button>
               ))}
             </div>
@@ -85,7 +88,7 @@ export function ProductCard({ product: c, priority = false }) {
               <span className="font-extrabold text-[17px] whitespace-nowrap">
                 {formatPrice(c.price)}
               </span>
-              {(c.perPiece || c.multiColor) && <span className="text-[13px] text-ink-soft ms-1">للحبة</span>}
+              {(c.perPiece || c.multiColor) && <span className="text-[13px] text-ink-soft ms-1">{t("للحبة")}</span>}
               {c.oldPrice && (
                 <s className="block text-[13px] text-ink-soft">
                   {formatPrice(c.oldPrice)}
@@ -96,10 +99,10 @@ export function ProductCard({ product: c, priority = false }) {
               className={`icon-btn shrink-0 ${o ? "!bg-mint" : g ? "!bg-card opacity-60" : "!bg-butter"}`}
               aria-label={
                 g
-                  ? `${c.name} خلص`
+                  ? t("{name} خلص", { name: c.name })
                   : o
-                    ? `أُضيف ${c.name} للسلة`
-                    : `أضف ${c.name} للسلة`
+                    ? t("أُضيف {name} للسلة", { name: c.name })
+                    : t("أضف {name} للسلة", { name: c.name })
               }
               disabled={g}
               ref={btn}

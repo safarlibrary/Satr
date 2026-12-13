@@ -1,3 +1,5 @@
+import { colorName } from "../lib/i18n";
+import { loc } from "../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Truck } from "lucide-react";
 import { CatalogState } from "../components/CatalogState";
@@ -14,6 +16,7 @@ import { NotifyMe } from "../components/ProductExtras";
 import { track } from "../lib/tracking";
 import { useSeo } from "../lib/seo";
 import { productSeo } from "../../shared/seo";
+import { translate as t } from "../lib/i18n";
 
 export function ProductPage({ id: c }) {
   const {
@@ -104,13 +107,13 @@ export function ProductPage({ id: c }) {
           {ratings[E.id] && (
             <p className="mt-1 mb-0 inline-flex items-center gap-2 text-ink text-[15px]">
               <Stars value={ratings[E.id].avg} size={16} />
-              {`${ratings[E.id].avg.toLocaleString("ar-SA")} · ${ratings[E.id].count.toLocaleString("ar-SA")} تقييم`}
+              {t("{v0} · {v1} تقييم", { v0: ratings[E.id].avg.toLocaleString(loc()), v1: ratings[E.id].count.toLocaleString(loc()) })}
             </p>
           )}
           <p className="mt-2 mb-0 text-[26px] font-extrabold">
             {formatPrice(E.price * shownQty)}
             {E.perPiece && !multi && b === 1 && (
-              <span className="text-[17px] text-ink-soft font-normal ms-2">للحبة</span>
+              <span className="text-[17px] text-ink-soft font-normal ms-2">{t("للحبة")}</span>
             )}
             {E.oldPrice && (
               <s className="text-[17px] text-ink-soft font-normal ms-3">
@@ -121,13 +124,13 @@ export function ProductPage({ id: c }) {
           {multi && (
             <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
               {pickedNow.length > 0
-                ? `${pickedNow.length.toLocaleString("ar-SA")} ${pickedNow.length > 2 && pickedNow.length < 11 ? "ألوان" : "لون"} × ${formatPrice(E.price)} للحبة`
-                : `كل لون تختاره بـ ${formatPrice(E.price)}`}
+                ? t(pickedNow.length > 2 && pickedNow.length < 11 ? "{n} ألوان × {p} للحبة" : "{n} لون × {p} للحبة", { n: pickedNow.length.toLocaleString(loc()), p: formatPrice(E.price) })
+                : t("كل لون تختاره بـ {v0}", { v0: formatPrice(E.price) })}
             </p>
           )}
           {!multi && b > 1 && (
             <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
-              {`${b.toLocaleString("ar-SA")} × ${formatPrice(E.price)} للحبة`}
+              {t("{v0} × {v1} للحبة", { v0: b.toLocaleString(loc()), v1: formatPrice(E.price) })}
             </p>
           )}
           <p className="lead mt-4 mb-0 max-w-[46ch]">{E.description}</p>
@@ -135,13 +138,13 @@ export function ProductPage({ id: c }) {
             <dl className="mt-4 mb-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[16px]">
               {E.brand && (
                 <>
-                  <dt className="text-ink-soft">الشركة</dt>
+                  <dt className="text-ink-soft">{t("الشركة")}</dt>
                   <dd className="m-0 font-bold">{E.brand}</dd>
                 </>
               )}
               {E.madeIn && (
                 <>
-                  <dt className="text-ink-soft">بلد الصنع</dt>
+                  <dt className="text-ink-soft">{t("بلد الصنع")}</dt>
                   <dd className="m-0 font-bold">{E.madeIn}</dd>
                 </>
               )}
@@ -149,7 +152,7 @@ export function ProductPage({ id: c }) {
           )}
           {z.length > 0 && (
             <fieldset className="mt-6 border-0 p-0 m-0">
-              <legend className="label">{multi ? "اختر الألوان (كل لون حبة)" : "اختر اللون"}</legend>
+              <legend className="label">{multi ? t("اختر الألوان (كل لون حبة)") : t("اختر اللون")}</legend>
               <div className="flex flex-wrap gap-2.5">
                 {z.map((w) => (
                   <button
@@ -160,8 +163,8 @@ export function ProductPage({ id: c }) {
                     disabled={!inStock(w)}
                     onClick={() => (multi ? setPicked((l) => (l.includes(w) ? l.filter((x) => x !== w) : [...l, w])) : h(w))}
                   >
-                    {w}
-                    {!inStock(w) && " · خلص"}
+                    {colorName(w)}
+                    {!inStock(w) && t(" · خلص")}
                   </button>
                 ))}
               </div>
@@ -177,13 +180,13 @@ export function ProductPage({ id: c }) {
           {E.category === "pens" && (
             <div className="mt-6">
               <label className="label" htmlFor="p-note">
-                {E.perPiece && !multi ? "اكتب اللون أو الشكل اللي تبيه" : "ملاحظة (اختياري)"}
+                {E.perPiece && !multi ? t("اكتب اللون أو الشكل اللي تبيه") : t("ملاحظة (اختياري)")}
               </label>
               <input
                 id="p-note"
                 className="field"
                 maxLength={120}
-                placeholder={E.perPiece ? "مثلًا: أبي الشكل الوردي" : "مثلًا: أبي اللون الوردي"}
+                placeholder={E.perPiece ? t("مثلًا: أبي الشكل الوردي") : t("مثلًا: أبي اللون الوردي")}
                 value={note}
                 onChange={(w) => setNote(w.target.value)}
               />
@@ -208,10 +211,10 @@ export function ProductPage({ id: c }) {
               }}
             >
               {E.stock <= 0
-                ? "خلص من المخزون"
+                ? t("خلص من المخزون")
                 : Z
-                  ? multi ? "اختر لون واحد على الأقل" : "اختر اللون أولاً"
-                  : "أضف للسلة"}
+                  ? multi ? t("اختر لون واحد على الأقل") : t("اختر اللون أولاً")
+                  : t("أضف للسلة")}
             </button>
           </div>
           {(E.stock <= 0 || z.some((w) => !inStock(w))) && (
@@ -224,17 +227,17 @@ export function ProductPage({ id: c }) {
                 className="text-leaf shrink-0"
                 aria-hidden="true"
               />
-              الرياض: توصيل خلال ٢٤ ساعة (٤٨ كحد أقصى) واستلام عند الباب
+              {t("الرياض: توصيل خلال ٢٤ ساعة (٤٨ كحد أقصى) واستلام عند الباب")}
               {shipping.fee > 0
-                ? `، ومجاني فوق ${shipping.freeMin.toLocaleString("ar-SA")} ر.س.`
-                : "، ومجاني لكل الطلبات."}
+                ? t("، ومجاني فوق {v0} ر.س.", { v0: shipping.freeMin.toLocaleString(loc()) })
+                : t("، ومجاني لكل الطلبات.")}
             </li>
           </ul>
         </div>
       </div>
       {C.length > 0 && (
         <div className="mt-16">
-          <h2 className="text-[26px] font-extrabold m-0 mb-5">من نفس القسم</h2>
+          <h2 className="text-[26px] font-extrabold m-0 mb-5">{t("من نفس القسم")}</h2>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {C.map((w) => (
               <ProductCard key={w.id} product={w} />

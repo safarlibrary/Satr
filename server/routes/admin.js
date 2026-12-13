@@ -212,6 +212,7 @@ function cleanProduct(body, { id, stockFallback = 0 } = {}) {
     badge: BADGES.includes(body.badge) ? body.badge : undefined,
     description: String(body.description ?? "").trim(),
     details: list(body.details),
+    en: cleanEn(body.en, list),
     stock,
     brand: String(body.brand ?? "").trim() || undefined,
     madeIn: String(body.madeIn ?? "").trim() || undefined,
@@ -234,6 +235,17 @@ function withColorStock(product, body, previous) {
   return { ...product, colorStock, stock: hasAny ? Object.values(colorStock).reduce((a, b) => a + b, 0) : product.stock };
 }
 
+// الترجمة الإنجليزية للمنتج: اسم ووصف وتفاصيل (اختيارية)
+function cleanEn(en, list) {
+  if (!en || typeof en !== "object") return undefined;
+  const out = {
+    name: String(en.name ?? "").trim().slice(0, 120),
+    description: String(en.description ?? "").trim().slice(0, 1000),
+    details: list(en.details),
+  };
+  return out.name || out.description || out.details.length ? out : undefined;
+}
+
 adminRouter.post("/products", (req, res) => {
   const id = String(req.body?.id ?? "").trim();
   if (getProduct(id)) fail(409, "فيه منتج بنفس المعرّف");
@@ -247,7 +259,7 @@ adminRouter.put("/products/:id", (req, res) => {
   // صور الألوان والصور الإضافية تتعدّل من أزرار الصور، نحتفظ فيها للألوان اللي ما زالت موجودة
   const keep = (map) => (map ? Object.fromEntries(Object.entries(map).filter(([c]) => clean.colors.includes(c))) : undefined);
   const next = withColorStock({ ...clean, cost: clean.cost ?? existing.cost }, req.body ?? {}, keep(existing.colorStock));
-  const updated = updateProduct(existing.id, { ...next, colorImages: keep(existing.colorImages), images: existing.images, perPiece: existing.perPiece, multiColor: existing.multiColor });
+  const updated = updateProduct(existing.id, { ...next, en: clean.en, colorImages: keep(existing.colorImages), images: existing.images, perPiece: existing.perPiece, multiColor: existing.multiColor });
   notifyBackInStock(existing, updated);
   res.json(updated);
 });
