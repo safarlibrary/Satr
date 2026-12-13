@@ -151,6 +151,7 @@ export function ProductPage({ id: c }) {
                   <a
                     key={v.id}
                     href={linkTo(`/product/${v.id}`)}
+                    data-replace
                     className="chip !min-h-11 no-underline"
                     aria-current={v.id === E.id ? "page" : undefined}
                     aria-pressed={v.id === E.id}
