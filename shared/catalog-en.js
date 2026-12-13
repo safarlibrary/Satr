@@ -171,9 +171,44 @@ export const PRODUCT_EN = {
     details: ["12 coloured sections", "Metal base", "Red pointer"],
   },
   "notebook-spiral-blue": {
-    name: "Blue Spiral Notebook",
-    description: "A spiral notebook with a clear blue cover and smooth pages.",
-    details: ["Spiral binding", "Clear cover"],
+    name: "Prima A5 Spiral Notebook · 80 Sheets",
+    description: "An A5 spiral notebook with a plain coloured cover and ruled pages. Pick the colours and quantities; each notebook is priced on its own.",
+    details: ["A5 size", "80 sheets", "Spiral binding", "5 colours"],
+  },
+  "notebook-spiral-a5-60": {
+    name: "Prima A5 Spiral Notebook · 60 Sheets",
+    description: "An A5 spiral notebook with a plain coloured cover and ruled pages. Pick the colours and quantities; each notebook is priced on its own.",
+    details: ["A5 size", "60 sheets", "Spiral binding", "5 colours"],
+  },
+  "notebook-hardcover-a4-60": {
+    name: "White Hardcover A4 Notebook · 60 Sheets (Dozen of 10)",
+    description: "A hardcover notebook with a white cover and classic border. Sold by the dozen only: 10 notebooks at this price.",
+    details: ["A4 size", "60 sheets", "Hardcover", "Price per dozen (10 notebooks)"],
+  },
+  "notebook-hardcover-a4-80": {
+    name: "White Hardcover A4 Notebook · 80 Sheets (Dozen of 10)",
+    description: "A hardcover notebook with a white cover and classic border. Sold by the dozen only: 10 notebooks at this price.",
+    details: ["A4 size", "80 sheets", "Hardcover", "Price per dozen (10 notebooks)"],
+  },
+  "notebook-divider-b5": {
+    name: "Spiral Notebook with Colour Dividers B5",
+    description: "A spiral notebook with grid pages and five colour dividers to organise your subjects.",
+    details: ["B5 size", "Grid pages", "5 colour dividers", "Spiral binding"],
+  },
+  "notebook-divider-a4": {
+    name: "Spiral Notebook with Colour Dividers A4",
+    description: "A spiral notebook with grid pages and five colour dividers to organise your subjects.",
+    details: ["A4 size", "Grid pages", "5 colour dividers", "Spiral binding"],
+  },
+  "notebook-clear-a6": {
+    name: "A6 Spiral Notebook with Clear Cover",
+    description: "A small pocket notebook with a clear cover and spiral binding, 80 ruled sheets.",
+    details: ["A6 size", "80 sheets", "Clear cover"],
+  },
+  "notebook-college-a6": {
+    name: "College A6 Notebooks (Pair)",
+    description: "A set of two small notebooks with coloured covers and a label panel on the front.",
+    details: ["A6 size", "Set of two", "Assorted colours"],
   },
 };
 

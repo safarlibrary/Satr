@@ -271,7 +271,7 @@ adminRouter.put("/products/:id", (req, res) => {
   // صور الألوان والصور الإضافية تتعدّل من أزرار الصور، نحتفظ فيها للألوان اللي ما زالت موجودة
   const keep = (map) => (map ? Object.fromEntries(Object.entries(map).filter(([c]) => clean.colors.includes(c))) : undefined);
   const next = withColorStock({ ...clean, cost: clean.cost ?? existing.cost }, req.body ?? {}, keep(existing.colorStock));
-  const updated = updateProduct(existing.id, { ...next, en: clean.en, colorImages: keep(existing.colorImages), images: existing.images, perPiece: existing.perPiece, multiColor: existing.multiColor });
+  const updated = updateProduct(existing.id, { ...next, en: clean.en, colorImages: keep(existing.colorImages), images: existing.images, perPiece: existing.perPiece, multiColor: existing.multiColor, colorQty: existing.colorQty, colorSet: existing.colorSet, variants: existing.variants });
   notifyBackInStock(existing, updated);
   res.json(updated);
 });

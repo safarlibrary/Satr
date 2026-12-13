@@ -33,6 +33,7 @@ export function ProductPage({ id: c }) {
   const [y, h] = useState();
   const [note, setNote] = useState("");
   const [picked, setPicked] = useState([]);
+  const [qtys, setQtys] = useState({});
   const viewed = m.status === "ready" ? r.find((w) => w.id === c) : undefined;
   useEffect(() => {
     if (viewed) {
@@ -59,10 +60,15 @@ export function ProductPage({ id: c }) {
   // الألوان اللي خلصت ما تنختار
   const inStock = (w) => E.colorStock?.[w] === undefined || E.colorStock[w] > 0;
   const Q = y && z.includes(y) && inStock(y) ? y : z.find(inStock);
-  const multi = Boolean(E.multiColor) && z.length > 0;
+  // كمية لكل لون (دفاتر وأقلام): كل لون له عدّاد، والسعر يتحدّث مع المجموع
+  const cq = Boolean(E.colorQty) && z.length > 0;
+  const multi = Boolean(E.multiColor) && z.length > 0 && !cq;
   const pickedNow = picked.filter((w) => z.includes(w) && inStock(w));
-  const Z = multi ? pickedNow.length === 0 : z.length > 0 && !Q;
-  const shownQty = multi ? Math.max(1, pickedNow.length) : b;
+  const qtyLines = cq ? z.filter((w) => inStock(w) && (qtys[w] ?? 0) > 0).map((w) => [w, qtys[w]]) : [];
+  const qtyTotal = qtyLines.reduce((n, [, q]) => n + q, 0);
+  const Z = cq ? qtyTotal === 0 : multi ? pickedNow.length === 0 : z.length > 0 && !Q;
+  const shownQty = cq ? Math.max(1, qtyTotal) : multi ? Math.max(1, pickedNow.length) : b;
+  const setQty = (w, n) => setQtys((m) => ({ ...m, [w]: Math.max(0, Math.min(99, n)) }));
   const O = o.find((w) => w.id === E.category);
   const C = r
     .filter((w) => w.category === E.category && w.id !== E.id)
@@ -112,7 +118,7 @@ export function ProductPage({ id: c }) {
           )}
           <p className="mt-2 mb-0 text-[26px] font-extrabold">
             {formatPrice(E.price * shownQty)}
-            {E.perPiece && !multi && b === 1 && (
+            {E.perPiece && !multi && !cq && b === 1 && (
               <span className="text-[17px] text-ink-soft font-normal ms-2">{t("للحبة")}</span>
             )}
             {E.oldPrice && (
@@ -128,10 +134,33 @@ export function ProductPage({ id: c }) {
                 : t("كل لون تختاره بـ {v0}", { v0: formatPrice(E.price) })}
             </p>
           )}
-          {!multi && b > 1 && (
+          {cq && qtyTotal > 0 && (
+            <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
+              {t("{v0} × {v1} للحبة", { v0: qtyTotal.toLocaleString(loc()), v1: formatPrice(E.price) })}
+            </p>
+          )}
+          {!multi && !cq && b > 1 && (
             <p className="mt-1 mb-0 text-[15px] text-ink-soft" aria-live="polite">
               {t("{v0} × {v1} للحبة", { v0: b.toLocaleString(loc()), v1: formatPrice(E.price) })}
             </p>
+          )}
+          {E.variants?.items?.length > 1 && (
+            <nav className="mt-4" aria-label={E.variants.label}>
+              <span className="label">{t(E.variants.label)}</span>
+              <div className="flex flex-wrap gap-2.5">
+                {E.variants.items.map((v) => (
+                  <a
+                    key={v.id}
+                    href={linkTo(`/product/${v.id}`)}
+                    className="chip !min-h-11 no-underline"
+                    aria-current={v.id === E.id ? "page" : undefined}
+                    aria-pressed={v.id === E.id}
+                  >
+                    {t(v.label)}
+                  </a>
+                ))}
+              </div>
+            </nav>
           )}
           <p className="lead mt-4 mb-0 max-w-[46ch]">{E.description}</p>
           {(E.brand || E.madeIn) && (
@@ -150,7 +179,40 @@ export function ProductPage({ id: c }) {
               )}
             </dl>
           )}
-          {z.length > 0 && (
+          {cq && (
+            <fieldset className="mt-6 border-0 p-0 m-0">
+              <legend className="label">{t("اختر اللون والكمية")}</legend>
+              <ul className="m-0 p-0 list-none grid gap-2.5">
+                {z.map((w) => (
+                  <li key={w} className="flex items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      className="chip !min-h-11 disabled:opacity-50 disabled:cursor-not-allowed"
+                      aria-pressed={Q === w}
+                      disabled={!inStock(w)}
+                      onClick={() => h(w)}
+                    >
+                      {colorName(w)}
+                      {!inStock(w) && t(" · خلص")}
+                    </button>
+                    {inStock(w) && (
+                      <QtyStepper small value={qtys[w] ?? 0} onChange={(n) => { setQty(w, n); h(w); }} label={`${E.name} ${colorName(w)}`} />
+                    )}
+                  </li>
+                ))}
+              </ul>
+              {E.colorSet && (
+                <button
+                  type="button"
+                  className="chip !min-h-11 mt-3"
+                  onClick={() => setQtys(Object.fromEntries(z.filter(inStock).map((w) => [w, 1])))}
+                >
+                  {t("الألوان كلها · حبة من كل لون")}
+                </button>
+              )}
+            </fieldset>
+          )}
+          {!cq && z.length > 0 && (
             <fieldset className="mt-6 border-0 p-0 m-0">
               <legend className="label">{multi ? t("اختر الألوان (كل لون حبة)") : t("اختر اللون")}</legend>
               <div className="flex flex-wrap gap-2.5">
@@ -193,7 +255,7 @@ export function ProductPage({ id: c }) {
             </div>
           )}
           <div className="mt-8 flex gap-3 items-center">
-            {!multi && <QtyStepper
+            {!multi && !cq && <QtyStepper
               value={b}
               onChange={(w) => S(Math.max(1, w))}
               label={E.name}
@@ -202,7 +264,10 @@ export function ProductPage({ id: c }) {
               className="btn btn-pink flex-1 lg:flex-none lg:px-12"
               disabled={Z || E.stock <= 0}
               onClick={() => {
-                if (multi) {
+                if (cq) {
+                  qtyLines.forEach(([w, q], i) => f(E.id, q, w, i === 0 && E.category === "pens" ? note : undefined));
+                  setQtys({});
+                } else if (multi) {
                   pickedNow.forEach((w, i) => f(E.id, 1, w, i === 0 && E.category === "pens" ? note : undefined));
                   setPicked([]);
                 } else f(E.id, b, Q, E.category === "pens" ? note : undefined);
@@ -213,7 +278,7 @@ export function ProductPage({ id: c }) {
               {E.stock <= 0
                 ? t("خلص من المخزون")
                 : Z
-                  ? multi ? t("اختر لون واحد على الأقل") : t("اختر اللون أولاً")
+                  ? multi || cq ? t("اختر لون واحد على الأقل") : t("اختر اللون أولاً")
                   : t("أضف للسلة")}
             </button>
           </div>

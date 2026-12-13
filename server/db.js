@@ -218,7 +218,7 @@ export function publicProduct(p) {
   return rest;
 }
 
-const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost", "perPiece", "multiColor", "en"];
+const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost", "perPiece", "multiColor", "colorQty", "colorSet", "variants", "en"];
 const productData = (product) => JSON.stringify(Object.fromEntries(PRODUCT_FIELDS.filter((k) => product[k] !== undefined).map((k) => [k, product[k]])));
 
 export function insertProduct(product) {
@@ -262,6 +262,22 @@ for (const row of db.prepare("SELECT id, data FROM products").all()) {
 }
 
 // منتجات أضيفت بعد التشغيل الأول: نضيف الناقص منها لقاعدة موجودة (ما نلمس اللي موجود).
+for (const id of ["notebook-spiral-a5-60","notebook-hardcover-a4-60","notebook-hardcover-a4-80","notebook-divider-b5","notebook-divider-a4","notebook-clear-a6","notebook-college-a6"]) {
+  const product = SEED_PRODUCTS.find((p) => p.id === id);
+  if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });
+}
+
+// دفتر السلك القديم صار بألوان وكمية لكل لون: نحدّثه مرة وحدة لو ما زال بدون ألوان.
+{
+  const row = db.prepare("SELECT data FROM products WHERE id = 'notebook-spiral-blue'").get();
+  const seed = SEED_PRODUCTS.find((p) => p.id === "notebook-spiral-blue");
+  const data = row && JSON.parse(row.data);
+  if (data && seed && !data.colors?.length) {
+    Object.assign(data, { name: seed.name, colors: seed.colors, colorImages: seed.colorImages, colorQty: true, variants: seed.variants, description: seed.description, details: seed.details });
+    db.prepare("UPDATE products SET data = ?, image = ? WHERE id = 'notebook-spiral-blue'").run(JSON.stringify(data), seed.image);
+  }
+}
+
 for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky", "highlighter-pastel-set"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });

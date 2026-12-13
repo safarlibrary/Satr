@@ -155,6 +155,12 @@ export const EN = {
   "أضف {name} للسلة": "Add {name} to cart",
   "اختر اللون": "Choose a colour",
   "للحبة": "each",
+  "اختر اللون والكمية": "Choose colours and quantities",
+  "الألوان كلها · حبة من كل لون": "All colours · one of each",
+  "عدد الأوراق": "Number of sheets",
+  "المقاس": "Size",
+  "٦٠ ورقة": "60 sheets",
+  "٨٠ ورقة": "80 sheets",
 
   // صفحة المنتج
   "{v0} · {v1} تقييم": "{v0} · {v1} ratings",

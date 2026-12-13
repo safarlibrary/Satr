@@ -29,5 +29,12 @@ export const SEED_COSTS = {
   "notebook-cherry-grid": 3.18,
   "calendar-2027": 5.47,
   "calendar-2026": 5.47,
-  "notebook-spiral-blue": 2.13,
+  "notebook-spiral-blue": 3.0,
+  "notebook-spiral-a5-60": 2.75,
+  "notebook-hardcover-a4-60": 14.2,
+  "notebook-hardcover-a4-80": 14.2,
+  "notebook-divider-b5": 5.0,
+  "notebook-divider-a4": 6.5,
+  "notebook-clear-a6": 1.75,
+  "notebook-college-a6": 2.0,
 };
