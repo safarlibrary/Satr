@@ -202,6 +202,207 @@ Image 3: MODEL P with a green top fading to purple at the bottom, a lilac purple
 ```
 
 
+## ٨) دفاتر A5 سلك (٥ ألوان)
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 4 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Three-quarter studio view from slightly above, soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: cream #F4EBDD. Size label on every image: "A5".
+
+MODEL N, "Prima A5 spiral notebook": a closed A5 notebook with a glossy plain-colour cover and a metal double-wire spiral binding on the left side, slightly turned so the cover faces the camera. Copy the cover print and any logo exactly from the reference photo.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: MODEL N, pink cover.
+Image 2: MODEL N, sky blue cover.
+Image 3: MODEL N, yellow cover.
+Image 4: MODEL N, gray cover.
+Image 5: MODEL N, white cover.
+```
+
+
+## ٩) دفاتر الفواصل ودفاتر A6
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 4 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Straight-on studio camera at product height, soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: lilac #E7DBF8.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: The large A4 divider notebook, closed, standing upright, three-quarter view. Gray-blue grid-pattern cover, five coloured index tabs sticking out of the right edge (copy the tab colours and order from the reference). Size label "A4".
+Image 2: The small B5 divider notebook, closed, standing upright, three-quarter view. Beige grid-pattern cover, five coloured index tabs sticking out of the right edge (copy the colours and order from the reference). Size label "B5".
+Image 3: The Zoro A6 "College" notebook pack of two: a green notebook and a yellow notebook, lined, overlapping slightly side by side, covers facing the camera, copy the cover text from the reference. Size label "A6 - 2".
+Image 4: The transparent A6 spiral notebook pack of 12 (Zoro), shown as one notebook in front with a few translucent coloured ones fanned behind it, copy the reference. Size label "A6".
+```
+
+
+## ١٠) أقلام: يوني بول وتوب بول وأقلام حبر
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 6 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Camera straight above (top-down flat lay), soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: pale aqua #CDF5F2. No size labels.
+The packaging of the branded pens (uni-ball, Schneider) cannot be reproduced exactly by an image generator. Copy the barrel shape, colours and printed lines as close as possible to the reference. If the result is not faithful, use a cleaned real photo for that product instead.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: The uni-ball eye micro UB-150 pen lying diagonally, with its cap beside it, RED ink colour (red barrel trim and clip, copy the barrel print from the reference).
+Image 2: Same pen, same pose, GREEN.
+Image 3: Same pen, same pose, BLUE.
+Image 4: Same pen, same pose, BLACK.
+Image 5: A Schneider Topball 857 pen lying diagonally with its cap beside it, copy the barrel and clip exactly from the reference.
+Image 6: A Prima ball pen box of ten, gold coloured barrel pens, lying in a neat row of ten pens next to the open cardboard box, copy the box print from the reference.
+```
+
+
+## ١١) أقلام حبر جل بأربع ألوان
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 4 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Camera straight above (top-down flat lay), soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Use the store's existing gel pen photo as the reference: keep the same pen design, pose, barrel decoration and clip. Only the colour changes. Background: pale aqua #CDF5F2. No size labels.
+
+IMAGES TO GENERATE (one separate image each, in this order). Same pen, same pose, colour of the barrel and cap:
+Image 1: BEETROOT (deep purple-red).
+Image 2: BLUE.
+Image 3: GREEN.
+Image 4: BLACK.
+(Repeat this block once for each gel pen design that gets four colours, attaching that pen's reference photo each time.)
+```
+
+
+## ١٢) أقلام ملونة، فاين لاينر وماركرز
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 6 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Camera straight above (top-down flat lay), soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: pale aqua #CDF5F2. No size labels. Copy the colours of every pen and the packaging print from the reference photo; keep the same number of pens as the reference.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: Prima six-pen set, the pens fanned out beside their pack.
+Image 2: Zoro fineliner set of 10 colours in its tube, the tube lying with the ten pens fanned beside it.
+Image 3: Zoro Betterfine fineliner set of 6 colours with its pack.
+Image 4: Zoro fineliner set of 12 colours with its pack.
+Image 5: Roco whiteboard marker set of 4 colours in its pack, with the markers fanned beside it.
+Image 6: Pentel Maxiflo whiteboard marker set of 4 colours in its pack, markers fanned beside it.
+(Maxpoint set of 6: generate separately the same way, attaching its photo.)
+```
+
+
+## ١٣) مقصات وملاحظات لاصقة وكانفاس
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 4 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Straight-on studio camera at product height, soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for images 1 to 3: pale aqua #CDF5F2. Background for image 4: mint #C9F0E6. Size label only on image 4.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: Zoro scissors on their blue-white backing card, red and white handles, card standing upright, three-quarter view, copy the card print from the reference.
+Image 2: Prima pop-up sticky note dispenser box with a note popping up, three-quarter view from slightly above, copy the print from the reference.
+Image 3: Prima sticky note cube of 480 sheets, three-quarter view from slightly above, copy the colours from the reference.
+Image 4: Prima blank stretched canvas, standing upright, straight-on, no easel, white front, thin side visible. Size label "40x50".
+```
+
+
+## ١٤) آلات حاسبة
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 2 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Three-quarter studio view from slightly above, soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: butter yellow #F8EDB9. No size labels.
+The calculator keypad text is small: if a key label is not readable in the reference, keep it as tiny print in place. Check the result against the reference and discard it if the keys are wrong.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: Casio DS-1JT desktop calculator, slightly tilted back so the display and keys show.
+Image 2: Prima PR-991ES+ scientific calculator, slightly tilted back so the display and keys show.
+```
+
+
+## ١٥) علب غداء
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 3 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photo of each product is the source of truth: copy its exact shape, proportions, colours, printed text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Straight-on studio camera at product height, soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: blush pink #F9E1E6. No size labels.
+Each lunch box is shown closed, lid on, with its spoon next to it if the reference has one.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: The pink three-compartment stainless lunch box with "Be Wise" print, copy the lid print exactly from the reference.
+Image 2: The cream oval stainless lunch box with "Hello Friends!" print, copy the lid print exactly from the reference.
+Image 3: The small bear-shaped lunch box with spoon, copy the colours and the bear face from the reference.
+```
+
+
 ## ملاحظات
 - قلم الـ١٠ ألوان بالشخصيات ما له برومبت: شخصياته علامات تجارية وChatGPT بيغيّرها أو يرفض، وصورتك الحالية مناسبة.
 - لما تخلص أرسل الصور كلها، وأنا أحطها في أماكنها.
