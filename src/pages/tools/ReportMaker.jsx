@@ -9,23 +9,10 @@ import { aiToDoc, parseText } from "./report/parse";
 import { PAGE_H, PAGE_W, exportPages, frames, loadFonts, safeName } from "./export";
 import { aiPost, useAiStatus } from "./ai";
 import { ErrorNote } from "./pdf/ui";
+import { translate as t, loc } from "../../lib/i18n";
 
 const STORAGE_KEY = "satr-report-v1";
-const SAMPLE = `أثر وسائل التواصل الاجتماعي على الطلاب
-
-مقدمة
-أصبحت وسائل التواصل الاجتماعي جزءًا من الحياة اليومية للطلاب، وتؤثر في طريقة دراستهم وتواصلهم مع زملائهم ومعلميهم.
-
-الإيجابيات
-- سهولة الوصول إلى المعلومات والمصادر التعليمية.
-- التواصل السريع مع الزملاء والأساتذة.
-- تكوين مجتمعات تعلّم وتبادل الخبرات.
-
-السلبيات
-كثرة الاستخدام قد تشتّت الانتباه وتقلّل من وقت المذاكرة، كما أن بعض المحتوى غير موثوق ويحتاج الطالب إلى التحقق منه قبل الاعتماد عليه.
-
-الخاتمة
-الاستخدام المتوازن يحقق للطالب فائدة كبيرة ويقلل من الآثار السلبية.`;
+const SAMPLE = "أثر وسائل التواصل الاجتماعي على الطلاب\n\nمقدمة\nأصبحت وسائل التواصل الاجتماعي جزءًا من الحياة اليومية للطلاب، وتؤثر في طريقة دراستهم وتواصلهم مع زملائهم ومعلميهم.\n\nالإيجابيات\n- سهولة الوصول إلى المعلومات والمصادر التعليمية.\n- التواصل السريع مع الزملاء والأساتذة.\n- تكوين مجتمعات تعلّم وتبادل الخبرات.\n\nالسلبيات\nكثرة الاستخدام قد تشتّت الانتباه وتقلّل من وقت المذاكرة، كما أن بعض المحتوى غير موثوق ويحتاج الطالب إلى التحقق منه قبل الاعتماد عليه.\n\nالخاتمة\nالاستخدام المتوازن يحقق للطالب فائدة كبيرة ويقلل من الآثار السلبية.";
 
 function loadSaved() {
   try {
@@ -57,7 +44,7 @@ export default function ReportMaker() {
   const probeRef = useRef(null);
 
   const doc = useMemo(() => (aiDoc && aiDoc.forText === text ? aiDoc.doc : parseText(text)), [text, aiDoc]);
-  const title = titleOverride.trim() || doc.title || "عنوان التقرير";
+  const title = titleOverride.trim() || doc.title || t("عنوان التقرير");
   const meta = useMemo(() => [author, course, date].map((x) => x.trim()).filter(Boolean), [author, course, date]);
 
   useEffect(() => {
@@ -159,9 +146,9 @@ export default function ReportMaker() {
       await frames();
       const nodes = [...(exportRef.current?.children ?? [])];
       if (!nodes.length) throw new Error("no pages");
-      await exportPages(nodes, kind, `تقرير-${safeName(title) || "ملف"}`);
+      await exportPages(nodes, kind, t("تقرير-{v0}", { v0: safeName(title) || "ملف" }));
     } catch {
-      setError("ما قدرنا نجهّز الملف على جهازك. جرّب مرة ثانية، أو بنص أقصر.");
+      setError(t("ما قدرنا نجهّز الملف على جهازك. جرّب مرة ثانية، أو بنص أقصر."));
     } finally {
       setMounted(false);
       setBusy(null);
@@ -187,10 +174,10 @@ export default function ReportMaker() {
   return (
     <ToolShell meta={REPORT_TOOL} privacy="ai">
       <div className="grid gap-6">
-        <div role="group" aria-label="اختر القالب" className="flex flex-wrap gap-2.5">
-          {REPORT_TEMPLATES.map((t) => (
-            <button key={t.id} type="button" className="chip" aria-pressed={template === t.id} onClick={() => setTemplate(t.id)}>
-              {t.name}
+        <div role="group" aria-label={t("اختر القالب")} className="flex flex-wrap gap-2.5">
+          {REPORT_TEMPLATES.map((tpl) => (
+            <button key={tpl.id} type="button" className="chip" aria-pressed={template === tpl.id} onClick={() => setTemplate(tpl.id)}>
+              {t(tpl.name)}
             </button>
           ))}
         </div>
@@ -200,56 +187,56 @@ export default function ReportMaker() {
             <section className="panel p-5 sm:p-6 grid gap-4" aria-labelledby="rp-text">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 id="rp-text" className="m-0 text-[20px] font-extrabold">
-                  الصق نصك هنا
+                  {t("الصق نصك هنا")}
                 </h2>
                 <button type="button" className="btn btn-sm btn-paper" onClick={() => setText(SAMPLE)}>
-                  جرّب بنص تجريبي
+                  {t("جرّب بنص تجريبي")}
                 </button>
               </div>
-              <textarea className="field min-h-64 resize-y leading-relaxed" aria-labelledby="rp-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={"العنوان في أول سطر\n\nمقدمة\nنص المقدمة…\n\n- نقطة\n- نقطة"} />
-              <p className="m-0 text-[14px] text-ink-soft">نقسّم النص لعناوين وفقرات ونقاط تلقائيًا: السطر القصير اللي بين سطرين فاضيين يصير عنوان، وسطر يبدأ بـ - أو • أو رقم يصير نقطة.</p>
+              <textarea className="field min-h-64 resize-y leading-relaxed" aria-labelledby="rp-text" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("العنوان في أول سطر\n\nمقدمة\nنص المقدمة…\n\n- نقطة\n- نقطة")} />
+              <p className="m-0 text-[14px] text-ink-soft">{t("نقسّم النص لعناوين وفقرات ونقاط تلقائيًا: السطر القصير اللي بين سطرين فاضيين يصير عنوان، وسطر يبدأ بـ - أو • أو رقم يصير نقطة.")}</p>
             </section>
 
             <section className="panel p-5 sm:p-6 grid gap-4 sm:grid-cols-2" aria-labelledby="rp-meta">
               <h2 id="rp-meta" className="m-0 sm:col-span-2 text-[20px] font-extrabold">
-                بيانات اختيارية تظهر تحت العنوان
+                {t("بيانات اختيارية تظهر تحت العنوان")}
               </h2>
-              <Field id="rp-title" label="العنوان (إذا تبي غير أول سطر)" value={titleOverride} onChange={(e) => setTitleOverride(e.target.value)} />
-              <Field id="rp-author" label="اسم الطالب" value={author} onChange={(e) => setAuthor(e.target.value)} />
-              <Field id="rp-course" label="المادة / الدكتور" value={course} onChange={(e) => setCourse(e.target.value)} />
-              <Field id="rp-date" label="التاريخ" value={date} onChange={(e) => setDate(e.target.value)} placeholder="مثلًا: ١٤٤٨/٠٦/١٥ هـ" />
+              <Field id="rp-title" label={t("العنوان (إذا تبي غير أول سطر)")} value={titleOverride} onChange={(e) => setTitleOverride(e.target.value)} />
+              <Field id="rp-author" label={t("اسم الطالب")} value={author} onChange={(e) => setAuthor(e.target.value)} />
+              <Field id="rp-course" label={t("المادة / الدكتور")} value={course} onChange={(e) => setCourse(e.target.value)} />
+              <Field id="rp-date" label={t("التاريخ")} value={date} onChange={(e) => setDate(e.target.value)} placeholder={t("مثلًا: ١٤٤٨/٠٦/١٥ هـ")} />
             </section>
 
             <section className="panel stitched !rounded-[24px] p-5 sm:p-6 grid gap-3" aria-labelledby="rp-ai">
               <h2 id="rp-ai" className="relative m-0 text-[20px] font-extrabold flex items-center gap-2">
-                <Sparkles size={22} className="text-leaf" aria-hidden="true" /> تقسيم أذكى بالذكاء الاصطناعي
+                <Sparkles size={22} className="text-leaf" aria-hidden="true" /> {t("تقسيم أذكى بالذكاء الاصطناعي")}
               </h2>
               {ai.available ? (
                 <>
                   <p className="relative m-0 text-[15px] text-ink-soft">
-                    يرتّب نصك في عناوين وفقرات ونقاط بشكل أدق، بدون ما يحذف أو يضيف معلومات. نصك يروح للذكاء الاصطناعي بس لما تضغط الزر.
-                    {ai.dailyLimit ? ` الحد اليومي ${ai.dailyLimit.toLocaleString("ar-SA")} مرات.` : ""}
+                    {t("يرتّب نصك في عناوين وفقرات ونقاط بشكل أدق، بدون ما يحذف أو يضيف معلومات. نصك يروح للذكاء الاصطناعي بس لما تضغط الزر.")}
+                    {ai.dailyLimit ? t(" الحد اليومي {v0} مرات.", { v0: ai.dailyLimit.toLocaleString(loc()) }) : ""}
                   </p>
                   <div className="relative flex flex-wrap items-center gap-3">
                     <button type="button" className="btn btn-pink" disabled={busy !== null || text.trim().length < 20} onClick={askAi}>
-                      {busy === "ai" ? "جاري الترتيب…" : "رتّب نصي"}
+                      {busy === "ai" ? t("جاري الترتيب…") : t("رتّب نصي")}
                     </button>
                     {aiDoc && aiDoc.forText === text && (
                       <>
-                        <span className="font-bold text-leaf">طُبّق ✓</span>
+                        <span className="font-bold text-leaf">{t("طُبّق ✓")}</span>
                         <button type="button" className="btn btn-sm btn-paper" onClick={() => setAiDoc(null)}>
-                          ارجع للتقسيم التلقائي
+                          {t("ارجع للتقسيم التلقائي")}
                         </button>
                       </>
                     )}
                   </div>
                 </>
               ) : (
-                <p className="relative m-0 text-[15px] text-ink-soft">{ai.ready ? "الترتيب الذكي غير مفعّل حاليًا، والتقسيم التلقائي يكفي لأغلب النصوص." : "جاري التحقق…"}</p>
+                <p className="relative m-0 text-[15px] text-ink-soft">{ai.ready ? t("الترتيب الذكي غير مفعّل حاليًا، والتقسيم التلقائي يكفي لأغلب النصوص.") : t("جاري التحقق…")}</p>
               )}
             </section>
             <p className="m-0 text-[14px] text-ink-soft">
-              نحفظ ما كتبته في متصفحك فقط.{" "}
+              {t("نحفظ ما كتبته في متصفحك فقط.")}{" "}
               <button
                 type="button"
                 className="bg-transparent border-0 p-0 text-leaf font-bold underline"
@@ -261,7 +248,7 @@ export default function ReportMaker() {
                   } catch {}
                 }}
               >
-                امسح النص
+                {t("امسح النص")}
               </button>
             </p>
           </div>
@@ -269,24 +256,24 @@ export default function ReportMaker() {
           <div className="grid gap-4 lg:sticky lg:top-24">
             <div ref={wrapRef} className="w-full grid gap-4">
               {(hasText ? pages : [[{ kind: "title" }]]).slice(0, 12).map((items, i) => (
-                <div key={i} className="relative mx-auto bg-white border-2 border-ink shadow-[5px_5px_0_var(--color-ink)]" style={{ width: PAGE_W * scale, height: PAGE_H * scale }} role="img" aria-label={`صفحة ${(i + 1).toLocaleString("ar-SA")} من ${total.toLocaleString("ar-SA")}`}>
+                <div key={i} className="relative mx-auto bg-white border-2 border-ink shadow-[5px_5px_0_var(--color-ink)]" style={{ width: PAGE_W * scale, height: PAGE_H * scale }} role="img" aria-label={t("صفحة {v0} من {v1}", { v0: (i + 1).toLocaleString(loc()), v1: total.toLocaleString(loc()) })}>
                   <div className="absolute top-0 left-0" style={{ width: PAGE_W, height: PAGE_H, transform: `scale(${scale})`, transformOrigin: "top left" }}>
                     <ReportPage id={template} items={items} title={title} meta={meta} n={i + 1} total={total} />
                   </div>
                 </div>
               ))}
-              {pages.length > 12 && <p className="m-0 text-center text-[14px] text-ink-soft">المعاينة تعرض أول ١٢ صفحة، والتحميل يشمل الكل ({pages.length.toLocaleString("ar-SA")} صفحة).</p>}
+              {pages.length > 12 && <p className="m-0 text-center text-[14px] text-ink-soft">{t("المعاينة تعرض أول ١٢ صفحة، والتحميل يشمل الكل ({n} صفحة).", { n: pages.length.toLocaleString(loc()) })}</p>}
             </div>
             <div className="flex flex-wrap gap-3 justify-center">
               <button type="button" className="btn btn-pink" disabled={busy !== null || !hasText} onClick={() => exportReport("pdf")}>
-                {busy === "pdf" ? "جاري التجهيز…" : "حمّل PDF"}
+                {busy === "pdf" ? t("جاري التجهيز…") : t("حمّل PDF")}
               </button>
               <button type="button" className="btn btn-butter" disabled={busy !== null || !hasText} onClick={() => exportReport("png")}>
-                {busy === "png" ? "جاري التجهيز…" : pages.length > 1 ? "حمّل الصور (ZIP)" : "حمّل صورة PNG"}
+                {busy === "png" ? t("جاري التجهيز…") : pages.length > 1 ? t("حمّل الصور (ZIP)") : t("حمّل صورة PNG")}
               </button>
             </div>
             <p className="m-0 text-center text-[14px] text-ink-soft">
-              {pages.length.toLocaleString("ar-SA")} صفحة A4 بجودة طباعة عالية. الـ PDF يكون صور الصفحات، فالنص ما ينحدد منه.
+              {t("{n} صفحة A4 بجودة طباعة عالية. الـ PDF يكون صور الصفحات، فالنص ما ينحدد منه.", { n: pages.length.toLocaleString(loc()) })}
             </p>
             <ErrorNote>{error}</ErrorNote>
           </div>

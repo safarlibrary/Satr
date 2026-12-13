@@ -7,6 +7,7 @@ import { ToolShell } from "./ToolShell";
 import { baseName, downloadBlob, formatBytes, MAX_FILES, MAX_TOTAL_BYTES, num, tick } from "./pdf/engine";
 import { isImageFile } from "./pdf/images";
 import { ErrorNote, FileDrop, ProgressPanel, ResultCard } from "./pdf/ui";
+import { translate as t } from "../../lib/i18n";
 
 // المهام الجاهزة عشان الطالب ما يحتاج يفهم الإعدادات
 const TASKS = [
@@ -39,15 +40,15 @@ export default function ImageTool() {
     setError("");
     setResult(null);
     const imgs = files.filter(isImageFile);
-    if (imgs.length < files.length) setError("تجاهلنا ملفات مو صور.");
+    if (imgs.length < files.length) setError(t("تجاهلنا ملفات مو صور."));
     setItems((cur) => {
       const next = [...cur, ...imgs.map((f) => ({ id: ++ids, file: f }))];
       if (next.length > MAX_FILES) {
-        setError(`الحد ${num(MAX_FILES)} صورة في المرة.`);
+        setError(t("الحد {v0} صورة في المرة.", { v0: num(MAX_FILES) }));
         return next.slice(0, MAX_FILES);
       }
       if (next.reduce((s, i) => s + i.file.size, 0) > MAX_TOTAL_BYTES) {
-        setError(`المجموع أكبر من ${formatBytes(MAX_TOTAL_BYTES)}.`);
+        setError(t("المجموع أكبر من {v0}.", { v0: formatBytes(MAX_TOTAL_BYTES) }));
         return cur;
       }
       return next;
@@ -69,7 +70,7 @@ export default function ImageTool() {
   const run = async () => {
     setError("");
     setResult(null);
-    if (task === "target" && !(targetKB >= 10)) return setError("اكتب حجم ١٠ ك.ب أو أكثر.");
+    if (task === "target" && !(targetKB >= 10)) return setError(t("اكتب حجم ١٠ ك.ب أو أكثر."));
     cancel.current = false;
     setProgress(0);
     const files = {};
@@ -98,7 +99,7 @@ export default function ImageTool() {
         await tick();
       }
       const names = Object.keys(files);
-      if (!names.length) return setError("ما قدرنا نقرأ الصور. جرّب صور ثانية.");
+      if (!names.length) return setError(t("ما قدرنا نقرأ الصور. جرّب صور ثانية."));
       let blob, name;
       if (names.length === 1) {
         blob = new Blob([files[names[0]]], { type: rows[0].type });
@@ -106,7 +107,7 @@ export default function ImageTool() {
       } else {
         const { zipSync } = await import("fflate");
         blob = new Blob([zipSync(files, { level: 0 })], { type: "application/zip" });
-        name = "صور-سفر.zip";
+        name = t("صور-سفر.zip");
       }
       setResult({ blob, name, rows, failed });
     } finally {
@@ -119,20 +120,20 @@ export default function ImageTool() {
   return (
     <ToolShell meta={IMAGE_TOOL}>
       <div className="grid gap-5">
-        <FileDrop accept="image/*,.heic,.heif" multiple disabled={busy} onFiles={add} title={items.length ? "أضف صور ثانية" : "اضغط واختر صورك (أو اسحبها هنا)"} hint={`JPG وPNG وWebP وصور الآيفون HEIC · لين ${num(MAX_FILES)} صورة`} />
+        <FileDrop accept="image/*,.heic,.heif" multiple disabled={busy} onFiles={add} title={items.length ? t("أضف صور ثانية") : t("اضغط واختر صورك (أو اسحبها هنا)")} hint={t("JPG وPNG وWebP وصور الآيفون HEIC · لين {v0} صورة", { v0: num(MAX_FILES) })} />
         <ErrorNote>{error}</ErrorNote>
 
         {items.length > 0 && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-bold">{num(items.length)} {items.length > 1 ? "صور" : "صورة"} · {formatBytes(before)}</span>
-              <button type="button" className="btn btn-sm btn-paper" disabled={busy} onClick={() => { setItems([]); setResult(null); }}>امسح الكل</button>
+              <span className="font-bold">{num(items.length)} {items.length > 1 ? t("صور") : t("صورة")} · {formatBytes(before)}</span>
+              <button type="button" className="btn btn-sm btn-paper" disabled={busy} onClick={() => { setItems([]); setResult(null); }}>{t("امسح الكل")}</button>
             </div>
             <ul className="list-none p-0 m-0 flex flex-wrap gap-2">
               {items.map((it) => (
                 <li key={it.id} className="tag !bg-card inline-flex items-center gap-1 max-w-full">
-                  <span className="truncate max-w-[180px]" dir="auto">{it.file.name}</span>
-                  <button type="button" aria-label={`شيل ${it.file.name}`} disabled={busy} className="grid place-items-center w-7 h-7 rounded-full hover:bg-pink" onClick={() => { setItems((c) => c.filter((x) => x.id !== it.id)); setResult(null); }}>
+                  <span className="truncate max-w-[180px]" dir="auto">{t(it.file.name)}</span>
+                  <button type="button" aria-label={t("شيل {name}", { name: it.file.name })} disabled={busy} className="grid place-items-center w-7 h-7 rounded-full hover:bg-pink" onClick={() => { setItems((c) => c.filter((x) => x.id !== it.id)); setResult(null); }}>
                     <X size={16} aria-hidden="true" />
                   </button>
                 </li>
@@ -140,13 +141,13 @@ export default function ImageTool() {
             </ul>
 
             <fieldset className="border-0 p-0 m-0 grid gap-2.5" disabled={busy}>
-              <legend className="label">وش تبي تسوي؟</legend>
-              {TASKS.map((t) => (
-                <label key={t.id} className={`flex items-start gap-3 rounded-[16px] border-2 border-ink p-3.5 cursor-pointer ${task === t.id ? "bg-mint" : "bg-card"}`}>
-                  <input type="radio" name="task" className="mt-1.5 w-5 h-5 accent-[var(--color-leaf)]" checked={task === t.id} onChange={() => { setTask(t.id); setResult(null); }} />
+              <legend className="label">{t("وش تبي تسوي؟")}</legend>
+              {TASKS.map((k) => (
+                <label key={k.id} className={`flex items-start gap-3 rounded-[16px] border-2 border-ink p-3.5 cursor-pointer ${task === k.id ? "bg-mint" : "bg-card"}`}>
+                  <input type="radio" name="task" className="mt-1.5 w-5 h-5 accent-[var(--color-leaf)]" checked={task === k.id} onChange={() => { setTask(k.id); setResult(null); }} />
                   <span>
-                    <span className="block font-bold text-[17px]">{t.name}</span>
-                    <span className="block text-[14px] text-ink-soft">{t.note}</span>
+                    <span className="block font-bold text-[17px]">{t(k.name)}</span>
+                    <span className="block text-[14px] text-ink-soft">{t(k.note)}</span>
                   </span>
                 </label>
               ))}
@@ -154,54 +155,54 @@ export default function ImageTool() {
 
             {task === "target" && (
               <div className="grid gap-2">
-                <label htmlFor="img-kb" className="label">الحجم الأقصى لكل صورة (ك.ب)</label>
+                <label htmlFor="img-kb" className="label">{t("الحجم الأقصى لكل صورة (ك.ب)")}</label>
                 <div className="flex flex-wrap gap-2">
                   {TARGETS.map((kb) => (
-                    <button key={kb} type="button" className="chip" aria-pressed={targetKB === kb} onClick={() => { setTargetKB(kb); setResult(null); }}>{kb >= 1000 ? "١ م.ب" : `${num(kb)} ك.ب`}</button>
+                    <button key={kb} type="button" className="chip" aria-pressed={targetKB === kb} onClick={() => { setTargetKB(kb); setResult(null); }}>{kb >= 1000 ? t("١ م.ب") : t("{v0} ك.ب", { v0: num(kb) })}</button>
                   ))}
                 </div>
                 <input id="img-kb" className="field max-w-[160px]" type="number" inputMode="numeric" min={10} dir="ltr" value={targetKB} onChange={(e) => { setTargetKB(Number(e.target.value)); setResult(null); }} />
               </div>
             )}
             {task === "convert" && (
-              <div role="group" aria-label="الصيغة الجديدة" className="flex flex-wrap gap-2">
+              <div role="group" aria-label={t("الصيغة الجديدة")} className="flex flex-wrap gap-2">
                 {Object.entries(FORMATS).map(([id, f]) => (
-                  <button key={id} type="button" className="chip" aria-pressed={format === id} onClick={() => { setFormat(id); setResult(null); }}>{f.name}</button>
+                  <button key={id} type="button" className="chip" aria-pressed={format === id} onClick={() => { setFormat(id); setResult(null); }}>{t(f.name)}</button>
                 ))}
               </div>
             )}
             <div className="grid gap-2">
-              <p className="m-0 label">الأبعاد (أطول ضلع بالبكسل)</p>
-              <div role="group" aria-label="الأبعاد" className="flex flex-wrap gap-2">
+              <p className="m-0 label">{t("الأبعاد (أطول ضلع بالبكسل)")}</p>
+              <div role="group" aria-label={t("الأبعاد")} className="flex flex-wrap gap-2">
                 {SIDES.filter((s) => task !== "compress" || s.id).map((s) => (
-                  <button key={s.id} type="button" className="chip" aria-pressed={side === s.id} onClick={() => { setSide(s.id); setResult(null); }}>{s.name}</button>
+                  <button key={s.id} type="button" className="chip" aria-pressed={side === s.id} onClick={() => { setSide(s.id); setResult(null); }}>{t(s.name)}</button>
                 ))}
               </div>
             </div>
 
             {busy ? (
-              <ProgressPanel label="جاري تجهيز الصور…" value={progress} onCancel={() => (cancel.current = true)} />
+              <ProgressPanel label={t("جاري تجهيز الصور…")} value={progress} onCancel={() => (cancel.current = true)} />
             ) : (
               <div>
-                <button type="button" className="btn btn-pink" onClick={run}>جهّز الصور</button>
+                <button type="button" className="btn btn-pink" onClick={run}>{t("جهّز الصور")}</button>
               </div>
             )}
           </>
         )}
 
         {result && (
-          <ResultCard title="جاهز!" downloadLabel={result.rows.length > 1 ? "نزّل الصور (ZIP)" : "نزّل الصورة"} onDownload={() => downloadBlob(result.blob, result.name)} onReset={() => { setItems([]); setResult(null); }}>
+          <ResultCard title={t("جاهز!")} downloadLabel={result.rows.length > 1 ? t("نزّل الصور (ZIP)") : t("نزّل الصورة")} onDownload={() => downloadBlob(result.blob, result.name)} onReset={() => { setItems([]); setResult(null); }}>
             <ul className="list-none p-0 m-0 grid gap-1 text-[14px]">
               {result.rows.slice(0, 8).map((r) => (
-                <li key={r.name} className="flex flex-wrap justify-between gap-x-3">
-                  <span className="truncate max-w-[60%]" dir="auto">{r.name}</span>
+                <li key={t(r.name)} className="flex flex-wrap justify-between gap-x-3">
+                  <span className="truncate max-w-[60%]" dir="auto">{t(r.name)}</span>
                   <span className={r.overTarget ? "text-[#8c2640] font-bold" : "text-ink-soft"}>{formatBytes(r.before)} ← {formatBytes(r.after)} · {num(r.w)}×{num(r.h)}</span>
                 </li>
               ))}
-              {result.rows.length > 8 && <li className="text-ink-soft">و{num(result.rows.length - 8)} غيرها</li>}
+              {result.rows.length > 8 && <li className="text-ink-soft">{t("و{n} غيرها", { n: num(result.rows.length - 8) })}</li>}
             </ul>
-            {result.rows.some((r) => r.overTarget) && <p className="m-0 text-[14px] text-[#8c2640]">بعض الصور ما نزلت تحت الحجم المطلوب حتى بأقل جودة. جرّب أبعاد أصغر.</p>}
-            {result.failed > 0 && <p className="m-0 text-[14px] text-ink-soft">ما قدرنا نقرأ {num(result.failed)} صورة.</p>}
+            {result.rows.some((r) => r.overTarget) && <p className="m-0 text-[14px] text-[#8c2640]">{t("بعض الصور ما نزلت تحت الحجم المطلوب حتى بأقل جودة. جرّب أبعاد أصغر.")}</p>}
+            {result.failed > 0 && <p className="m-0 text-[14px] text-ink-soft">{t("ما قدرنا نقرأ {n} صورة.", { n: num(result.failed) })}</p>}
           </ResultCard>
         )}
       </div>

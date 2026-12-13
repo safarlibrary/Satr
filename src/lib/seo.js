@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { HOME_SEO } from "../../shared/seo";
 import { useStore } from "./store";
+import { translate } from "./i18n";
 
 // نفس القيم في index.html، نرجّعها لما نطلع من صفحة أداة
 const DEFAULT_TITLE = HOME_SEO.title;
@@ -18,8 +19,9 @@ export function useSeo(meta, { full = false } = {}) {
       tag.setAttribute("name", "description");
       document.head.appendChild(tag);
     }
-    document.title = name && !full ? `${meta.title} | ${name}` : meta.title;
-    tag.setAttribute("content", meta.description);
+    const title = translate(meta.title);
+    document.title = name && !full ? `${title} | ${name}` : title;
+    tag.setAttribute("content", translate(meta.description));
     return () => {
       document.title = DEFAULT_TITLE;
       tag.setAttribute("content", DEFAULT_DESCRIPTION);

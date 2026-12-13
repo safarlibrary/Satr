@@ -20,6 +20,11 @@ export const loc = () => (current === "en" ? "en-US" : "ar-SA");
 // ترجمة نص عربي: المفتاح هو النص العربي نفسه، و{x} تنبدل بالقيم
 export function translate(ar, vars, lang = current) {
   let out = lang === "en" ? (EN[ar] ?? ar) : ar;
+  // مفرد|جمع بالإنجليزي: "{n} page|{n} pages" حسب قيمة n
+  if (lang === "en" && vars && vars.n !== undefined && out.includes("|")) {
+    const [one, many] = out.split("|");
+    out = Number(vars.n) === 1 ? one : many;
+  }
   if (vars) for (const k of Object.keys(vars)) out = out.replaceAll(`{${k}}`, String(vars[k]));
   return out;
 }

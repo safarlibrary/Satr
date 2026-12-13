@@ -7,6 +7,7 @@ import { baseName, downloadBlob, formatBytes, loadPdfLib, MAX_TOTAL_BYTES, num, 
 import { FileBar, useSinglePdf } from "./pdf/shared";
 import { textToPng } from "./pdf/textimage";
 import { ErrorNote, FileDrop, ProgressPanel, ResultCard } from "./pdf/ui";
+import { translate as t } from "../../lib/i18n";
 
 const POSITIONS = [
   { id: "tr", name: "أعلى يمين" },
@@ -60,7 +61,7 @@ function Stamp({ mode }) {
   const run = async () => {
     setError("");
     setResult(null);
-    if (mode === "watermark" && !text.trim()) return setError("اكتب نص العلامة المائية.");
+    if (mode === "watermark" && !text.trim()) return setError(t("اكتب نص العلامة المائية."));
     const startNum = Math.max(0, Math.floor(Number(start)) || 1);
     setProgress(0);
     try {
@@ -68,7 +69,7 @@ function Stamp({ mode }) {
       const pdf = await PDFDocument.load(file.bytes, { updateMetadata: false });
       const pages = pdf.getPages();
       const digit = (n) => (arabicDigits ? String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]) : String(n));
-      const label = (n, total) => (format === "page" ? `صفحة ${digit(n)} من ${digit(total)}` : format === "slash" ? `${digit(n)} / ${digit(total)}` : digit(n));
+      const label = (n, total) => (format === "page" ? t("صفحة {v0} من {v1}", { v0: digit(n), v1: digit(total) }) : format === "slash" ? `${digit(n)} / ${digit(total)}` : digit(n));
       let skippedRotated = 0;
 
       let mark = null;
@@ -141,42 +142,42 @@ function Stamp({ mode }) {
     <ToolShell meta={meta} parent={PDF_HUB}>
       <div className="grid gap-5">
         {!file ? (
-          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={(f) => { setResult(null); choose(f); }} title="اضغط واختر ملف PDF (أو اسحبه هنا)" hint={`ملف واحد · لين ${formatBytes(MAX_TOTAL_BYTES)}`} />
+          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={(f) => { setResult(null); choose(f); }} title={t("اضغط واختر ملف PDF (أو اسحبه هنا)")} hint={t("ملف واحد · لين {v0}", { v0: formatBytes(MAX_TOTAL_BYTES) })} />
         ) : (
           <FileBar file={file} disabled={busy} onReset={() => { reset(); setResult(null); }} />
         )}
-        {loading && <ProgressPanel label="جاري قراءة الملف…" value={0.5} />}
+        {loading && <ProgressPanel label={t("جاري قراءة الملف…")} value={0.5} />}
         <ErrorNote>{error}</ErrorNote>
 
         {file && mode === "numbers" && (
           <>
             <fieldset className="border-0 p-0 m-0 grid gap-2" disabled={busy}>
-              <legend className="label">مكان الرقم</legend>
+              <legend className="label">{t("مكان الرقم")}</legend>
               <div className="flex flex-wrap gap-2">
                 {POSITIONS.map((p) => (
-                  <button key={p.id} type="button" className="chip" aria-pressed={position === p.id} onClick={() => { setPosition(p.id); setResult(null); }}>{p.name}</button>
+                  <button key={p.id} type="button" className="chip" aria-pressed={position === p.id} onClick={() => { setPosition(p.id); setResult(null); }}>{t(p.name)}</button>
                 ))}
               </div>
             </fieldset>
             <fieldset className="border-0 p-0 m-0 grid gap-2" disabled={busy}>
-              <legend className="label">الشكل</legend>
+              <legend className="label">{t("الشكل")}</legend>
               <div className="flex flex-wrap gap-2">
                 {FORMATS.map((f) => (
-                  <button key={f.id} type="button" className="chip" aria-pressed={format === f.id} onClick={() => { setFormat(f.id); setResult(null); }}>{f.name}</button>
+                  <button key={f.id} type="button" className="chip" aria-pressed={format === f.id} onClick={() => { setFormat(f.id); setResult(null); }}>{t(f.name)}</button>
                 ))}
               </div>
             </fieldset>
             <div className="flex flex-wrap gap-4 items-end">
               <div className="w-40">
-                <Field id="pn-start" label="يبدأ من الرقم" type="number" min={0} dir="ltr" value={start} onChange={(e) => { setStart(e.target.value); setResult(null); }} />
+                <Field id="pn-start" label={t("يبدأ من الرقم")} type="number" min={0} dir="ltr" value={start} onChange={(e) => { setStart(e.target.value); setResult(null); }} />
               </div>
               <label className="flex items-center gap-2 font-bold min-h-11">
                 <input type="checkbox" className="w-5 h-5 accent-[var(--color-leaf)]" checked={arabicDigits} onChange={(e) => { setArabicDigits(e.target.checked); setResult(null); }} />
-                أرقام عربية (١٢٣)
+                {t("أرقام عربية (١٢٣)")}
               </label>
               <label className="flex items-center gap-2 font-bold min-h-11">
                 <input type="checkbox" className="w-5 h-5 accent-[var(--color-leaf)]" checked={skipFirst} onChange={(e) => { setSkipFirst(e.target.checked); setResult(null); }} />
-                لا ترقّم الصفحة الأولى (الغلاف)
+                {t("لا ترقّم الصفحة الأولى (الغلاف)")}
               </label>
             </div>
           </>
@@ -184,50 +185,50 @@ function Stamp({ mode }) {
 
         {file && mode === "watermark" && (
           <>
-            <Field id="wm-text" label="نص العلامة المائية" placeholder="مثل: سري، نسخة أولية، اسمك" value={text} maxLength={40} onChange={(e) => { setText(e.target.value); setResult(null); }} />
+            <Field id="wm-text" label={t("نص العلامة المائية")} placeholder={t("مثل: سري، نسخة أولية، اسمك")} value={text} maxLength={40} onChange={(e) => { setText(e.target.value); setResult(null); }} />
             <fieldset className="border-0 p-0 m-0 grid gap-2" disabled={busy}>
-              <legend className="label">اللون</legend>
+              <legend className="label">{t("اللون")}</legend>
               <div className="flex flex-wrap gap-2">
                 {COLORS.map((c) => (
-                  <button key={c.id} type="button" className="chip" aria-pressed={color === c.id} onClick={() => { setColor(c.id); setResult(null); }}>{c.name}</button>
+                  <button key={c.id} type="button" className="chip" aria-pressed={color === c.id} onClick={() => { setColor(c.id); setResult(null); }}>{t(c.name)}</button>
                 ))}
               </div>
             </fieldset>
             <fieldset className="border-0 p-0 m-0 grid gap-2" disabled={busy}>
-              <legend className="label">الشكل</legend>
+              <legend className="label">{t("الشكل")}</legend>
               <div className="flex flex-wrap gap-2">
                 {LAYOUTS.map((l) => (
-                  <button key={l.id} type="button" className="chip" aria-pressed={layout === l.id} onClick={() => { setLayout(l.id); setResult(null); }}>{l.name}</button>
+                  <button key={l.id} type="button" className="chip" aria-pressed={layout === l.id} onClick={() => { setLayout(l.id); setResult(null); }}>{t(l.name)}</button>
                 ))}
               </div>
             </fieldset>
             <fieldset className="border-0 p-0 m-0 grid gap-2" disabled={busy}>
-              <legend className="label">الحجم</legend>
+              <legend className="label">{t("الحجم")}</legend>
               <div className="flex flex-wrap gap-2">
                 {SIZES.map((s) => (
-                  <button key={s.id} type="button" className="chip" aria-pressed={size === s.id} onClick={() => { setSize(s.id); setResult(null); }}>{s.name}</button>
+                  <button key={s.id} type="button" className="chip" aria-pressed={size === s.id} onClick={() => { setSize(s.id); setResult(null); }}>{t(s.name)}</button>
                 ))}
               </div>
             </fieldset>
             <label className="grid gap-1.5 font-bold">
-              الشفافية: {num(opacity)}٪
+              {t("الشفافية: {v}٪", { v: num(opacity) })}
               <input type="range" min={10} max={80} step={5} value={opacity} onChange={(e) => { setOpacity(Number(e.target.value)); setResult(null); }} className="w-full accent-[var(--color-leaf)]" />
             </label>
           </>
         )}
 
         {file && (progress !== null ? (
-          <ProgressPanel label={mode === "numbers" ? "جاري الترقيم…" : "جاري إضافة العلامة…"} value={progress} />
+          <ProgressPanel label={mode === "numbers" ? t("جاري الترقيم…") : t("جاري إضافة العلامة…")} value={progress} />
         ) : (
           <div>
-            <button type="button" className="btn btn-pink" disabled={busy} onClick={run}>{mode === "numbers" ? "رقّم الصفحات" : "أضف العلامة المائية"}</button>
+            <button type="button" className="btn btn-pink" disabled={busy} onClick={run}>{mode === "numbers" ? t("رقّم الصفحات") : t("أضف العلامة المائية")}</button>
           </div>
         ))}
 
         {result && (
-          <ResultCard title="جاهز!" onDownload={() => downloadBlob(result.blob, `${baseName(file.name)}-${mode === "numbers" ? "مرقّم" : "بعلامة"}.pdf`)} onReset={() => { reset(); setResult(null); }}>
+          <ResultCard title={t("جاهز!")} onDownload={() => downloadBlob(result.blob, `${baseName(file.name)}-${mode === "numbers" ? t("مرقّم") : t("بعلامة")}.pdf`)} onReset={() => { reset(); setResult(null); }}>
             <p className="m-0">{formatBytes(result.blob.size)}</p>
-            {result.skippedRotated > 0 && <p className="m-0 text-ink-soft">ما رقّمنا {num(result.skippedRotated)} صفحة لأنها مدوّرة. دوّرها بأداة التدوير وبعدين رقّم.</p>}
+            {result.skippedRotated > 0 && <p className="m-0 text-ink-soft">{t("ما رقّمنا {n} صفحة لأنها مدوّرة. دوّرها بأداة التدوير وبعدين رقّم.", { n: num(result.skippedRotated) })}</p>}
           </ResultCard>
         )}
       </div>

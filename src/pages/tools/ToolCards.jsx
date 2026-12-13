@@ -1,6 +1,7 @@
 import { ArrowLeft, ImageDown, PenTool, Signature, WholeWord, Lock, LockOpen, Combine, FileImage, FileOutput, FileText, Hash, Images, Layers, ListOrdered, Minimize2, PenLine, RotateCw, Scissors, ScrollText, Stamp, Trash2, UserRound } from "lucide-react";
 import { SpinFlower } from "../../components/SpinFlower";
 import { linkTo } from "../../lib/router";
+import { translate as t } from "../../lib/i18n";
 
 const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput, "to-images": FileImage, rotate: RotateCw, delete: Trash2, organize: ListOrdered, "page-numbers": Hash, watermark: Stamp, sign: PenLine, protect: Lock, unlock: LockOpen, image: ImageDown, signature: Signature, svg: PenTool, words: WholeWord };
 // لكل أداة وردتها وزاويتها (يمين/يسار، فوق/تحت) وسرعتها، عشان كل بطاقة تكون مختلفة
@@ -53,10 +54,10 @@ export function ToolCards({ tools, cols = "sm:grid-cols-2" }) {
               <span className="relative w-14 h-14 rounded-2xl border-2 border-ink bg-card grid place-items-center">
                 <Icon size={28} strokeWidth={2.2} aria-hidden="true" />
               </span>
-              <span className="relative text-[22px] font-extrabold leading-tight">{tool.name}</span>
-              <span className="relative text-[16px] leading-relaxed">{tool.short}</span>
+              <span className="relative text-[22px] font-extrabold leading-tight">{t(tool.name)}</span>
+              <span className="relative text-[16px] leading-relaxed">{t(tool.short)}</span>
               <span className="relative mt-auto inline-flex items-center gap-1.5 font-bold">
-                افتح الأداة
+                {t("افتح الأداة")}
                 <ArrowLeft size={18} strokeWidth={2.6} aria-hidden="true" />
               </span>
             </a>

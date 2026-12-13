@@ -1,3 +1,4 @@
+import { translate as t, loc } from "../../../lib/i18n";
 // كتابة أرقام الصفحات: «1-3, 5, 8-10» (ويقبل الأرقام العربية والفاصلة العربية)
 const INDIC = "٠١٢٣٤٥٦٧٨٩";
 const PERSIAN = "۰۱۲۳۴۵۶۷۸۹";
@@ -16,12 +17,12 @@ export function parseRanges(text, max) {
   const ranges = [];
   for (const part of clean.split(",").filter(Boolean)) {
     const m = /^(\d+)(?:-(\d+))?$/.exec(part);
-    if (!m) return { ranges: [], error: `ما فهمنا «${part}». اكتب مثل: 1-3, 5, 8-10` };
+    if (!m) return { ranges: [], error: t("ما فهمنا «{part}». اكتب مثل: 1-3, 5, 8-10", { part }) };
     const a = Number(m[1]);
     const b = m[2] ? Number(m[2]) : a;
-    if (a < 1 || b < 1) return { ranges: [], error: "أرقام الصفحات تبدأ من ١" };
-    if (a > b) return { ranges: [], error: `النطاق «${part}» مقلوب، اكتب الأصغر أول` };
-    if (b > max) return { ranges: [], error: `الصفحة ${b.toLocaleString("ar-SA")} أكبر من عدد صفحات الملف (${max.toLocaleString("ar-SA")})` };
+    if (a < 1 || b < 1) return { ranges: [], error: t("أرقام الصفحات تبدأ من ١") };
+    if (a > b) return { ranges: [], error: t("النطاق «{part}» مقلوب، اكتب الأصغر أول", { part }) };
+    if (b > max) return { ranges: [], error: t("الصفحة {b} أكبر من عدد صفحات الملف ({max})", { b: b.toLocaleString(loc()), max: max.toLocaleString(loc()) }) };
     ranges.push([a, b]);
   }
   return { ranges, error: "" };

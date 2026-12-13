@@ -6,6 +6,7 @@ import { baseName, downloadBlob, formatBytes, MAX_TOTAL_BYTES, num, pdfErrorMess
 import { parseRanges, rangesToSet } from "./pdf/ranges";
 import { FileBar, renderPageToCanvas, useSinglePdf } from "./pdf/shared";
 import { ErrorNote, FileDrop, ProgressPanel, ResultCard } from "./pdf/ui";
+import { translate as t } from "../../lib/i18n";
 
 const META = PDF_TOOLS.find((t) => t.slug === "to-images");
 const QUALITY = [
@@ -32,10 +33,10 @@ export default function PdfToImages() {
   const run = async () => {
     setError("");
     setResult(null);
-    if (!doc) return setError("ما قدرنا نجهّز الملف للتحويل. جرّب ملف ثاني.");
+    if (!doc) return setError(t("ما قدرنا نجهّز الملف للتحويل. جرّب ملف ثاني."));
     if (parsed.error) return setError(parsed.error);
     const pageNumbers = parsed.ranges.length ? [...rangesToSet(parsed.ranges)].sort((a, b) => a - b) : Array.from({ length: file.pageCount }, (_, i) => i + 1);
-    if (pageNumbers.length > MAX_PAGES) return setError(`الحد ${num(MAX_PAGES)} صفحة في المرة الوحدة. حدد صفحات أقل.`);
+    if (pageNumbers.length > MAX_PAGES) return setError(t("الحد {v0} صفحة في المرة الوحدة. حدد صفحات أقل.", { v0: num(MAX_PAGES) }));
     cancel.current = false;
     setProgress(0);
     try {
@@ -57,7 +58,7 @@ export default function PdfToImages() {
         setResult({ blob: new Blob([files[names[0]]], { type: mime }), name: names[0], count: 1 });
       } else {
         const { zipSync } = await import("fflate");
-        setResult({ blob: new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }), name: `${base}-صور.zip`, count: names.length });
+        setResult({ blob: new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }), name: t("{base}-صور.zip", { base: base }), count: names.length });
       }
     } catch (e) {
       setError(pdfErrorMessage(e, file.name));
@@ -71,45 +72,45 @@ export default function PdfToImages() {
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">
         {!file ? (
-          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={(f) => { setResult(null); choose(f); }} title="اضغط واختر ملف PDF (أو اسحبه هنا)" hint={`ملف واحد · لين ${formatBytes(MAX_TOTAL_BYTES)}`} />
+          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={(f) => { setResult(null); choose(f); }} title={t("اضغط واختر ملف PDF (أو اسحبه هنا)")} hint={t("ملف واحد · لين {v0}", { v0: formatBytes(MAX_TOTAL_BYTES) })} />
         ) : (
           <FileBar file={file} disabled={busy} onReset={() => { reset(); setResult(null); }} />
         )}
-        {loading && <ProgressPanel label="جاري قراءة الملف…" value={0.5} />}
+        {loading && <ProgressPanel label={t("جاري قراءة الملف…")} value={0.5} />}
         <ErrorNote>{error}</ErrorNote>
 
         {file && (
           <>
-            <div role="group" aria-label="نوع الصورة" className="flex flex-wrap gap-2.5">
-              <button type="button" className="chip" aria-pressed={format === "jpg"} onClick={() => setFormat("jpg")}>JPG (أخف)</button>
-              <button type="button" className="chip" aria-pressed={format === "png"} onClick={() => setFormat("png")}>PNG (أوضح، أكبر)</button>
+            <div role="group" aria-label={t("نوع الصورة")} className="flex flex-wrap gap-2.5">
+              <button type="button" className="chip" aria-pressed={format === "jpg"} onClick={() => setFormat("jpg")}>{t("JPG (أخف)")}</button>
+              <button type="button" className="chip" aria-pressed={format === "png"} onClick={() => setFormat("png")}>{t("PNG (أوضح، أكبر)")}</button>
             </div>
             <fieldset className="border-0 p-0 m-0 grid gap-2.5" disabled={busy}>
-              <legend className="label">الجودة</legend>
+              <legend className="label">{t("الجودة")}</legend>
               {QUALITY.map((q) => (
                 <label key={q.id} className={`flex items-start gap-3 rounded-[16px] border-2 border-ink p-3.5 cursor-pointer ${width === q.id ? "bg-mint" : "bg-card"}`}>
                   <input type="radio" name="quality" className="mt-1.5 w-5 h-5 accent-[var(--color-leaf)]" checked={width === q.id} onChange={() => setWidth(q.id)} />
                   <span>
-                    <span className="block font-bold text-[17px]">{q.name}</span>
-                    <span className="block text-[14px] text-ink-soft">{q.note}</span>
+                    <span className="block font-bold text-[17px]">{t(q.name)}</span>
+                    <span className="block text-[14px] text-ink-soft">{t(q.note)}</span>
                   </span>
                 </label>
               ))}
             </fieldset>
-            <Field id="pi-range" label="الصفحات (اتركها فاضية لكل الصفحات)" dir="ltr" placeholder="1-3, 5" value={rangeText} onChange={(e) => { setRangeText(e.target.value); setResult(null); }} error={parsed.error} />
+            <Field id="pi-range" label={t("الصفحات (اتركها فاضية لكل الصفحات)")} dir="ltr" placeholder="1-3, 5" value={rangeText} onChange={(e) => { setRangeText(e.target.value); setResult(null); }} error={parsed.error} />
             {progress !== null ? (
-              <ProgressPanel label="جاري تحويل الصفحات…" value={progress} onCancel={() => (cancel.current = true)} />
+              <ProgressPanel label={t("جاري تحويل الصفحات…")} value={progress} onCancel={() => (cancel.current = true)} />
             ) : (
               <div>
-                <button type="button" className="btn btn-pink" disabled={busy} onClick={run}>حوّل إلى صور</button>
+                <button type="button" className="btn btn-pink" disabled={busy} onClick={run}>{t("حوّل إلى صور")}</button>
               </div>
             )}
           </>
         )}
 
         {result && (
-          <ResultCard title="جاهز!" downloadLabel={result.count > 1 ? "نزّل الصور (ZIP)" : "نزّل الصورة"} onDownload={() => downloadBlob(result.blob, result.name)} onReset={() => { reset(); setResult(null); }}>
-            <p className="m-0">{num(result.count)} {result.count > 1 ? "صور" : "صورة"} · {formatBytes(result.blob.size)}</p>
+          <ResultCard title={t("جاهز!")} downloadLabel={result.count > 1 ? t("نزّل الصور (ZIP)") : t("نزّل الصورة")} onDownload={() => downloadBlob(result.blob, result.name)} onReset={() => { reset(); setResult(null); }}>
+            <p className="m-0">{num(result.count)} {result.count > 1 ? t("صور") : t("صورة")} · {formatBytes(result.blob.size)}</p>
           </ResultCard>
         )}
       </div>

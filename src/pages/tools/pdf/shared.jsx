@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { takeHandoff } from "../handoff";
 import { baseName, formatBytes, isPdf, loadPdfJs, loadPdfLib, MAX_TOTAL_BYTES, num, pdfErrorMessage } from "./engine";
+import { translate as t } from "../../../lib/i18n";
 
 // ملف PDF واحد: نقرأ عدد صفحاته بـ pdf-lib ونجهّز pdf.js للمعاينة (المعاينة اختيارية)
 export function useSinglePdf() {
@@ -13,8 +14,8 @@ export function useSinglePdf() {
 
   const choose = async ([f]) => {
     setError("");
-    if (!isPdf(f)) return setError("اختر ملف PDF.");
-    if (f.size > MAX_TOTAL_BYTES) return setError(`الملف أكبر من ${formatBytes(MAX_TOTAL_BYTES)}.`);
+    if (!isPdf(f)) return setError(t("اختر ملف PDF."));
+    if (f.size > MAX_TOTAL_BYTES) return setError(t("الملف أكبر من {v0}.", { v0: formatBytes(MAX_TOTAL_BYTES) }));
     setLoading(true);
     try {
       const bytes = new Uint8Array(await f.arrayBuffer());
@@ -59,11 +60,11 @@ export function FileBar({ file, disabled, onReset }) {
           {file.name}
         </span>
         <span className="text-[14px] text-ink-soft">
-          {num(file.pageCount)} صفحة · {formatBytes(file.size)}
+          {t("{n} صفحة", { n: num(file.pageCount) })} · {formatBytes(file.size)}
         </span>
       </span>
       <button type="button" className="btn btn-sm btn-paper" disabled={disabled} onClick={onReset}>
-        غيّر الملف
+        {t("غيّر الملف")}
       </button>
     </div>
   );
@@ -129,7 +130,7 @@ export function PageThumb({ doc, n, rotation = 0, width = 150, className = "" })
       {src ? (
         <img src={src} alt="" className="absolute inset-0 w-full h-full object-contain transition-transform" style={{ transform: `rotate(${rotation}deg)${odd ? " scale(0.75)" : ""}` }} />
       ) : (
-        <span className="absolute inset-0 grid place-items-center text-ink-soft text-[13px]">{doc ? "…" : "بدون معاينة"}</span>
+        <span className="absolute inset-0 grid place-items-center text-ink-soft text-[13px]">{doc ? "…" : t("بدون معاينة")}</span>
       )}
     </span>
   );

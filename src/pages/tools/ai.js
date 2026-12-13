@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ApiError, api } from "../../lib/api";
+import { translate as t } from "../../lib/i18n";
 
 // هل أدوات الذكاء الاصطناعي مفعّلة من لوحة التحكم؟ (إذا لا، الأداة تشتغل عادي بدون زر الاقتراحات)
 export function useAiStatus() {
@@ -20,6 +21,6 @@ export async function aiPost(path, json) {
   try {
     return await api(path, { method: "POST", json });
   } catch (e) {
-    throw new Error(e instanceof ApiError ? e.message : "ما قدرنا نجيب الاقتراحات الحين. جرّب بعد شوي.");
+    throw new Error(e instanceof ApiError ? e.message : t("ما قدرنا نجيب الاقتراحات الحين. جرّب بعد شوي."));
   }
 }

@@ -6,6 +6,7 @@ import { CHECKER, SignatureControls, useSignatureCleaner } from "./SignatureTool
 import { baseName, downloadBlob, formatBytes, loadPdfLib, MAX_TOTAL_BYTES, num, pdfErrorMessage } from "./pdf/engine";
 import { FileBar, renderPageToCanvas, useSinglePdf } from "./pdf/shared";
 import { ErrorNote, FileDrop, ProgressPanel, ResultCard } from "./pdf/ui";
+import { translate as t } from "../../lib/i18n";
 
 const META = PDF_TOOLS.find((t) => t.slug === "sign");
 const INKS = [
@@ -68,7 +69,7 @@ function SignaturePad({ ink, onChange }) {
         ref={ref}
         width={900}
         height={320}
-        aria-label="ارسم توقيعك هنا"
+        aria-label={t("ارسم توقيعك هنا")}
         className="w-full rounded-[16px] border-2 border-ink bg-white"
         style={{ touchAction: "none", cursor: "crosshair" }}
         onPointerDown={(e) => {
@@ -100,7 +101,7 @@ function SignaturePad({ ink, onChange }) {
             onChange(null);
           }}
         >
-          امسح وارسم من جديد
+          {t("امسح وارسم من جديد")}
         </button>
       </div>
     </div>
@@ -167,7 +168,7 @@ export default function PdfSign() {
 
   const run = async () => {
     setError("");
-    if (!sig) return setError(mode === "photo" ? "اختر صورة توقيعك أول." : "ارسم توقيعك أول.");
+    if (!sig) return setError(mode === "photo" ? t("اختر صورة توقيعك أول.") : t("ارسم توقيعك أول."));
     setBusy(true);
     try {
       const { PDFDocument } = await loadPdfLib();
@@ -200,27 +201,27 @@ export default function PdfSign() {
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">
         {!file ? (
-          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={choose} title="اضغط واختر ملف PDF (أو اسحبه هنا)" hint={`ملف واحد · لين ${formatBytes(MAX_TOTAL_BYTES)}`} />
+          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={choose} title={t("اضغط واختر ملف PDF (أو اسحبه هنا)")} hint={t("ملف واحد · لين {v0}", { v0: formatBytes(MAX_TOTAL_BYTES) })} />
         ) : (
           <FileBar file={file} disabled={busy} onReset={reset} />
         )}
-        {loading && <ProgressPanel label="جاري قراءة الملف…" value={0.5} />}
+        {loading && <ProgressPanel label={t("جاري قراءة الملف…")} value={0.5} />}
         <ErrorNote>{error}</ErrorNote>
 
         {file && (
           <>
             <div className="grid gap-2">
-              <p className="m-0 label">١. توقيعك</p>
-              <div role="group" aria-label="طريقة التوقيع" className="flex flex-wrap gap-2">
-                <button type="button" className="chip" aria-pressed={mode === "draw"} onClick={() => { setMode("draw"); setSig(null); }}>ارسمه</button>
-                <button type="button" className="chip" aria-pressed={mode === "photo"} onClick={() => { setMode("photo"); setSig(null); }}>صوّره من ورقة</button>
-                {mode === "ready" && <button type="button" className="chip" aria-pressed>التوقيع اللي جهّزته</button>}
+              <p className="m-0 label">{t("١. توقيعك")}</p>
+              <div role="group" aria-label={t("طريقة التوقيع")} className="flex flex-wrap gap-2">
+                <button type="button" className="chip" aria-pressed={mode === "draw"} onClick={() => { setMode("draw"); setSig(null); }}>{t("ارسمه")}</button>
+                <button type="button" className="chip" aria-pressed={mode === "photo"} onClick={() => { setMode("photo"); setSig(null); }}>{t("صوّره من ورقة")}</button>
+                {mode === "ready" && <button type="button" className="chip" aria-pressed>{t("التوقيع اللي جهّزته")}</button>}
               </div>
               {mode === "draw" && (
                 <>
-                  <div role="group" aria-label="لون الحبر" className="flex gap-2">
+                  <div role="group" aria-label={t("لون الحبر")} className="flex gap-2">
                     {INKS.map((c) => (
-                      <button key={c.id} type="button" className="chip" aria-pressed={ink === c.id} onClick={() => { setInk(c.id); setSig(null); }}>{c.name}</button>
+                      <button key={c.id} type="button" className="chip" aria-pressed={ink === c.id} onClick={() => { setInk(c.id); setSig(null); }}>{t(c.name)}</button>
                     ))}
                   </div>
                   <SignaturePad key={ink} ink={ink} onChange={(s) => { setSig(s); setResult(null); }} />
@@ -229,54 +230,54 @@ export default function PdfSign() {
               {mode === "photo" && (
                 <>
                   {!photo.src ? (
-                    <FileDrop accept="image/*,.heic,.heif" disabled={photo.loading} onFiles={(f) => photo.load(f[0])} title="اختر صورة توقيعك على ورقة بيضاء" hint="نشيل الخلفية داخل جهازك" />
+                    <FileDrop accept="image/*,.heic,.heif" disabled={photo.loading} onFiles={(f) => photo.load(f[0])} title={t("اختر صورة توقيعك على ورقة بيضاء")} hint={t("نشيل الخلفية داخل جهازك")} />
                   ) : (
                     <div className="rounded-[16px] border-2 border-ink p-3 grid place-items-center min-h-28" style={CHECKER}>
-                      {photo.out ? <img src={photo.out.url} alt="توقيعك بعد إزالة الخلفية" className="block max-w-full max-h-[160px]" /> : <span className="text-ink-soft">…</span>}
+                      {photo.out ? <img src={photo.out.url} alt={t("توقيعك بعد إزالة الخلفية")} className="block max-w-full max-h-[160px]" /> : <span className="text-ink-soft">…</span>}
                     </div>
                   )}
                   <ErrorNote>{photo.error}</ErrorNote>
                   {photo.src && (
                     <>
                       <SignatureControls s={photo} />
-                      <div><button type="button" className="btn btn-sm btn-paper !min-h-10" onClick={photo.reset}>غيّر الصورة</button></div>
+                      <div><button type="button" className="btn btn-sm btn-paper !min-h-10" onClick={photo.reset}>{t("غيّر الصورة")}</button></div>
                     </>
                   )}
                 </>
               )}
               {mode === "ready" && sig && (
                 <div className="rounded-[16px] border-2 border-ink p-3 grid place-items-center min-h-28" style={CHECKER}>
-                  <img src={sig.url} alt="توقيعك" className="block max-w-full max-h-[160px]" />
+                  <img src={sig.url} alt={t("توقيعك")} className="block max-w-full max-h-[160px]" />
                 </div>
               )}
             </div>
 
             <div className="grid gap-3">
-              <p className="m-0 label">٢. حط التوقيع مكانه: اسحبه على الصفحة</p>
+              <p className="m-0 label">{t("٢. حط التوقيع مكانه: اسحبه على الصفحة")}</p>
               <div className="flex items-center gap-2">
-                <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={pageNo <= 1} onClick={() => setPageNo((p) => p - 1)}>السابقة</button>
-                <span className="font-bold">صفحة {num(pageNo)} من {num(file.pageCount)}</span>
-                <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={pageNo >= file.pageCount} onClick={() => setPageNo((p) => p + 1)}>التالية</button>
+                <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={pageNo <= 1} onClick={() => setPageNo((p) => p - 1)}>{t("السابقة")}</button>
+                <span className="font-bold">{t("صفحة {v0} من {v1}", { v0: num(pageNo), v1: num(file.pageCount) })}</span>
+                <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={pageNo >= file.pageCount} onClick={() => setPageNo((p) => p + 1)}>{t("التالية")}</button>
               </div>
               <div ref={box} className="relative mx-auto w-full max-w-[420px] rounded-[10px] border-2 border-ink bg-white overflow-hidden select-none" style={{ touchAction: "none" }}
                 onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); moveTo(e); }}
                 onPointerMove={(e) => drag.current && moveTo(e)}
                 onPointerUp={() => (drag.current = false)}
                 onPointerCancel={() => (drag.current = false)}>
-                {preview ? <img src={preview} alt={`معاينة الصفحة ${pageNo}`} className="block w-full" draggable={false} /> : <div className="aspect-[3/4] grid place-items-center text-ink-soft">{doc ? "…" : "بدون معاينة"}</div>}
+                {preview ? <img src={preview} alt={t("معاينة الصفحة {pageNo}", { pageNo: pageNo })} className="block w-full" draggable={false} /> : <div className="aspect-[3/4] grid place-items-center text-ink-soft">{doc ? "…" : t("بدون معاينة")}</div>}
                 {sig && (
-                  <img src={sig.url} alt="توقيعك" draggable={false} className="absolute pointer-events-none" style={{ left: `${pos.x * 100}%`, top: `${pos.y * 100}%`, width: `${widthPct * 100}%`, transform: "translate(-50%,-50%)", outline: "2px dashed var(--color-leaf)", outlineOffset: 2 }} />
+                  <img src={sig.url} alt={t("توقيعك")} draggable={false} className="absolute pointer-events-none" style={{ left: `${pos.x * 100}%`, top: `${pos.y * 100}%`, width: `${widthPct * 100}%`, transform: "translate(-50%,-50%)", outline: "2px dashed var(--color-leaf)", outlineOffset: 2 }} />
                 )}
               </div>
               <label className="grid gap-1.5 font-bold">
-                حجم التوقيع
+                {t("حجم التوقيع")}
                 <input type="range" min={10} max={60} step={2} value={Math.round(widthPct * 100)} onChange={(e) => { setWidthPct(Number(e.target.value) / 100); setResult(null); }} className="w-full accent-[var(--color-leaf)]" />
               </label>
               <fieldset className="border-0 p-0 m-0 grid gap-2">
-                <legend className="label">وين يوقّع؟</legend>
+                <legend className="label">{t("وين يوقّع؟")}</legend>
                 <div className="flex flex-wrap gap-2">
                   {SCOPES.map((s) => (
-                    <button key={s.id} type="button" className="chip" aria-pressed={scope === s.id} onClick={() => { setScope(s.id); setResult(null); }}>{s.name}</button>
+                    <button key={s.id} type="button" className="chip" aria-pressed={scope === s.id} onClick={() => { setScope(s.id); setResult(null); }}>{t(s.name)}</button>
                   ))}
                 </div>
               </fieldset>
@@ -284,16 +285,16 @@ export default function PdfSign() {
 
             {!result && (
               <div className="sticky bottom-3 z-10">
-                <button type="button" className="btn btn-pink" disabled={busy || !sig} onClick={run}>{busy ? "جاري الحفظ…" : "وقّع الملف"}</button>
+                <button type="button" className="btn btn-pink" disabled={busy || !sig} onClick={run}>{busy ? t("جاري الحفظ…") : t("وقّع الملف")}</button>
               </div>
             )}
           </>
         )}
 
         {result && (
-          <ResultCard title="تم التوقيع" onDownload={() => downloadBlob(result.blob, `${baseName(file.name)}-موقّع.pdf`)} onReset={reset}>
-            <p className="m-0">{formatBytes(result.blob.size)}. التوقيع صورة مرسومة وليس توقيعًا إلكترونيًا موثّقًا.</p>
-            {result.skipped > 0 && <p className="m-0 text-ink-soft">تخطّينا {num(result.skipped)} صفحة مدوّرة.</p>}
+          <ResultCard title={t("تم التوقيع")} onDownload={() => downloadBlob(result.blob, t("{v0}-موقّع.pdf", { v0: baseName(file.name) }))} onReset={reset}>
+            <p className="m-0">{formatBytes(result.blob.size)}{t(". التوقيع صورة مرسومة وليس توقيعًا إلكترونيًا موثّقًا.")}</p>
+            {result.skipped > 0 && <p className="m-0 text-ink-soft">{t("تخطّينا {n} صفحة مدوّرة.", { n: num(result.skipped) })}</p>}
           </ResultCard>
         )}
       </div>

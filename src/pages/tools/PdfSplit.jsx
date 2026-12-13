@@ -7,6 +7,7 @@ import { ToolShell } from "./ToolShell";
 import { baseName, downloadBlob, formatBytes, isPdf, loadPdfJs, loadPdfLib, MAX_TOTAL_BYTES, num, pdfErrorMessage, tick } from "./pdf/engine";
 import { formatRanges, parseRanges, rangesToSet } from "./pdf/ranges";
 import { ErrorNote, FileDrop, ProgressPanel, ResultCard } from "./pdf/ui";
+import { translate as t } from "../../lib/i18n";
 
 const META = PDF_TOOLS.find((t) => t.slug === "split");
 
@@ -68,7 +69,7 @@ function Thumb({ doc, n, selected, selectable, onToggle }) {
   const body = (
     <>
       <span ref={ref} className="relative block aspect-[3/4] w-full bg-white overflow-hidden">
-        {src ? <img src={src} alt="" className="absolute inset-0 w-full h-full object-contain" /> : <span className="absolute inset-0 grid place-items-center text-ink-soft text-[13px]">{doc ? "…" : "بدون معاينة"}</span>}
+        {src ? <img src={src} alt="" className="absolute inset-0 w-full h-full object-contain" /> : <span className="absolute inset-0 grid place-items-center text-ink-soft text-[13px]">{doc ? "…" : t("بدون معاينة")}</span>}
         {selected && (
           <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-leaf text-paper grid place-items-center border-2 border-ink">
             <Check size={14} strokeWidth={3.5} aria-hidden="true" />
@@ -80,7 +81,7 @@ function Thumb({ doc, n, selected, selectable, onToggle }) {
   );
   const cls = `block w-full rounded-[10px] border-2 overflow-hidden text-center ${selected ? "border-leaf bg-mint" : "border-ink bg-card"}`;
   return selectable ? (
-    <button type="button" aria-pressed={selected} aria-label={`الصفحة ${n}`} onClick={() => onToggle(n)} className={`${cls} p-0 cursor-pointer`}>
+    <button type="button" aria-pressed={selected} aria-label={t("الصفحة {n}", { n: n })} onClick={() => onToggle(n)} className={`${cls} p-0 cursor-pointer`}>
       {body}
     </button>
   ) : (
@@ -111,8 +112,8 @@ export default function PdfSplit() {
   const choose = async ([f]) => {
     setError("");
     setResult(null);
-    if (!isPdf(f)) return setError("اختر ملف PDF.");
-    if (f.size > MAX_TOTAL_BYTES) return setError(`الملف أكبر من ${formatBytes(MAX_TOTAL_BYTES)}.`);
+    if (!isPdf(f)) return setError(t("اختر ملف PDF."));
+    if (f.size > MAX_TOTAL_BYTES) return setError(t("الملف أكبر من {v0}.", { v0: formatBytes(MAX_TOTAL_BYTES) }));
     setLoading(true);
     try {
       const bytes = new Uint8Array(await f.arrayBuffer());
@@ -152,13 +153,13 @@ export default function PdfSplit() {
     let jobs = [];
     if (mode === "extract") {
       if (parsedExtract.error) return setError(parsedExtract.error);
-      if (!selected.size) return setError("اختر صفحة وحدة على الأقل.");
-      jobs = [{ name: `${base}-صفحات.pdf`, pages: [...selected].sort((a, b) => a - b) }];
+      if (!selected.size) return setError(t("اختر صفحة وحدة على الأقل."));
+      jobs = [{ name: t("{base}-صفحات.pdf", { base: base }), pages: [...selected].sort((a, b) => a - b) }];
     } else if (mode === "all") {
-      jobs = Array.from({ length: total }, (_, i) => ({ name: `${base}-صفحة-${i + 1}.pdf`, pages: [i + 1] }));
+      jobs = Array.from({ length: total }, (_, i) => ({ name: t("{base}-صفحة-{v1}.pdf", { base: base, v1: i + 1 }), pages: [i + 1] }));
     } else if (mode === "every") {
       const n = Math.floor(Number(everyN));
-      if (!n || n < 1) return setError("اكتب عدد الصفحات في كل ملف.");
+      if (!n || n < 1) return setError(t("اكتب عدد الصفحات في كل ملف."));
       for (let start = 1; start <= total; start += n) {
         const end = Math.min(total, start + n - 1);
         jobs.push({ name: `${base}-${start}-${end}.pdf`, pages: Array.from({ length: end - start + 1 }, (_, i) => start + i) });
@@ -166,10 +167,10 @@ export default function PdfSplit() {
     } else {
       const parsed = parseRanges(rangesText, total);
       if (parsed.error) return setError(parsed.error);
-      if (!parsed.ranges.length) return setError("اكتب نطاق واحد على الأقل، مثل 1-3.");
+      if (!parsed.ranges.length) return setError(t("اكتب نطاق واحد على الأقل، مثل 1-3."));
       jobs = parsed.ranges.map(([a, b]) => ({ name: `${base}-${a === b ? a : `${a}-${b}`}.pdf`, pages: Array.from({ length: b - a + 1 }, (_, i) => a + i) }));
     }
-    if (jobs.length > 200) return setError("الملفات الناتجة كثيرة (أكثر من ٢٠٠). اختر تقسيم ثاني.");
+    if (jobs.length > 200) return setError(t("الملفات الناتجة كثيرة (أكثر من ٢٠٠). اختر تقسيم ثاني."));
 
     cancel.current = false;
     setProgress(0);
@@ -191,7 +192,7 @@ export default function PdfSplit() {
       } else {
         const { zipSync } = await import("fflate");
         const zip = zipSync(Object.fromEntries(outputs.map((o) => [o.name, o.bytes])), { level: 0 });
-        setResult({ blob: new Blob([zip], { type: "application/zip" }), name: `${base}-مقسوم.zip`, files: outputs.length });
+        setResult({ blob: new Blob([zip], { type: "application/zip" }), name: t("{base}-مقسوم.zip", { base: base }), files: outputs.length });
       }
     } catch (e) {
       setError(pdfErrorMessage(e, file.name));
@@ -208,7 +209,7 @@ export default function PdfSplit() {
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">
         {!file ? (
-          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={choose} title="اضغط واختر ملف PDF (أو اسحبه هنا)" hint={`ملف واحد · لين ${formatBytes(MAX_TOTAL_BYTES)}`} />
+          <FileDrop accept="application/pdf,.pdf" disabled={loading} onFiles={choose} title={t("اضغط واختر ملف PDF (أو اسحبه هنا)")} hint={t("ملف واحد · لين {v0}", { v0: formatBytes(MAX_TOTAL_BYTES) })} />
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border-2 border-ink bg-card p-3">
             <span className="min-w-0">
@@ -216,57 +217,57 @@ export default function PdfSplit() {
                 {file.name}
               </span>
               <span className="text-[14px] text-ink-soft">
-                {num(file.pageCount)} صفحة · {formatBytes(file.size)}
+                {t("{n} صفحة", { n: num(file.pageCount) })} · {formatBytes(file.size)}
               </span>
             </span>
             <button type="button" className="btn btn-sm btn-paper" disabled={busy} onClick={() => { setFile(null); setDoc(null); setResult(null); setError(""); }}>
-              غيّر الملف
+              {t("غيّر الملف")}
             </button>
           </div>
         )}
-        {loading && <ProgressPanel label="جاري قراءة الملف…" value={0.5} />}
+        {loading && <ProgressPanel label={t("جاري قراءة الملف…")} value={0.5} />}
         <ErrorNote>{error}</ErrorNote>
 
         {file && (
           <>
-            <div role="group" aria-label="طريقة التقسيم" className="flex flex-wrap gap-2.5">
+            <div role="group" aria-label={t("طريقة التقسيم")} className="flex flex-wrap gap-2.5">
               {MODES.map((m) => (
                 <button key={m.id} type="button" className="chip" aria-pressed={mode === m.id} onClick={() => { setMode(m.id); setResult(null); setError(""); }}>
-                  {m.name}
+                  {t(m.name)}
                 </button>
               ))}
             </div>
-            <p className="m-0 text-ink-soft">{current.note}</p>
+            <p className="m-0 text-ink-soft">{t(current.note)}</p>
 
             {mode === "extract" && (
               <div className="grid gap-2">
-                <Field id="ps-range" label="الصفحات" dir="ltr" placeholder="1-3, 5, 8-10" value={rangeText} onChange={(e) => { setRangeText(e.target.value); setResult(null); }} error={parsedExtract.error} />
+                <Field id="ps-range" label={t("الصفحات")} dir="ltr" placeholder="1-3, 5, 8-10" value={rangeText} onChange={(e) => { setRangeText(e.target.value); setResult(null); }} error={parsedExtract.error} />
                 <div className="flex flex-wrap gap-2">
                   <button type="button" className="btn btn-sm btn-paper !min-h-10" onClick={() => setRangeText(`1-${pageCount}`)}>
-                    حدد الكل
+                    {t("حدد الكل")}
                   </button>
                   <button type="button" className="btn btn-sm btn-paper !min-h-10" onClick={() => setRangeText("")}>
-                    امسح التحديد
+                    {t("امسح التحديد")}
                   </button>
-                  <span className="self-center text-[14px] text-ink-soft">{selected.size ? `${num(selected.size)} صفحة محددة` : "ما حددت شي"}</span>
+                  <span className="self-center text-[14px] text-ink-soft">{selected.size ? t("{v0} صفحة محددة", { v0: num(selected.size) }) : t("ما حددت شي")}</span>
                 </div>
               </div>
             )}
-            {mode === "every" && <Field id="ps-every" label="عدد الصفحات في كل ملف" type="number" min={1} dir="ltr" value={everyN} onChange={(e) => setEveryN(e.target.value)} />}
-            {mode === "ranges" && <Field id="ps-ranges" label="النطاقات (كل نطاق ملف)" dir="ltr" placeholder="1-3, 4-6, 7" value={rangesText} onChange={(e) => setRangesText(e.target.value)} />}
+            {mode === "every" && <Field id="ps-every" label={t("عدد الصفحات في كل ملف")} type="number" min={1} dir="ltr" value={everyN} onChange={(e) => setEveryN(e.target.value)} />}
+            {mode === "ranges" && <Field id="ps-ranges" label={t("النطاقات (كل نطاق ملف)")} dir="ltr" placeholder="1-3, 4-6, 7" value={rangesText} onChange={(e) => setRangesText(e.target.value)} />}
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5" aria-label="صفحات الملف">
+            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5" aria-label={t("صفحات الملف")}>
               {Array.from({ length: pageCount }, (_, i) => (
                 <Thumb key={i} doc={doc} n={i + 1} selected={mode === "extract" && selected.has(i + 1)} selectable={mode === "extract"} onToggle={toggle} />
               ))}
             </div>
 
             {progress !== null ? (
-              <ProgressPanel label="جاري التقسيم…" value={progress} onCancel={() => (cancel.current = true)} />
+              <ProgressPanel label={t("جاري التقسيم…")} value={progress} onCancel={() => (cancel.current = true)} />
             ) : (
               <div className="sticky bottom-3 z-10">
                 <button type="button" className="btn btn-pink" disabled={busy} onClick={run}>
-                  {mode === "extract" ? "استخرج الصفحات" : "قسّم الملف"}
+                  {mode === "extract" ? t("استخرج الصفحات") : t("قسّم الملف")}
                 </button>
               </div>
             )}
@@ -274,9 +275,9 @@ export default function PdfSplit() {
         )}
 
         {result && (
-          <ResultCard title="جاهز!" downloadLabel={result.files > 1 ? "نزّل الملفات (ZIP)" : "نزّل الملف"} onDownload={() => downloadBlob(result.blob, result.name)} onReset={() => { setFile(null); setDoc(null); setResult(null); }}>
+          <ResultCard title={t("جاهز!")} downloadLabel={result.files > 1 ? t("نزّل الملفات (ZIP)") : t("نزّل الملف")} onDownload={() => downloadBlob(result.blob, result.name)} onReset={() => { setFile(null); setDoc(null); setResult(null); }}>
             <p className="m-0">
-              {num(result.files)} {result.files > 1 ? "ملفات" : "ملف"} · {formatBytes(result.blob.size)}
+              {num(result.files)} {result.files > 1 ? t("ملفات") : t("ملف")} · {formatBytes(result.blob.size)}
             </p>
           </ResultCard>
         )}

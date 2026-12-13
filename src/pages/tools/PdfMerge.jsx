@@ -5,6 +5,7 @@ import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
 import { checkLimits, downloadBlob, formatBytes, isPdf, loadPdfLib, nextId, num, pdfErrorMessage, tick } from "./pdf/engine";
 import { ErrorNote, FileDrop, ProgressPanel, ResultCard, SortableList } from "./pdf/ui";
+import { translate as t } from "../../lib/i18n";
 
 const META = PDF_TOOLS.find((t) => t.slug === "merge");
 
@@ -26,7 +27,7 @@ export default function PdfMerge() {
     setReading(true);
     const { PDFDocument } = await loadPdfLib();
     const added = [];
-    const problems = files.length > pdfs.length ? [`${num(files.length - pdfs.length)} ملف مو PDF وتجاهلناه`] : [];
+    const problems = files.length > pdfs.length ? [t("{n} ملف مو PDF وتجاهلناه", { n: num(files.length - pdfs.length) })] : [];
     for (const file of pdfs) {
       try {
         const doc = await PDFDocument.load(await file.arrayBuffer(), { updateMetadata: false });
@@ -61,7 +62,7 @@ export default function PdfMerge() {
       const bytes = await out.save({ useObjectStreams: true });
       setResult({ blob: new Blob([bytes], { type: "application/pdf" }), pages: out.getPageCount(), files: items.length });
     } catch (e) {
-      setError(pdfErrorMessage(e, "الملف"));
+      setError(pdfErrorMessage(e, t("الملف")));
     } finally {
       setProgress(null);
     }
@@ -74,18 +75,18 @@ export default function PdfMerge() {
   return (
     <ToolShell meta={META} parent={PDF_HUB}>
       <div className="grid gap-5">
-        <FileDrop accept="application/pdf,.pdf" multiple disabled={busy} onFiles={addFiles} title="اضغط واختر ملفات PDF (أو اسحبها هنا)" hint={`لين ${num(50)} ملف و${formatBytes(100 * 1048576)}`} />
-        {reading && <ProgressPanel label="جاري قراءة الملفات…" value={0.5} />}
+        <FileDrop accept="application/pdf,.pdf" multiple disabled={busy} onFiles={addFiles} title={t("اضغط واختر ملفات PDF (أو اسحبها هنا)")} hint={t("لين {v0} ملف و{v1}", { v0: num(50), v1: formatBytes(100 * 1048576) })} />
+        {reading && <ProgressPanel label={t("جاري قراءة الملفات…")} value={0.5} />}
         <ErrorNote>{error}</ErrorNote>
 
         {items.length > 0 && (
           <>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="m-0 font-bold">
-                {num(items.length)} ملف · {num(pages)} صفحة
+                {t("{n} ملف", { n: num(items.length) })} · {t("{n} صفحة", { n: num(pages) })}
               </p>
               <button type="button" className="btn btn-sm btn-paper" disabled={busy} onClick={() => { setItems([]); setResult(null); }}>
-                امسح الكل
+                {t("امسح الكل")}
               </button>
             </div>
             <SortableList
@@ -101,12 +102,12 @@ export default function PdfMerge() {
                       {item.name}
                     </span>
                     <span className="block text-[13px] text-ink-soft">
-                      {num(item.pages)} صفحة · {formatBytes(item.size)}
+                      {t("{n} صفحة", { n: num(item.pages) })} · {formatBytes(item.size)}
                     </span>
                   </span>
                   <button
                     type="button"
-                    aria-label={`احذف ${item.name}`}
+                    aria-label={t("احذف {name}", { name: item.name })}
                     disabled={busy}
                     className="w-10 h-10 shrink-0 grid place-items-center rounded-xl border-2 border-ink bg-card"
                     onClick={() => {
@@ -119,13 +120,13 @@ export default function PdfMerge() {
                 </>
               )}
             />
-            {items.length < 2 && <p className="m-0 text-[15px] text-ink-soft">أضف ملفين على الأقل عشان تدمجهم.</p>}
+            {items.length < 2 && <p className="m-0 text-[15px] text-ink-soft">{t("أضف ملفين على الأقل عشان تدمجهم.")}</p>}
             {progress !== null ? (
-              <ProgressPanel label="جاري الدمج…" value={progress} onCancel={() => (cancel.current = true)} />
+              <ProgressPanel label={t("جاري الدمج…")} value={progress} onCancel={() => (cancel.current = true)} />
             ) : (
               <div>
                 <button type="button" className="btn btn-pink" disabled={busy || items.length < 2} onClick={merge}>
-                  ادمج الملفات
+                  {t("ادمج الملفات")}
                 </button>
               </div>
             )}
@@ -134,15 +135,15 @@ export default function PdfMerge() {
 
         {result && (
           <ResultCard
-            title="تم الدمج!"
-            onDownload={() => downloadBlob(result.blob, "مدموج.pdf")}
+            title={t("تم الدمج!")}
+            onDownload={() => downloadBlob(result.blob, t("مدموج.pdf"))}
             onReset={() => {
               setItems([]);
               setResult(null);
             }}
           >
             <p className="m-0">
-              {num(result.files)} ملفات في ملف واحد · {num(result.pages)} صفحة · {formatBytes(result.blob.size)}
+              {t("{n} ملفات في ملف واحد", { n: num(result.files) })} · {t("{n} صفحة", { n: num(result.pages) })} · {formatBytes(result.blob.size)}
             </p>
           </ResultCard>
         )}

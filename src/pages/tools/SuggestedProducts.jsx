@@ -3,6 +3,7 @@ import { ProductArt } from "../../components/Art";
 import { formatPrice } from "../../lib/format";
 import { linkTo } from "../../lib/router";
 import { useStore } from "../../lib/store";
+import { translate as t } from "../../lib/i18n";
 
 // بطاقة خفيفة آخر كل أداة: ٣ منتجات من الدفاتر والأقلام، بدون نوافذ ولا إزعاج
 export function SuggestedProducts() {
@@ -18,11 +19,11 @@ export function SuggestedProducts() {
 
   if (catalog.status !== "ready" || picks.length === 0) return null;
   return (
-    <aside className="mt-12 panel !rounded-[22px] !shadow-none p-4 sm:p-5" aria-label="منتجات مقترحة">
+    <aside className="mt-12 panel !rounded-[22px] !shadow-none p-4 sm:p-5" aria-label={t("منتجات مقترحة")}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 mb-3">
-        <p className="m-0 font-extrabold text-[18px]">تحتاج دفاتر وأقلام لواجباتك؟</p>
+        <p className="m-0 font-extrabold text-[18px]">{t("تحتاج دفاتر وأقلام لواجباتك؟")}</p>
         <a href={linkTo("/shop")} className="text-leaf font-bold text-[15px]">
-          تصفّح المتجر
+          {t("تصفّح المتجر")}
         </a>
       </div>
       <ul className="list-none p-0 m-0 grid grid-cols-3 gap-2.5 sm:gap-4">

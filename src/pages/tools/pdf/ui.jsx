@@ -3,6 +3,7 @@ import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, us
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ArrowDown, ArrowUp, Download, GripVertical, Upload } from "lucide-react";
+import { translate as t, loc } from "../../../lib/i18n";
 
 // منطقة اختيار الملفات (ضغط أو سحب وإفلات)
 export function FileDrop({ accept, multiple = false, onFiles, title, hint, disabled = false }) {
@@ -49,14 +50,14 @@ export function ProgressPanel({ label, value, onCancel }) {
     <div className="panel !rounded-[18px] !shadow-none p-4 grid gap-3" role="status">
       <div className="flex justify-between gap-3 font-bold">
         <span>{label}</span>
-        <span>{pct.toLocaleString("ar-SA")}٪</span>
+        <span>{t("{v}٪", { v: pct.toLocaleString(loc()) })}</span>
       </div>
       <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label} className="h-3 rounded-full border-2 border-ink bg-card overflow-hidden">
         <div className="h-full bg-mint border-l-2 border-ink transition-[width] duration-200" style={{ width: `${pct}%` }} />
       </div>
       {onCancel && (
         <button type="button" className="btn btn-sm btn-paper justify-self-start" onClick={onCancel}>
-          إلغاء
+          {t("إلغاء")}
         </button>
       )}
     </div>
@@ -73,7 +74,7 @@ export function ErrorNote({ children }) {
 }
 
 // نتيجة جاهزة للتنزيل
-export function ResultCard({ title, children, onDownload, downloadLabel = "نزّل الملف", onReset }) {
+export function ResultCard({ title, children, onDownload, downloadLabel = t("نزّل الملف"), onReset }) {
   return (
     <div className="panel stitched !rounded-[22px] p-5 grid gap-3" role="status">
       <p className="relative m-0 text-[20px] font-extrabold">{title}</p>
@@ -85,7 +86,7 @@ export function ResultCard({ title, children, onDownload, downloadLabel = "نز�
         </button>
         {onReset && (
           <button type="button" className="btn btn-paper btn-sm" onClick={onReset}>
-            ابدأ من جديد
+            {t("ابدأ من جديد")}
           </button>
         )}
       </div>
@@ -134,21 +135,21 @@ function Row({ id, index, count, onMove, children }) {
         ref={setActivatorNodeRef}
         {...attributes}
         {...listeners}
-        aria-label="اسحب لتغيير الترتيب"
+        aria-label={t("اسحب لتغيير الترتيب")}
         className="w-9 h-11 shrink-0 grid place-items-center rounded-lg bg-transparent border-0 text-ink-soft cursor-grab"
         style={{ touchAction: "none" }}
       >
         <GripVertical size={20} aria-hidden="true" />
       </button>
       <span className="w-6 shrink-0 text-center font-bold text-ink-soft" aria-hidden="true">
-        {(index + 1).toLocaleString("ar-SA")}
+        {(index + 1).toLocaleString(loc())}
       </span>
       <div className="flex-1 min-w-0 flex items-center gap-3">{children}</div>
       <div className="flex flex-col shrink-0">
-        <button type="button" aria-label="حرّك لفوق" disabled={index === 0} onClick={() => onMove(index, index - 1)} className="w-9 h-6 grid place-items-center bg-transparent border-0 disabled:opacity-25">
+        <button type="button" aria-label={t("حرّك لفوق")} disabled={index === 0} onClick={() => onMove(index, index - 1)} className="w-9 h-6 grid place-items-center bg-transparent border-0 disabled:opacity-25">
           <ArrowUp size={18} aria-hidden="true" />
         </button>
-        <button type="button" aria-label="حرّك لتحت" disabled={index === count - 1} onClick={() => onMove(index, index + 1)} className="w-9 h-6 grid place-items-center bg-transparent border-0 disabled:opacity-25">
+        <button type="button" aria-label={t("حرّك لتحت")} disabled={index === count - 1} onClick={() => onMove(index, index + 1)} className="w-9 h-6 grid place-items-center bg-transparent border-0 disabled:opacity-25">
           <ArrowDown size={18} aria-hidden="true" />
         </button>
       </div>

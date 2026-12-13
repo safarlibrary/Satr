@@ -1,9 +1,11 @@
 // قاموس الترجمة: المفتاح النص العربي كما في الكود، والقيمة الإنجليزية.
 // النص اللي ما له ترجمة يظهر عربي، ويكشفه: node scripts/check-i18n.mjs
 import { CITY_EN } from "./cities-en.js";
+import { TOOLS_EN } from "./tools-en.js";
 
 export const EN = {
   ...CITY_EN,
+  ...TOOLS_EN,
 
   // عام
   "جاري التحميل…": "Loading…",

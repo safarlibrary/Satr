@@ -7,6 +7,7 @@ import { ToolShell } from "./ToolShell";
 import { baseName, downloadBlob, formatBytes } from "./pdf/engine";
 import { isImageFile } from "./pdf/images";
 import { ErrorNote, FileDrop, ProgressPanel } from "./pdf/ui";
+import { translate as t } from "../../lib/i18n";
 
 export const INK_OPTIONS = [
   { id: "original", name: "لونه الأصلي" },
@@ -30,13 +31,13 @@ export function useSignatureCleaner() {
   const load = async (file) => {
     setError("");
     setOut(null);
-    if (!isImageFile(file)) return setError("اختر صورة (JPG أو PNG أو صورة آيفون).");
+    if (!isImageFile(file)) return setError(t("اختر صورة (JPG أو PNG أو صورة آيفون)."));
     setLoading(true);
     try {
       paper.current = null;
       setSrc({ ...(await readSignature(file)), name: file.name });
     } catch {
-      setError("ما قدرنا نقرأ الصورة. جرّب صورة ثانية.");
+      setError(t("ما قدرنا نقرأ الصورة. جرّب صورة ثانية."));
     } finally {
       setLoading(false);
     }
@@ -45,13 +46,13 @@ export function useSignatureCleaner() {
   useEffect(() => {
     if (!src) return;
     let stop = false;
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       const r = cleanSignature(src, { strength, ink, paper: paper.current });
       paper.current = r.paper;
       if (stop) return;
       if (!r.canvas) {
         setOut(null);
-        setError("ما لقينا توقيع واضح. خفّف «قوة التنظيف» أو صوّر التوقيع أقرب بإضاءة أحسن.");
+        setError(t("ما لقينا توقيع واضح. خفّف «قوة التنظيف» أو صوّر التوقيع أقرب بإضاءة أحسن."));
         return;
       }
       setError("");
@@ -64,7 +65,7 @@ export function useSignatureCleaner() {
     }, 120);
     return () => {
       stop = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [src, strength, ink]);
 
@@ -80,13 +81,13 @@ export function SignatureControls({ s }) {
   return (
     <>
       <label className="grid gap-1.5 font-bold">
-        قوة التنظيف
+        {t("قوة التنظيف")}
         <input type="range" min={1} max={100} value={s.strength} onChange={(e) => s.setStrength(Number(e.target.value))} className="w-full accent-[var(--color-leaf)]" />
-        <span className="flex justify-between text-[13px] font-normal text-ink-soft"><span>يحافظ على الخطوط الخفيفة</span><span>يشيل الظل والبقع</span></span>
+        <span className="flex justify-between text-[13px] font-normal text-ink-soft"><span>{t("يحافظ على الخطوط الخفيفة")}</span><span>{t("يشيل الظل والبقع")}</span></span>
       </label>
-      <div role="group" aria-label="لون الحبر" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t("لون الحبر")} className="flex flex-wrap gap-2">
         {INK_OPTIONS.map((c) => (
-          <button key={c.id} type="button" className="chip" aria-pressed={s.ink === c.id} onClick={() => s.setInk(c.id)}>{c.name}</button>
+          <button key={c.id} type="button" className="chip" aria-pressed={s.ink === c.id} onClick={() => s.setInk(c.id)}>{t(c.name)}</button>
         ))}
       </div>
     </>
@@ -108,7 +109,7 @@ export default function SignatureTool() {
   };
 
   const toSvg = () => {
-    setHandoff([new File([s.out.blob], `${baseName(s.src.name)}-توقيع.png`, { type: "image/png" })], { mode: "mono" });
+    setHandoff([new File([s.out.blob], t("{v0}-توقيع.png", { v0: baseName(s.src.name) }), { type: "image/png" })], { mode: "mono" });
     navigate("/tools/svg");
   };
 
@@ -116,30 +117,30 @@ export default function SignatureTool() {
     <ToolShell meta={SIGNATURE_TOOL}>
       <div className="grid gap-5">
         {!s.src ? (
-          <FileDrop accept="image/*,.heic,.heif" disabled={s.loading} onFiles={(f) => s.load(f[0])} title="صوّر توقيعك على ورقة بيضاء واختر الصورة" hint="JPG أو PNG أو صورة آيفون · وقّع بقلم غامق" />
+          <FileDrop accept="image/*,.heic,.heif" disabled={s.loading} onFiles={(f) => s.load(f[0])} title={t("صوّر توقيعك على ورقة بيضاء واختر الصورة")} hint={t("JPG أو PNG أو صورة آيفون · وقّع بقلم غامق")} />
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-[16px] border-2 border-ink bg-card p-3">
             <span className="min-w-0 truncate font-bold" dir="auto">{s.src.name}</span>
-            <button type="button" className="btn btn-sm btn-paper" onClick={s.reset}>غيّر الصورة</button>
+            <button type="button" className="btn btn-sm btn-paper" onClick={s.reset}>{t("غيّر الصورة")}</button>
           </div>
         )}
-        {s.loading && <ProgressPanel label="جاري قراءة الصورة…" value={0.5} />}
+        {s.loading && <ProgressPanel label={t("جاري قراءة الصورة…")} value={0.5} />}
         <ErrorNote>{s.error}</ErrorNote>
 
         {s.src && (
           <>
             <div className="rounded-[16px] border-2 border-ink p-4 grid place-items-center min-h-40" style={CHECKER}>
-              {s.out ? <img src={s.out.url} alt="التوقيع بعد إزالة الخلفية" className="block max-w-full max-h-[260px]" /> : <span className="text-ink-soft">…</span>}
+              {s.out ? <img src={s.out.url} alt={t("التوقيع بعد إزالة الخلفية")} className="block max-w-full max-h-[260px]" /> : <span className="text-ink-soft">…</span>}
             </div>
             <SignatureControls s={s} />
             {s.out && (
               <div className="panel stitched !rounded-[22px] p-5 grid gap-3">
-                <p className="relative m-0 text-[20px] font-extrabold">توقيعك جاهز</p>
-                <p className="relative m-0 text-[14px] text-ink-soft">PNG شفاف · {s.out.w}×{s.out.h} · {formatBytes(s.out.blob.size)}</p>
+                <p className="relative m-0 text-[20px] font-extrabold">{t("توقيعك جاهز")}</p>
+                <p className="relative m-0 text-[14px] text-ink-soft">{t("PNG شفاف")} · {s.out.w}×{s.out.h} · {formatBytes(s.out.blob.size)}</p>
                 <div className="relative flex flex-wrap gap-3">
-                  <button type="button" className="btn btn-pink" onClick={() => downloadBlob(s.out.blob, `${baseName(s.src.name)}-توقيع.png`)}>نزّل PNG</button>
-                  <button type="button" className="btn btn-paper" onClick={toPdf}>وقّع فيه ملف PDF</button>
-                  <button type="button" className="btn btn-paper" onClick={toSvg}>حوّله SVG</button>
+                  <button type="button" className="btn btn-pink" onClick={() => downloadBlob(s.out.blob, t("{v0}-توقيع.png", { v0: baseName(s.src.name) }))}>{t("نزّل PNG")}</button>
+                  <button type="button" className="btn btn-paper" onClick={toPdf}>{t("وقّع فيه ملف PDF")}</button>
+                  <button type="button" className="btn btn-paper" onClick={toSvg}>{t("حوّله SVG")}</button>
                 </div>
               </div>
             )}

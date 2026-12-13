@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 import NotFound from "./NotFoundTool";
+import { translate as t } from "../../lib/i18n";
 
 // كل أداة تنحمّل لحالها، فمكتباتها (pdf-lib وpdf.js وغيرها) ما تبطّئ المتجر
 const ToolsHome = lazy(() => import("./ToolsHome"));
@@ -55,7 +56,7 @@ const PAGES = {
 export default function ToolsRouter({ path }) {
   const Page = PAGES[path.replace(/\/+$/, "")] ?? NotFound;
   return (
-    <Suspense fallback={<div className="min-h-[100svh] grid place-items-start justify-items-center pt-24"><p className="lead m-0">جاري تحميل الأداة…</p></div>}>
+    <Suspense fallback={<div className="min-h-[100svh] grid place-items-start justify-items-center pt-24"><p className="lead m-0">{t("جاري تحميل الأداة…")}</p></div>}>
       <Page />
     </Suspense>
   );

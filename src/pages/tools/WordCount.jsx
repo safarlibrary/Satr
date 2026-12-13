@@ -4,6 +4,7 @@ import { takeHandoff } from "./handoff";
 import { ToolShell } from "./ToolShell";
 import { isPdf, loadPdfJs, num } from "./pdf/engine";
 import { ErrorNote, FileDrop } from "./pdf/ui";
+import { translate as t, getLang } from "../../lib/i18n";
 
 const KEY = "satr-words-v1";
 // كلمات شائعة ما نحسبها في «أكثر الكلمات تكرارًا»
@@ -41,9 +42,11 @@ export function countText(text) {
 }
 
 const minutes = (m) => {
-  if (m < 1) return m === 0 ? "٠" : "أقل من دقيقة";
+  if (m === 0) return num(0);
+  if (m < 1) return t("أقل من دقيقة");
   const r = Math.round(m);
-  return r === 1 ? "دقيقة" : r === 2 ? "دقيقتين" : `${num(r)} ${r <= 10 ? "دقائق" : "دقيقة"}`;
+  if (getLang() === "en") return t("{n} دقيقة", { n: num(r) });
+  return r === 1 ? t("دقيقة") : r === 2 ? t("دقيقتين") : `${num(r)} ${r <= 10 ? t("دقائق") : t("دقيقة")}`;
 };
 
 async function readFileText(file) {
@@ -99,14 +102,14 @@ export default function WordCount() {
 
   const load = async (file) => {
     setError("");
-    if (!canCount(file)) return setError("نقرأ ملفات Word (docx) وPDF والنص (txt).");
+    if (!canCount(file)) return setError(t("نقرأ ملفات Word (docx) وPDF والنص (txt)."));
     setLoading(true);
     try {
-      const t = (await readFileText(file)).trim();
-      if (!t) setError("الملف ما فيه نص نقدر نقرأه (ممكن يكون صور ممسوحة).");
-      else setText(t);
+      const content = (await readFileText(file)).trim();
+      if (!content) setError(t("الملف ما فيه نص نقدر نقرأه (ممكن يكون صور ممسوحة)."));
+      else setText(content);
     } catch {
-      setError("ما قدرنا نقرأ الملف.");
+      setError(t("ما قدرنا نقرأ الملف."));
     } finally {
       setLoading(false);
     }
@@ -119,28 +122,28 @@ export default function WordCount() {
   }, []);
 
   const cards = [
-    ["كلمة", num(stats.words)],
-    ["حرف", num(stats.chars)],
-    ["حرف بدون مسافات", num(stats.charsNoSpace)],
-    ["جملة", num(stats.sentences)],
-    ["فقرة", num(stats.paragraphs)],
-    ["وقت القراءة", minutes(stats.readMin)],
-    ["وقت الإلقاء", minutes(stats.speakMin)],
+    [t("كلمة"), num(stats.words)],
+    [t("حرف"), num(stats.chars)],
+    [t("حرف بدون مسافات"), num(stats.charsNoSpace)],
+    [t("جملة"), num(stats.sentences)],
+    [t("فقرة"), num(stats.paragraphs)],
+    [t("وقت القراءة"), minutes(stats.readMin)],
+    [t("وقت الإلقاء"), minutes(stats.speakMin)],
   ];
 
   return (
     <ToolShell meta={WORDS_TOOL}>
       <div className="grid gap-5">
         <div className="grid gap-1.5">
-          <label htmlFor="wc-text" className="label">الصق نصك هنا</label>
-          <textarea id="wc-text" className="field min-h-[220px] leading-8" dir="auto" value={text} onChange={(e) => setText(e.target.value)} placeholder="اكتب أو الصق نص الواجب أو البحث…" />
+          <label htmlFor="wc-text" className="label">{t("الصق نصك هنا")}</label>
+          <textarea id="wc-text" className="field min-h-[220px] leading-8" dir="auto" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("اكتب أو الصق نص الواجب أو البحث…")} />
         </div>
         <div className="flex flex-wrap gap-3 items-center">
           <label className={`btn btn-sm btn-paper cursor-pointer ${loading ? "opacity-50 pointer-events-none" : ""}`}>
-            {loading ? "جاري القراءة…" : "أو افتح ملف Word أو PDF"}
+            {loading ? t("جاري القراءة…") : t("أو افتح ملف Word أو PDF")}
             <input type="file" className="sr-only" accept=".docx,.pdf,.txt,application/pdf,text/plain,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; if (f) load(f); }} />
           </label>
-          {text && <button type="button" className="btn btn-sm btn-paper" onClick={() => setText("")}>امسح النص</button>}
+          {text && <button type="button" className="btn btn-sm btn-paper" onClick={() => setText("")}>{t("امسح النص")}</button>}
         </div>
         <ErrorNote>{error}</ErrorNote>
 
@@ -155,7 +158,7 @@ export default function WordCount() {
 
         {stats.top.length > 0 && (
           <div className="grid gap-2">
-            <p className="m-0 label">أكثر الكلمات تكرارًا</p>
+            <p className="m-0 label">{t("أكثر الكلمات تكرارًا")}</p>
             <ul className="list-none p-0 m-0 flex flex-wrap gap-2">
               {stats.top.map((t) => (
                 <li key={t.word} className="tag !bg-butter" dir="auto">{t.word} × {num(t.n)}</li>
@@ -163,7 +166,7 @@ export default function WordCount() {
             </ul>
           </div>
         )}
-        <p className="m-0 text-[14px] text-ink-soft">العدّ تقريبي مثل Word: الكلمة = أي كلام بين مسافتين. النص ينحفظ في جهازك بس.</p>
+        <p className="m-0 text-[14px] text-ink-soft">{t("العدّ تقريبي مثل Word: الكلمة = أي كلام بين مسافتين. النص ينحفظ في جهازك بس.")}</p>
       </div>
     </ToolShell>
   );
