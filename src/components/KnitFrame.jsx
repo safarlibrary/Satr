@@ -39,6 +39,49 @@ if (typeof window !== "undefined") {
   else window.addEventListener("load", start, { once: true });
 }
 
+// تركيب الإطارات بالدور: اثنين كل إطار رسم بدل ما تتركّب كلها مرة وحدة وتجمّد الصفحة
+const mountQueue = [];
+let mountBusy = false;
+function pumpMounts() {
+  if (mountBusy) return;
+  mountBusy = true;
+  requestAnimationFrame(() => {
+    mountBusy = false;
+    for (let i = 0; i < 2 && mountQueue.length; i++) mountQueue.shift()();
+    if (mountQueue.length) pumpMounts();
+  });
+}
+function queueMount(fn) {
+  mountQueue.push(fn);
+  pumpMounts();
+  return () => {
+    const i = mountQueue.indexOf(fn);
+    if (i >= 0) mountQueue.splice(i, 1);
+  };
+}
+
+// أثناء التمرير نوقّف حركة الغرز (مئات العناصر لكل بطاقة) ونرجّعها بعد ما يهدأ التمرير بـ ٠٫٢ ث
+let scrolling = false;
+let scrollTimer = 0;
+const scrollWaiters = new Set();
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!scrolling) {
+        scrolling = true;
+        scrollWaiters.forEach((fn) => fn());
+      }
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => {
+        scrolling = false;
+        scrollWaiters.forEach((fn) => fn());
+      }, 200);
+    },
+    { passive: true },
+  );
+}
+
 function knitTrack(c, r) {
   const o = KNIT_INSET;
   const f = KNIT_INSET;
@@ -256,15 +299,33 @@ export function KnitFrame({ children: c, className: r = "" }) {
     h.observe(S);
     return () => h.disconnect();
   }, []);
+  // نركّب الإطار قبل ما توصل البطاقة بمسافة كبيرة (شاشتين تقريبًا)، ونشيله بس لو ابتعدت كثير:
+  // لو شلناه وركّبناه مع كل تمرير سريع يختفي الإطار ويرجع ويسبّب تقطيع
   useEffect(() => {
     const S = o.current;
     if (!S || typeof IntersectionObserver === "undefined") {
       setNear(true);
       return;
     }
-    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "700px 0px" });
-    io.observe(S);
-    return () => io.disconnect();
+    let cancel = null;
+    const mount = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      cancel?.();
+      cancel = queueMount(() => setNear(true));
+    }, { rootMargin: "1600px 0px" });
+    const drop = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) return;
+      cancel?.();
+      cancel = null;
+      setNear(false);
+    }, { rootMargin: "5000px 0px" });
+    mount.observe(S);
+    drop.observe(S);
+    return () => {
+      cancel?.();
+      mount.disconnect();
+      drop.disconnect();
+    };
   }, []);
   return (
     <div
@@ -298,7 +359,8 @@ function KnitBorder({ id: c, w: r, h: o, reduced: f }) {
     let visible = false;
     let ready = motionReady;
     Z.pauseAnimations();
-    const apply = () => (visible && ready ? Z.unpauseAnimations() : Z.pauseAnimations());
+    const apply = () => (visible && ready && !scrolling ? Z.unpauseAnimations() : Z.pauseAnimations());
+    scrollWaiters.add(apply);
     const O = new IntersectionObserver(([C]) => {
       visible = C.isIntersecting;
       apply();
@@ -311,6 +373,7 @@ function KnitBorder({ id: c, w: r, h: o, reduced: f }) {
     if (!ready) whenMotionReady(onReady);
     return () => {
       O.disconnect();
+      scrollWaiters.delete(apply);
       motionWaiters.delete(onReady);
     };
   }, [f]);
