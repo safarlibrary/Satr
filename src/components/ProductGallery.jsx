@@ -2,7 +2,7 @@ import { colorName } from "../lib/i18n";
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Art } from "./Art";
-import { resolveProductImage, resolveProductThumb } from "../lib/product-images";
+import { resolveProductImage, resolveProductThumb, resolveProductVideo } from "../lib/product-images";
 import { translate as t } from "../lib/i18n";
 
 // كل صور المنتج بالترتيب: الأساسية، صورة كل لون، وبعدها الصور الإضافية (زوايا ثانية)
@@ -21,10 +21,61 @@ export function galleryOf(product) {
   return list;
 }
 
+// صورة المنتج مع فيديو يلف فوقها (يبدأ لما تظهر على الشاشة، ويقف لو الجهاز مفعّل تقليل الحركة)
+function VideoLayer({ file }) {
+  const box = useRef(null);
+  const vid = useRef(null);
+  const [on, setOn] = useState(false);
+  const [ready, setReady] = useState(false);
+  const url = resolveProductVideo(file);
+  useEffect(() => {
+    if (!url || typeof IntersectionObserver === "undefined") return;
+    try {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    } catch {}
+    const io = new IntersectionObserver(([e]) => setOn(e.isIntersecting), { rootMargin: "150px" });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [url]);
+  useEffect(() => {
+    const v = vid.current;
+    if (!v) return;
+    if (on) v.play?.().catch(() => {});
+    else v.pause?.();
+  }, [on]);
+  if (!url) return null;
+  return (
+    <div ref={box} className="absolute inset-0" aria-hidden="true">
+      {on && (
+        <video
+          ref={vid}
+          src={url}
+          muted
+          loop
+          playsInline
+          autoPlay
+          preload="auto"
+          disablePictureInPicture
+          onPlaying={() => setReady(true)}
+          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${ready ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+    </div>
+  );
+}
+
 function Slide({ product, name, priority = false, small = false }) {
   const src = small ? resolveProductThumb(name) : resolveProductImage(name);
   if (!src) return <Art kind={product.art} className="absolute inset-[17%] w-[66%] h-[66%]" />;
   const cover = /-cover\./.test(name);
+  if (product.video && name === product.image) {
+    return (
+      <div className="absolute inset-0">
+        <img src={src} alt="" loading={priority ? "eager" : "lazy"} decoding="async" width={small ? 480 : 1000} height={small ? 480 : 1000} draggable={false} className="block w-full h-full object-cover" />
+        <VideoLayer file={product.video} />
+      </div>
+    );
+  }
   return (
     <img
       src={src}

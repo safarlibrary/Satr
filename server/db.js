@@ -218,7 +218,7 @@ export function publicProduct(p) {
   return rest;
 }
 
-const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost", "perPiece", "multiColor", "colorQty", "colorSet", "variants", "en"];
+const PRODUCT_FIELDS = ["name", "category", "price", "oldPrice", "art", "tint", "badge", "description", "details", "brand", "madeIn", "colors", "colorImages", "colorStock", "images", "cost", "perPiece", "multiColor", "colorQty", "colorSet", "variants", "video", "en"];
 const productData = (product) => JSON.stringify(Object.fromEntries(PRODUCT_FIELDS.filter((k) => product[k] !== undefined).map((k) => [k, product[k]])));
 
 export function insertProduct(product) {
@@ -326,6 +326,17 @@ db.prepare("DELETE FROM products WHERE id = 'notebook-college-a6'").run();
     db.prepare("UPDATE products SET data = ? WHERE id = 'notebook-clear-a6'").run(JSON.stringify(data));
   }
 }
+// فيديو التقويمات الدائرية وعجلة الحظ: نضيف اسم الفيديو لقاعدة موجودة لو ما له فيديو.
+for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky"]) {
+  const row = db.prepare("SELECT data FROM products WHERE id = ?").get(id);
+  const seed = SEED_PRODUCTS.find((p) => p.id === id);
+  const data = row && JSON.parse(row.data);
+  if (data && seed?.video && !data.video) {
+    data.video = seed.video;
+    db.prepare("UPDATE products SET data = ? WHERE id = ?").run(JSON.stringify(data), id);
+  }
+}
+
 for (const id of ["calendar-wood-hourglass", "calendar-wood-semicircle", "calendar-wood-moon", "wheel-lucky", "highlighter-pastel-set"]) {
   const product = SEED_PRODUCTS.find((p) => p.id === id);
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });

@@ -11,6 +11,14 @@ const PRODUCT_THUMBS = import.meta.glob("../assets/products-sm/*.webp", {
   import: "default",
 });
 
+// فيديوهات المنتجات (تقويم الدائري والعجلة): ملفات قصيرة بدون صوت، تتحمّل بس لما تظهر على الشاشة
+const PRODUCT_VIDEOS = import.meta.glob("../assets/product-videos/*.mp4", { eager: true, import: "default", query: "?url" });
+export function resolveProductVideo(c) {
+  if (!c) return undefined;
+  if (c.startsWith("/")) return c;
+  return Object.entries(PRODUCT_VIDEOS).find(([o]) => o.endsWith(`/${c}`))?.[1];
+}
+
 export function resolveProductThumb(c) {
   if (c && !c.startsWith("/") && !c.startsWith("data:")) {
     const hit = Object.entries(PRODUCT_THUMBS).find(([o]) => o.endsWith(`/${c}`))?.[1];

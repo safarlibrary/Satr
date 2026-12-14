@@ -496,6 +496,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "calendar-wood-hourglass",
+    video: "calendar-wood-hourglass.mp4",
     name: "تقويم خشبي دائم (ساعة رملية)",
     category: "office",
     price: 70,
@@ -509,6 +510,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "calendar-wood-semicircle",
+    video: "calendar-wood-semicircle.mp4",
     name: "تقويم خشبي دائم (نصف دائرة)",
     category: "office",
     price: 70,
@@ -522,6 +524,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "calendar-wood-moon",
+    video: "calendar-wood-moon.mp4",
     name: "تقويم خشبي دائم (هلال)",
     category: "office",
     price: 70,
@@ -535,6 +538,7 @@ export const SEED_PRODUCTS = [
   },
   {
     id: "wheel-lucky",
+    video: "wheel-lucky.mp4",
     name: "عجلة الحظ المكتبية",
     category: "office",
     price: 70,
