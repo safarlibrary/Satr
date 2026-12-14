@@ -30,6 +30,7 @@ function Bars({ rows, label, value, unit }) {
 // الزوار: كم زائر دخل الموقع، ومن وين جاء (إنستقرام، تيك توك، جوجل…)، وأي صفحات يشوفون
 export function AdminVisitors({ token }) {
   const [days, setDays] = useState(30);
+  const [pick, setPick] = useState(null);
   const { data, error } = useAdminData(`/api/admin/visitors?days=${days}`, token);
   if (error) return <p role="alert" className="font-bold text-[#b0354f]">{error}</p>;
   if (!data) return <p className="lead">جاري التحميل…</p>;
@@ -75,17 +76,52 @@ export function AdminVisitors({ token }) {
         <h2 id="vd" className="m-0 mb-4 text-[20px] font-extrabold">
           الزوار يوميًا
         </h2>
-        <div className="flex items-end gap-[2px] h-40" dir="ltr">
-          {data.daily.map((d) => (
-            <div key={d.day} className="flex-1 min-w-0 h-full flex items-end" title={`${d.day}: ${n(d.visitors)} زائر · ${n(d.views)} مشاهدة`}>
-              <div className="w-full rounded-t-[4px] bg-leaf/80" style={{ height: `${(d.visitors / max) * 100}%`, minHeight: d.visitors ? 3 : 0 }} />
-            </div>
-          ))}
-        </div>
-        <div className="flex justify-between text-[12px] text-ink-soft mt-1" dir="ltr">
-          <span>{data.daily[0]?.day}</span>
-          <span>{data.daily.at(-1)?.day}</span>
-        </div>
+        {(() => {
+          const sel = data.daily.find((d) => d.day === pick) ?? data.daily.at(-1);
+          const names = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+          const dn = (day) => names[new Date(`${day}T12:00:00`).getDay()];
+          const label = (day) => (day === data.daily.at(-1)?.day ? "اليوم" : dn(day));
+          return (
+            <>
+              {sel && (
+                <p className="m-0 mb-3 text-[16px]" aria-live="polite">
+                  <b>{label(sel.day)}</b> <span dir="ltr" className="text-ink-soft">{sel.day}</span>: <b className="tabular-nums">{n(sel.visitors)}</b> زائر · <span className="tabular-nums">{n(sel.views)}</span> مشاهدة
+                </p>
+              )}
+              <div className="flex items-end gap-[2px] h-40" dir="ltr">
+                {data.daily.map((d) => (
+                  <button
+                    key={d.day}
+                    type="button"
+                    data-nostuck
+                    onClick={() => setPick(d.day)}
+                    aria-label={`${d.day}: ${n(d.visitors)} زائر`}
+                    className="flex-1 min-w-0 h-full flex flex-col justify-end items-center gap-0.5 bg-transparent border-0 p-0 cursor-pointer"
+                  >
+                    {data.daily.length <= 14 && <span className="text-[11px] font-bold tabular-nums leading-none">{d.visitors || ""}</span>}
+                    <div className={`w-full rounded-t-[4px] ${sel?.day === d.day ? "bg-ink" : "bg-leaf/80"}`} style={{ height: `${(d.visitors / max) * 85}%`, minHeight: d.visitors ? 3 : 0 }} />
+                  </button>
+                ))}
+              </div>
+              <div className="flex justify-between text-[12px] text-ink-soft mt-1" dir="ltr">
+                <span>{data.daily[0]?.day}</span>
+                <span>{data.daily.at(-1)?.day}</span>
+              </div>
+              <ul className="list-none p-0 m-0 mt-4 grid gap-1.5">
+                {[...data.daily].slice(-7).reverse().map((d) => (
+                  <li key={d.day} className="flex justify-between gap-3 text-[15px] border-t border-ink/10 pt-1.5 first:border-0 first:pt-0">
+                    <span>
+                      {label(d.day)} <span dir="ltr" className="text-[13px] text-ink-soft">{d.day.slice(5)}</span>
+                    </span>
+                    <b className="tabular-nums">
+                      {n(d.visitors)} زائر <span className="font-normal text-ink-soft">· {n(d.views)} مشاهدة</span>
+                    </b>
+                  </li>
+                ))}
+              </ul>
+            </>
+          );
+        })()}
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
