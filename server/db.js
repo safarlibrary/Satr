@@ -192,6 +192,9 @@ db.exec(`
     body TEXT NOT NULL
   );
 `);
+// مرحلة السلة: ١ في السلة، ٢ فتح صفحة الدفع، ٣ عبّأ بياناته، ٤ وصل للدفع الإلكتروني ولم يكمل
+addColumn("carts", "stage", "INTEGER NOT NULL DEFAULT 1");
+addColumn("carts", "order_ref", "TEXT");
 
 // ───────── الأقسام ─────────
 // الأقسام ثابتة في shared/catalog.js (لأن لكل قسم رسمة ولون). عدّلها من هناك.
@@ -710,18 +713,21 @@ export const ordersForSession = (customer, verified) => listOrders().filter((o) 
 
 // ───────── السلات (عشان نعرف السلات المتروكة) ─────────
 export function saveCart(cart) {
+  const stage = Math.min(3, Math.max(1, Math.floor(Number(cart.stage) || 1)));
   db.prepare(
-    "INSERT INTO carts (id, name, phone, items, total, updated_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = CASE WHEN excluded.name <> '' THEN excluded.name ELSE carts.name END, phone = CASE WHEN excluded.phone <> '' THEN excluded.phone ELSE carts.phone END, items = excluded.items, total = excluded.total, updated_at = excluded.updated_at WHERE carts.order_number IS NULL",
-  ).run(cart.id, cart.name ?? "", cart.phone ?? "", JSON.stringify(cart.items), cart.total, now());
+    "INSERT INTO carts (id, name, phone, items, total, updated_at, stage) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO UPDATE SET name = CASE WHEN excluded.name <> '' THEN excluded.name ELSE carts.name END, phone = CASE WHEN excluded.phone <> '' THEN excluded.phone ELSE carts.phone END, items = excluded.items, total = excluded.total, updated_at = excluded.updated_at, stage = MAX(carts.stage, excluded.stage) WHERE carts.order_number IS NULL",
+  ).run(cart.id, cart.name ?? "", cart.phone ?? "", JSON.stringify(cart.items), cart.total, now(), stage);
 }
+// طلب إلكتروني انفتحت له صفحة الدفع: السلة تبقى في المتروكة (مرحلة ٤) لين يتأكد الدفع
+export const markCartPaying = (id, number) => db.prepare("UPDATE carts SET stage = 4, order_ref = ? WHERE id = ? AND order_number IS NULL").run(number, id);
 export const markCartOrdered = (id, number) => db.prepare("UPDATE carts SET order_number = ? WHERE id = ?").run(number, id);
 export const markCartReminded = (id) => db.prepare("UPDATE carts SET reminded_at = ? WHERE id = ?").run(now(), id);
 export const deleteCart = (id) => db.prepare("DELETE FROM carts WHERE id = ?").run(id);
 export const listAbandonedCarts = (olderThanMs) =>
   db
-    .prepare("SELECT * FROM carts WHERE order_number IS NULL AND total > 0 AND updated_at < ? ORDER BY updated_at DESC LIMIT 200")
+    .prepare("SELECT * FROM carts WHERE order_number IS NULL AND total > 0 AND updated_at < ? AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.number = carts.order_ref AND o.payment_status = 'paid') ORDER BY updated_at DESC LIMIT 200")
     .all(new Date(Date.now() - olderThanMs).toISOString())
-    .map((r) => ({ id: r.id, name: r.name, phone: r.phone, items: JSON.parse(r.items), total: r.total, updatedAt: r.updated_at, remindedAt: r.reminded_at }));
+    .map((r) => ({ id: r.id, name: r.name, phone: r.phone, items: JSON.parse(r.items), total: r.total, stage: r.stage ?? 1, orderRef: r.order_ref ?? null, updatedAt: r.updated_at, remindedAt: r.reminded_at }));
 
 // ───────── نبّهني إذا توفّر ─────────
 export const addStockAlert = (productId, color, phone, lang = "ar") =>

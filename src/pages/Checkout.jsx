@@ -70,6 +70,7 @@ export function CheckoutPage() {
     vatRate,
     cartId,
     syncCartContact,
+    markCheckoutOpen,
   } = useStore();
   const saved = readSavedCheckout();
   const [m, b] = useState({
@@ -123,6 +124,7 @@ export function CheckoutPage() {
   const ready = f.status === "ready" && c.length > 0;
   useEffect(() => {
     if (ready) {
+      markCheckoutOpen();
       track("begin_checkout", {
         value: r,
         items: c.map((l) => ({ id: l.id, name: l.product.nameAr ?? l.product.name, price: l.product.price, qty: l.qty, color: l.color })),

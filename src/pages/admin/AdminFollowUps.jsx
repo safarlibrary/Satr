@@ -28,6 +28,9 @@ function useAction(token, reload) {
   return { busy, error, run };
 }
 
+// المرحلة اللي وقف عندها الزائر
+const STAGE = { 1: "تركها في السلة", 2: "فتح صفحة الدفع وما كمّل", 3: "كتب بياناته وما كمّل", 4: "وصل للدفع الإلكتروني وما دفع" };
+
 // السلات المتروكة: ناس حطوا منتجات وما كمّلوا الطلب (من ساعة وأكثر)
 export function AdminCarts({ token }) {
   const [version, setVersion] = useState(0);
@@ -47,7 +50,9 @@ export function AdminCarts({ token }) {
       {data.map((c) => (
         <article key={c.id} className="panel p-4 grid gap-2">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <b>{c.name || (c.phone ? "عميل" : "زائر بدون رقم")}</b>
+            <b>
+              {c.name || (c.phone ? "عميل" : "زائر بدون رقم")} <span className="tag !text-[13px] ms-1">{STAGE[c.stage] ?? STAGE[1]}</span>
+            </b>
             <span className="text-[14px] text-ink-soft">
               {ago(c.updatedAt)} · <b className="text-ink">{formatPrice(c.total)}</b>
             </span>

@@ -93,8 +93,10 @@ export function StoreProvider({ children: c }) {
   }, [r]);
   const cartId = useMemo(cartIdFor, []);
   const contact = useRef({});
+  // مرحلة السلة للمتابعة في لوحة التحكم: ١ في السلة، ٢ فتح صفحة الدفع، ٣ عبّأ بياناته
+  const stage = useRef(1);
   const syncCart = useCallback(
-    (items) => api("/api/carts", { method: "POST", json: { id: cartId, items, ...contact.current } }).catch(() => {}),
+    (items) => api("/api/carts", { method: "POST", json: { id: cartId, items, stage: stage.current, ...contact.current } }).catch(() => {}),
     [cartId],
   );
   // نرسل السلة للسيرفر بعد ثانيتين من آخر تغيير
@@ -108,10 +110,15 @@ export function StoreProvider({ children: c }) {
   const syncCartContact = useCallback(
     ({ name, phone }) => {
       contact.current = { name, phone };
+      if (name || phone) stage.current = Math.max(stage.current, 3);
       if (r.length) syncCart(r.map(({ id, qty, color }) => ({ id, qty, color })));
     },
     [r, syncCart],
   );
+  const markCheckoutOpen = useCallback(() => {
+    stage.current = Math.max(stage.current, 2);
+    if (r.length) syncCart(r.map(({ id, qty, color }) => ({ id, qty, color })));
+  }, [r, syncCart]);
   const { lang } = useLang();
   const z = useMemo(() => (m.status === "ready" ? m.products.map((p) => ({ ...localProduct(p, lang), nameAr: p.name })) : []), [m, lang]);
   const Q = useMemo(() => (m.status === "ready" ? m.categories.map((c) => ({ ...c, nameAr: c.name, name: catName(c, lang) })) : []), [m, lang]);
@@ -146,6 +153,7 @@ export function StoreProvider({ children: c }) {
       ratings: (m.status === "ready" && m.ratings) || {},
       cartId,
       syncCartContact,
+      markCheckoutOpen,
       // بيانات المتجر من لوحة التحكم ← الإعدادات (واتساب، الحسابات، أرقام الوثائق)
       store: (m.status === "ready" && m.store) || {},
       vatRate: (m.status === "ready" && Number(m.vatRate)) || 0,
@@ -222,7 +230,7 @@ export function StoreProvider({ children: c }) {
       setPanel: y,
       returnFocus: h,
     };
-  }, [r, f, m, z, Q, E, y, h, cartId, syncCartContact]);
+  }, [r, f, m, z, Q, E, y, h, cartId, syncCartContact, markCheckoutOpen]);
   return <StoreContext.Provider value={Z}>{c}</StoreContext.Provider>;
 }
 

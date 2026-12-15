@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { Router } from "express";
-import { sellPrice, categories, changeStock, markCartOrdered, publicProduct, ratingSummary, upsertCustomer, publicStoreInfo, getOrderByNumber, getProduct, getSettings, insertOrder, insertSchoolList, listProducts, updateOrder, UPLOADS_DIR } from "../db.js";
+import { sellPrice, categories, changeStock, markCartOrdered, markCartPaying, publicProduct, ratingSummary, upsertCustomer, publicStoreInfo, getOrderByNumber, getProduct, getSettings, insertOrder, insertSchoolList, listProducts, updateOrder, UPLOADS_DIR } from "../db.js";
 import { carriers, getConfig, onlineProvider, publicConfig, trackingUrl } from "../integrations/index.js";
 import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
@@ -151,7 +151,11 @@ publicRouter.post(
       fail(502, payment === "tabby" && !/^\d{3} /.test(error.message) ? error.message : "ما قدرنا نفتح صفحة الدفع، جرّب مرة ثانية أو اختر الدفع عند الاستلام.");
     }
 
-    if (typeof body.cartId === "string") markCartOrdered(body.cartId, order.number);
+    if (typeof body.cartId === "string") {
+      // الدفع عند الاستلام يكمل الطلب. الدفع الإلكتروني ما يكتمل إلا لما يتأكد الدفع، فنخلي السلة ظاهرة بمرحلة «وصل للدفع»
+      if (payment === "cod") markCartOrdered(body.cartId, order.number);
+      else markCartPaying(body.cartId, order.number);
+    }
     // نحفظ العميل (اسمه وبريده) عشان يطلع في قسم العملاء
     upsertCustomer(customer.phone, { name: customer.name, ...(customer.email ? { email: customer.email } : {}) });
     orderCreated(order);

@@ -224,7 +224,7 @@ customerRouter.post("/carts", rateLimit("carts", 120, 10 * 60 * 1000), (req, res
   const customer = currentCustomer(req);
   const phone = customer?.phone ?? (isSaudiMobile(req.body?.phone) ? normalizePhone(req.body.phone) : "");
   const name = customer?.name || String(req.body?.name ?? "").trim().slice(0, 60);
-  saveCart({ id, name, phone, items, total: items.reduce((s, i) => s + i.price * i.qty, 0) });
+  saveCart({ id, name, phone, stage: req.body?.stage, items, total: items.reduce((s, i) => s + i.price * i.qty, 0) });
   res.json({ ok: true });
 });
 
