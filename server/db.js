@@ -6,6 +6,7 @@ import { PRODUCT_EN } from "../shared/catalog-en.js";
 import { ENV } from "./env.js";
 import { SEED_COSTS } from "./seed-costs.js";
 import { DEFAULT_SETTINGS, PUBLIC_SETTING_KEYS } from "../shared/settings.js";
+import { grossPrice } from "../shared/tax.js";
 
 mkdirSync(ENV.dataDir, { recursive: true });
 export const UPLOADS_DIR = path.join(ENV.dataDir, "uploads");
@@ -211,10 +212,19 @@ export const listProducts = ({ includeHidden = false } = {}) =>
 export const getProduct = (id) => rowToProduct(db.prepare("SELECT * FROM products WHERE id = ?").get(id));
 
 // التكلفة للإدارة بس، ما تطلع للزوار
+// الأسعار في القاعدة بدون ضريبة. السعر اللي يشوفه العميل ويدفعه شامل الضريبة (لو النسبة أكبر من ٠)
+export const vatRateNow = () => Number(getSettings().vatRate) || 0;
+export const sellPrice = (base, rate = vatRateNow()) => grossPrice(base, rate);
+
 export function publicProduct(p) {
   if (!p) return p;
   const rest = { ...p };
   delete rest.cost;
+  const rate = vatRateNow();
+  if (rate > 0) {
+    rest.price = grossPrice(rest.price, rate);
+    if (rest.oldPrice != null) rest.oldPrice = grossPrice(rest.oldPrice, rate);
+  }
   return rest;
 }
 
@@ -597,9 +607,11 @@ export function insertSchoolList(list) {
 export { DEFAULT_SETTINGS };
 
 // القيم اللي تنعرض للزوار (بدون أي شي داخلي)
+const PRINT_PRICE_KEYS = ["printBwSingle", "printBwDouble", "printColorSingle", "printColorDouble", "printBindWire", "printBindThermal", "printBindStaple"];
 export function publicStoreInfo() {
   const s = getSettings();
-  return Object.fromEntries(PUBLIC_SETTING_KEYS.map((k) => [k, s[k]]));
+  const rate = Number(s.vatRate) || 0;
+  return Object.fromEntries(PUBLIC_SETTING_KEYS.map((k) => [k, rate > 0 && PRINT_PRICE_KEYS.includes(k) && String(s[k] ?? "").trim() !== "" && Number.isFinite(Number(s[k])) ? grossPrice(s[k], rate) : s[k]]));
 }
 
 // الاسم القديم «سطر» صار «سفر»: نصحّح الاسم المحفوظ في قاعدة موجودة

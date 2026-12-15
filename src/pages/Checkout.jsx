@@ -14,7 +14,7 @@ import { useStore } from "../lib/store";
 import { isSaudiMobile } from "../lib/validate";
 import { addClaim, useAccount } from "../lib/account";
 import { DELIVERY, isRiyadh } from "../../shared/delivery";
-import { vatAmount, vatNote, round2 } from "../../shared/tax";
+import { includedVat, vatNote, round2 } from "../../shared/tax";
 import { MapPicker } from "../components/MapPicker";
 import { MAIN_CITIES, OTHER_SORTED } from "../../shared/cities";
 import { translate as t } from "../lib/i18n";
@@ -134,8 +134,9 @@ export function CheckoutPage() {
     return <CatalogState catalog={f} />;
   }
   const C = r >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
-  const vat = vatAmount(r + C, vatRate);
-  const grandTotal = round2(r + C + vat);
+  // الأسعار شاملة الضريبة: الضريبة جزء من الإجمالي
+  const vat = includedVat(r + C, vatRate);
+  const grandTotal = round2(r + C);
   const w = (J) => (et) => {
     b((K) => ({
       ...K,
@@ -441,7 +442,7 @@ export function CheckoutPage() {
             {m.city && <dd className="m-0 col-span-2 text-[14px] text-ink-soft">{t(outside ? DELIVERY.other : DELIVERY.riyadh)}</dd>}
             {vat > 0 && (
               <>
-                <dt>{t("ضريبة القيمة المضافة ({r}٪)", { r: vatRate.toLocaleString(loc()) })}</dt>
+                <dt>{t("منها ضريبة القيمة المضافة ({r}٪)", { r: vatRate.toLocaleString(loc()) })}</dt>
                 <dd className="m-0 text-end">{formatPrice(vat)}</dd>
               </>
             )}
@@ -450,7 +451,7 @@ export function CheckoutPage() {
               {formatPrice(grandTotal)}
             </dd>
           </dl>
-          {vatNote(vatRate) && <p className="m-0 mt-2 text-[14px] text-ink-soft">{t("الأسعار غير شاملة ضريبة القيمة المضافة ({r}٪)، وتنضاف عند الدفع.", { r: Number(vatRate).toLocaleString(loc()) })}</p>}
+          {vatNote(vatRate) && <p className="m-0 mt-2 text-[14px] text-ink-soft">{t("الأسعار شاملة ضريبة القيمة المضافة ({r}٪).", { r: Number(vatRate).toLocaleString(loc()) })}</p>}
           <button
             type="submit"
             form="checkout-form"

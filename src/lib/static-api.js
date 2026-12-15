@@ -114,7 +114,7 @@ export function staticApi(c, r) {
       onlinePayment: false,
       demoPayment: true,
       shipping: { fee: PREVIEW_SHIPPING_FEE, freeMin: PREVIEW_FREE_MIN },
-      vatRate: 15,
+      vatRate: 0,
       store: Object.fromEntries(PUBLIC_SETTING_KEYS.map((k) => [k, previewSettings()[k]])),
       legal: (() => {
         const row = previewIntegrations().find((i) => i.key === "legal");

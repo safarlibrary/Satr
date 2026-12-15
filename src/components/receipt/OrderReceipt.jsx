@@ -38,7 +38,7 @@ export function OrderReceipt({ order }) {
   const rows = [
     { label: t("المنتجات"), value: formatPrice(order.subtotal) },
     { label: t("التوصيل"), value: order.shipping ? formatPrice(order.shipping) : t("مجاني") },
-    ...(order.vat > 0 ? [{ label: t("ضريبة القيمة المضافة"), value: formatPrice(order.vat) }] : []),
+    ...(order.vat > 0 ? [{ label: t("منها ضريبة القيمة المضافة"), value: formatPrice(order.vat) }] : []),
   ];
   return (
     <ReceiptPrinter

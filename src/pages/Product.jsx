@@ -27,6 +27,7 @@ export function ProductPage({ id: c }) {
     catalog: m,
     ratings,
     store,
+    vatRate,
   } = useStore();
   const [b, S] = useState(1);
   const [y, h] = useState();
@@ -120,6 +121,7 @@ export function ProductPage({ id: c }) {
             {E.perPiece && !multi && !cq && b === 1 && (
               <span className="text-[17px] text-ink-soft font-normal ms-2">{t("للحبة")}</span>
             )}
+            {vatRate > 0 && <span className="text-[14px] text-ink-soft font-normal ms-2">{t("شامل الضريبة")}</span>}
             {E.oldPrice && (
               <s className="text-[17px] text-ink-soft font-normal ms-3">
                 {formatPrice(E.oldPrice * shownQty)}

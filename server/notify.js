@@ -40,7 +40,7 @@ const orderText = (order) =>
     "",
     ...order.items.map((i) => `• ${i.name}${i.color ? ` (${i.color})` : ""} × ${i.qty}${i.note ? ` — ملاحظة: ${i.note}` : ""}`),
     "",
-    ...(order.vat ? [`ضريبة القيمة المضافة: ${formatSar(order.vat)}`] : []),
+    ...(order.vat ? [`منها ضريبة القيمة المضافة: ${formatSar(order.vat)}`] : []),
     `الإجمالي: ${formatSar(order.total)} — الدفع: ${PAYMENT[order.paymentProvider ?? order.paymentMethod] ?? order.paymentMethod}`,
     order.note ? `\nملاحظة العميل: ${order.note}` : "",
     order.location ? `الموقع: https://maps.google.com/?q=${order.location.lat},${order.location.lng}` : "",

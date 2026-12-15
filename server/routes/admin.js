@@ -21,7 +21,7 @@ import { clearLoginFails, hashPassword } from "./customer.js";
 import { behaviorStats, heatmapPoints, visitorStats } from "../analytics.js";
 import { createPayRequest, deletePayRequest, getPayRequest, listPayRequests, markPayRequestPaid, updatePayRequest } from "../payrequests.js";
 import { payRequestPaid } from "../notify.js";
-import { vatAmount } from "../../shared/tax.js";
+import { includedVat, round2 } from "../../shared/tax.js";
 import { baseUrl, handle } from "./helpers.js";
 
 export const adminRouter = Router();
@@ -449,7 +449,9 @@ adminRouter.post("/pay-requests", (req, res) => {
     amount = Math.round(Number(b.amount) * 100) / 100;
   }
   if (!Number.isFinite(amount) || amount < 1 || amount > 50000) fail(400, "المبلغ لازم يكون بين ١ و٥٠٬٠٠٠ ريال");
-  const request = createPayRequest({ vat: vatAmount(amount, getSettings().vatRate), phone: normalizePhone(b.phone), name: String(b.name ?? "").trim().slice(0, 60), title, note: String(b.note ?? "").trim().slice(0, 300), amount, allowAfter: b.allowAfter !== false, items });
+  // المبلغ اللي يكتبه المسؤول شامل الضريبة: نفصل جزء الضريبة منه ونخلي الإجمالي نفس المبلغ
+  const payVat = includedVat(amount, getSettings().vatRate);
+  const request = createPayRequest({ vat: payVat, phone: normalizePhone(b.phone), name: String(b.name ?? "").trim().slice(0, 60), title, note: String(b.note ?? "").trim().slice(0, 300), amount: round2(amount - payVat), allowAfter: b.allowAfter !== false, items });
   res.json(withLink(req, request));
 });
 

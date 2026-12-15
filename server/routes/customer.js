@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { Router } from "express";
 import {
   addReview, addStockAlert, claimOrders, createCustomerSession, deleteCustomerSession, deleteOtp, findCustomerSession, getCustomer, getCustomerByPhone, getOrderByNumber,
-  getOtp, bumpOtp, getPasswordHash, setPasswordHash, ordersForSession, getProduct, getSettings, ordersByPhone, reviewsByPhone, saveCart, saveOtp, upsertCustomer,
+  getOtp, bumpOtp, getPasswordHash, setPasswordHash, ordersForSession, getProduct, sellPrice, getSettings, ordersByPhone, reviewsByPhone, saveCart, saveOtp, upsertCustomer,
 } from "../db.js";
 import { ENV } from "../env.js";
 import { getConfig, trackingUrl } from "../integrations/index.js";
@@ -219,7 +219,7 @@ customerRouter.post("/carts", rateLimit("carts", 120, 10 * 60 * 1000), (req, res
   const items = (Array.isArray(req.body?.items) ? req.body.items : []).slice(0, 60).flatMap((line) => {
     const p = getProduct(String(line?.id ?? ""));
     const qty = Math.min(99, Math.max(0, Math.floor(Number(line?.qty) || 0)));
-    return p && qty ? [{ id: p.id, name: p.name, price: p.price, qty, color: line.color || undefined }] : [];
+    return p && qty ? [{ id: p.id, name: p.name, price: sellPrice(p.price), qty, color: line.color || undefined }] : [];
   });
   const customer = currentCustomer(req);
   const phone = customer?.phone ?? (isSaudiMobile(req.body?.phone) ? normalizePhone(req.body.phone) : "");

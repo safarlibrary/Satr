@@ -127,7 +127,7 @@ footer .mono{font-size:12px;letter-spacing:.04em;display:block;margin:0 auto}
   <dl class="sum">
     <div><dt>${t("المنتجات", "Items")}</dt><dd>${esc(formatSar(order.subtotal, lang))}</dd></div>
     <div><dt>${t("التوصيل", "Delivery")}</dt><dd>${order.shipping ? esc(formatSar(order.shipping, lang)) : t("مجاني", "Free")}</dd></div>
-    ${order.vat ? `<div><dt>${t("ضريبة القيمة المضافة", "VAT")}</dt><dd>${esc(formatSar(order.vat, lang))}</dd></div>` : ""}
+    ${order.vat ? `<div><dt>${t("منها ضريبة القيمة المضافة", "Includes VAT")}</dt><dd>${esc(formatSar(order.vat, lang))}</dd></div>` : ""}
   </dl>
   <div class="total"><span>${t("الإجمالي", "Total")}</span><span>${esc(formatSar(order.total, lang))}</span></div>
   <span class="stamp">${esc(pay)}</span>

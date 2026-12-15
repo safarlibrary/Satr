@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { Router } from "express";
-import { categories, changeStock, markCartOrdered, publicProduct, ratingSummary, upsertCustomer, publicStoreInfo, getOrderByNumber, getProduct, getSettings, insertOrder, insertSchoolList, listProducts, updateOrder, UPLOADS_DIR } from "../db.js";
+import { sellPrice, categories, changeStock, markCartOrdered, publicProduct, ratingSummary, upsertCustomer, publicStoreInfo, getOrderByNumber, getProduct, getSettings, insertOrder, insertSchoolList, listProducts, updateOrder, UPLOADS_DIR } from "../db.js";
 import { carriers, getConfig, onlineProvider, publicConfig, trackingUrl } from "../integrations/index.js";
 import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
@@ -12,7 +12,7 @@ import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimi
 import { securityEvent } from "../security.js";
 import { isBot, recordEvents, recordVisit } from "../analytics.js";
 import { DELIVERY, MIN_ORDER_TOTAL, isRiyadh } from "../../shared/delivery.js";
-import { round2, vatAmount } from "../../shared/tax.js";
+import { round2, includedVat } from "../../shared/tax.js";
 import { baseUrl, handle } from "./helpers.js";
 import { currentCustomer } from "./customer.js";
 
@@ -86,7 +86,7 @@ publicRouter.post(
       if (colors.length && (!line.color || !colors.includes(line.color))) fail(400, `اختر لون «${product.name}».`);
       if (!colors.length && line.color) fail(400, `«${product.name}» ما له ألوان.`);
       const note = String(line.note ?? "").replace(/\s+/g, " ").trim().slice(0, 240);
-      return { id: product.id, name: product.name, ...(product.en?.name && { nameEn: product.en.name }), price: product.price, qty, color: line.color || undefined, ...(note && { note }) };
+      return { id: product.id, name: product.name, ...(product.en?.name && { nameEn: product.en.name }), price: sellPrice(product.price), qty, color: line.color || undefined, ...(note && { note }) };
     });
     const needed = new Map();
     for (const item of items) needed.set(item.id, (needed.get(item.id) ?? 0) + item.qty);
@@ -106,7 +106,8 @@ publicRouter.post(
     const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
     const shipping = subtotal >= Number(settings.freeShippingMin) ? 0 : Number(settings.shippingFee);
     if (subtotal + shipping < MIN_ORDER_TOTAL) fail(400, `أقل طلب ${MIN_ORDER_TOTAL} ر.س مع التوصيل، وطلبك ${subtotal + shipping} ر.س. زوّد المنتجات عشان يكمل.`);
-    const vat = vatAmount(subtotal + shipping, settings.vatRate);
+    // الأسعار والتوصيل شاملة الضريبة: الضريبة جزء من الإجمالي وما تنضاف فوقه
+    const vat = includedVat(subtotal + shipping, settings.vatRate);
     const claimToken = randomBytes(24).toString("base64url");
     let order = insertOrder({
       number: orderNumber(),
@@ -123,7 +124,7 @@ publicRouter.post(
       subtotal,
       shipping,
       vat,
-      total: round2(subtotal + shipping + vat),
+      total: round2(subtotal + shipping),
     });
     // نحجز الكمية من المخزون مباشرة
     for (const item of items) changeStock(item.id, -item.qty, item.color);

@@ -84,7 +84,7 @@ function Request({ code }) {
             }))
           : [{ name: r.title, sub: r.note, price: formatPrice(r.amount) }]
       }
-      rows={r.vat > 0 ? [{ label: t("المبلغ"), value: formatPrice(r.amount) }, { label: t("ضريبة القيمة المضافة"), value: formatPrice(r.vat) }] : []}
+      rows={r.vat > 0 ? [{ label: t("المبلغ قبل الضريبة"), value: formatPrice(r.amount) }, { label: t("منها ضريبة القيمة المضافة"), value: formatPrice(r.vat) }] : []}
       total={formatPrice(r.total ?? r.amount)}
       stamp={t(STAMP[r.status] ?? STAMP.open)}
       stampTone={r.status === "cancelled" ? "warn" : "leaf"}

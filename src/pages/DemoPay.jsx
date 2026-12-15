@@ -60,7 +60,7 @@ export function DemoPayPage() {
     const rows = [
       { label: t("المنتجات"), value: formatPrice(data.subtotal) },
       { label: t("التوصيل"), value: data.shipping ? formatPrice(data.shipping) : t("مجاني") },
-      ...(data.vat > 0 ? [{ label: t("ضريبة القيمة المضافة"), value: formatPrice(data.vat) }] : []),
+      ...(data.vat > 0 ? [{ label: t("منها ضريبة القيمة المضافة"), value: formatPrice(data.vat) }] : []),
     ];
     return (
       <ReceiptPrinter

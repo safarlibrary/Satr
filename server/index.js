@@ -22,7 +22,7 @@ import { L, orderLang } from "./i18n.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
 import { SEO_EN, HOME_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
-import { categories, getProduct, listProducts } from "./db.js";
+import { categories, getProduct, listProducts, sellPrice } from "./db.js";
 import { CATEGORY_EN, COLOR_EN, PRODUCT_EN } from "../shared/catalog-en.js";
 import { EN } from "../src/i18n/en.js";
 
@@ -333,7 +333,7 @@ function productMeta(req, id, lang = "ar") {
       "@type": "Offer",
       url: `${baseUrl(req)}${langPath(pagePath, lang)}`,
       priceCurrency: "SAR",
-      price: Number(p.price).toFixed(2),
+      price: sellPrice(p.price).toFixed(2),
       itemCondition: "https://schema.org/NewCondition",
       availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@type": "Organization", name: storeName },

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { categories, getSettings, listProducts } from "../db.js";
+import { categories, getSettings, listProducts, publicProduct } from "../db.js";
 import { getConfig } from "../integrations/index.js";
 import { baseUrl } from "./helpers.js";
 
@@ -14,6 +14,7 @@ feedRouter.get("/products.xml", (req, res) => {
   const settings = getSettings();
   const imageUrl = (image) => (image.startsWith("/") ? `${base}${image}` : `${base}/catalog-images/${image}`);
   const items = listProducts()
+    .map(publicProduct)
     .filter((p) => p.image && !p.image.startsWith("data:"))
     .map((p) => {
       const category = categories.find((c) => c.id === p.category)?.name ?? "";

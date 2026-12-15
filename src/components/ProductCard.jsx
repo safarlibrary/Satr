@@ -18,7 +18,7 @@ const BADGE_COLORS = {
 };
 
 export function ProductCard({ product: c, priority = false }) {
-  const { add: r, ratings } = useStore();
+  const { add: r, ratings, vatRate } = useStore();
   const rating = ratings[c.id];
   const [o, f] = useState(false);
   const g = c.stock <= 0;
@@ -89,6 +89,7 @@ export function ProductCard({ product: c, priority = false }) {
                 {formatPrice(c.price)}
               </span>
               {(c.perPiece || c.multiColor || (c.colorQty && c.category === "pens")) && <span className="text-[13px] text-ink-soft ms-1">{t("للحبة")}</span>}
+              {vatRate > 0 && <span className="block text-[12px] text-ink-soft">{t("شامل الضريبة")}</span>}
               {c.oldPrice && (
                 <s className="block text-[13px] text-ink-soft">
                   {formatPrice(c.oldPrice)}
