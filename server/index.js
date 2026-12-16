@@ -21,7 +21,7 @@ import { invoicePage } from "./messages.js";
 import { L, orderLang } from "./i18n.js";
 import { baseUrl } from "./routes/helpers.js";
 import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
-import { SEO_EN, HOME_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
+import { SEO_EN, HOME_SEO, INFO_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
 import { categories, getProduct, listProducts, sellPrice } from "./db.js";
 import { CATEGORY_EN, COLOR_EN, PRODUCT_EN } from "../shared/catalog-en.js";
 import { EN } from "../src/i18n/en.js";
@@ -377,6 +377,9 @@ if (ENV.isProduction) {
       if (!meta) return res.status(404).type("html").send(indexHtml);
       res.type("html").send(toolPageHtml(indexHtml, meta, req, lang));
     });
+  }
+  for (const [infoPath, seo] of Object.entries(INFO_SEO)) {
+    app.get(infoPath, (req, res) => res.type("html").send(pageHtml(indexHtml, { ...seo, path: infoPath }, req)));
   }
   app.get("*", (req, res) => res.sendFile(path.join(dist, "index.html")));
 } else {
