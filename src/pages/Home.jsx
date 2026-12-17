@@ -192,10 +192,8 @@ function Categories() {
 
 function NewArrivals() {
   const { products: c } = useStore();
-  const r = c
-    .filter((o) => o.badge)
-    .concat(c.filter((o) => !o.badge))
-    .slice(0, 4);
+  // الترتيب من لوحة التحكم هو اللي يحدد أول ٤ منتجات
+  const r = c.slice(0, 4);
   return (
     <section className="mt-14" aria-labelledby="new">
       <WavyEdge fill="var(--color-mint-soft)" />
