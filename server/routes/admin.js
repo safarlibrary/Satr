@@ -5,7 +5,7 @@ import { Router } from "express";
 import {
   categories, changeStock, deleteAlert, deleteCart, deleteReview, deleteTemplate, getTemplate, listAbandonedCarts, listCustomers, getCustomerByPhone, upsertCustomer, setPasswordHash, deleteSessionsOfCustomer, listReviews,
   listStockAlerts, listTemplates, markAlertNotified, markCartReminded, saveTemplate, setReviewHidden, findDevice, insertDevice, listDevices, revokeDevice, getOrder, getProduct, getSchoolList, getSettings, insertProduct, listLogs, listOrders, listProducts,
-  listSchoolLists, addLog, invoiceTokenFor, deleteOrdersPermanently, saveSettings, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
+  listSchoolLists, addLog, invoiceTokenFor, deleteOrdersPermanently, saveSettings, moveProduct, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
 } from "../db.js";
 import { ENV } from "../env.js";
 import { usageReport } from "../usage.js";
@@ -281,6 +281,16 @@ adminRouter.post("/products/:id/active", (req, res) => {
   if (!existing) fail(404, "المنتج غير موجود");
   setProductActive(existing.id, Boolean(req.body?.active));
   res.json(getProduct(existing.id));
+});
+
+adminRouter.post("/products/:id/move", (req, res) => {
+  const existing = getProduct(req.params.id);
+  if (!existing) fail(404, "المنتج غير موجود");
+  const to = String(req.body?.to ?? "");
+  if (!["up", "down", "top", "bottom"].includes(to)) fail(400, "حركة غير معروفة");
+  const category = typeof req.body?.category === "string" && req.body.category ? req.body.category : null;
+  if (!moveProduct(existing.id, to, category)) fail(400, "المنتج مو من هذا القسم");
+  res.json({ ok: true });
 });
 
 adminRouter.post("/products/:id/image", (req, res) => {

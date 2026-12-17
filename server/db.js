@@ -247,6 +247,36 @@ export function updateProduct(id, product) {
   return getProduct(id);
 }
 
+// نقل منتج في الترتيب: to = up | down | top | bottom. لو حُدّد قسم، النقل يكون بين منتجات القسم بس
+// (باقي المنتجات تبقى في أماكنها). نعيد ترقيم الكل بعد النقل عشان ما يتكرر رقم الترتيب.
+export function moveProduct(id, to, category = null) {
+  const all = db.prepare("SELECT id, data FROM products ORDER BY position, rowid").all();
+  const ids = all.map((r) => r.id);
+  const scope = category ? all.filter((r) => JSON.parse(r.data).category === category).map((r) => r.id) : ids.slice();
+  const from = scope.indexOf(id);
+  if (from < 0) return false;
+  const target = { up: from - 1, down: from + 1, top: 0, bottom: scope.length - 1 }[to];
+  if (target === undefined || target < 0 || target >= scope.length || target === from) return true;
+  const reordered = scope.slice();
+  reordered.splice(from, 1);
+  reordered.splice(target, 0, id);
+  const inScope = new Set(scope);
+  const next = ids.slice();
+  let n = 0;
+  ids.forEach((x, k) => {
+    if (inScope.has(x)) next[k] = reordered[n++];
+  });
+  const update = db.prepare("UPDATE products SET position = ? WHERE id = ?");
+  db.exec("BEGIN");
+  try {
+    next.forEach((pid, k) => update.run(k + 1, pid));
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+  return true;
+}
 export const setProductActive = (id, active) => db.prepare("UPDATE products SET active = ? WHERE id = ?").run(active ? 1 : 0, id);
 export const setProductImage = (id, image) => db.prepare("UPDATE products SET image = ? WHERE id = ?").run(image, id);
 // يغيّر المخزون الكلي، ومخزون اللون نفسه إذا المنتج له كمية لكل لون

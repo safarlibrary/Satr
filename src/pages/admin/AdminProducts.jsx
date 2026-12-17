@@ -1,7 +1,9 @@
+import { ChevronDown, ChevronUp, ChevronsDown, ChevronsUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../../lib/api";
 import { formatPrice } from "../../lib/format";
 import { resolveProductThumb } from "../../lib/product-images";
+import { SelectField } from "../../components/Field";
 import { ProductForm } from "./ProductForm";
 import { useAdminData } from "./useAdminData";
 
@@ -11,6 +13,8 @@ export function AdminProducts({ token: c }) {
   const [adding, setAdding] = useState(false);
   // المنتجات المفتوحة للتعديل: كل واحد ينفتح تحت بطاقته مباشرة، وتقدر تفتح أكثر من واحد
   const [openIds, setOpenIds] = useState([]);
+  // فلتر القسم: لما تختار قسم، أزرار الترتيب تحرّك المنتج بين منتجات القسم بس
+  const [cat, setCat] = useState("");
   if (g) {
     return (
       <p role="alert" className="font-bold text-[#b0354f]">
@@ -21,6 +25,7 @@ export function AdminProducts({ token: c }) {
   if (!f) {
     return <p className="lead">جاري التحميل…</p>;
   }
+  const shown = cat ? f.products.filter((p) => p.category === cat) : f.products;
   const closeEdit = (id) => setOpenIds((l) => l.filter((x) => x !== id));
   const toggleEdit = (id) => setOpenIds((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
   return (
@@ -40,12 +45,25 @@ export function AdminProducts({ token: c }) {
           منتج جديد
         </button>
       )}
+      <div className="max-w-[320px]">
+        <SelectField id="p-filter" label="عرض قسم معيّن (وترتيبه)" value={cat} onChange={setCat}>
+          <option value="">كل المنتجات</option>
+          {f.categories.map((k) => (
+            <option key={k.id} value={k.id}>
+              {k.name}
+            </option>
+          ))}
+        </SelectField>
+      </div>
       <div className="grid gap-3">
-        {f.products.map((y) => (
+        {shown.map((y, idx) => (
           <div key={y.id} className="grid gap-3 min-w-0">
             <AdminProductRow
               product={y}
               token={c}
+              category={cat}
+              isFirst={idx === 0}
+              isLast={idx === shown.length - 1}
               editing={openIds.includes(y.id)}
               onEdit={() => toggleEdit(y.id)}
               onChanged={() => o((h) => h + 1)}
@@ -80,7 +98,7 @@ function EditSlot({ children }) {
   return <div ref={ref} className="min-w-0">{children}</div>;
 }
 
-function AdminProductRow({ product: c, token: r, editing, onEdit: o, onChanged: f }) {
+function AdminProductRow({ product: c, token: r, category, isFirst, isLast, editing, onEdit: o, onChanged: f }) {
   const [g, m] = useState(false);
   const [b, S] = useState("");
   const y = async () => {
@@ -94,6 +112,18 @@ function AdminProductRow({ product: c, token: r, editing, onEdit: o, onChanged: 
         },
         token: r,
       });
+      f();
+    } catch (E) {
+      S(E instanceof Error ? E.message : "صار خطأ");
+    } finally {
+      m(false);
+    }
+  };
+  const move = async (to) => {
+    m(true);
+    S("");
+    try {
+      await api(`/api/admin/products/${c.id}/move`, { method: "POST", json: { to, category }, token: r });
       f();
     } catch (E) {
       S(E instanceof Error ? E.message : "صار خطأ");
@@ -129,6 +159,18 @@ function AdminProductRow({ product: c, token: r, editing, onEdit: o, onChanged: 
           {h && " · مخفي"}
         </p>
         {b && <p className="m-0 text-[14px] font-bold text-[#b0354f]">{b}</p>}
+      </div>
+      <div className="flex gap-1" role="group" aria-label="ترتيب المنتج">
+        {[
+          ["top", "لأول القائمة", ChevronsUp, isFirst],
+          ["up", "خطوة للأعلى", ChevronUp, isFirst],
+          ["down", "خطوة للأسفل", ChevronDown, isLast],
+          ["bottom", "لآخر القائمة", ChevronsDown, isLast],
+        ].map(([to, label, Icon, off]) => (
+          <button key={to} className="btn btn-sm btn-paper !px-2" disabled={g || off} onClick={() => move(to)} aria-label={label} title={label}>
+            <Icon size={18} aria-hidden="true" />
+          </button>
+        ))}
       </div>
       <button className="btn btn-sm btn-paper" onClick={o} aria-expanded={editing}>
         {editing ? "إغلاق" : "تعديل"}
