@@ -353,7 +353,8 @@ function KnitBorder({ id: c, w: r, h: o, reduced: f }) {
   const E = (Z, O) => `-${((y * Z) / O).toFixed(3)}s`;
   useEffect(() => {
     const Z = g.current;
-    if (!Z || f) {
+    // بعض المتصفحات (مثل متصفح التطبيقات الداخلي) ما فيها pauseAnimations، فنترك الحركة تشتغل بدل ما تنهار الصفحة
+    if (!Z || f || typeof Z.pauseAnimations !== "function" || typeof Z.unpauseAnimations !== "function") {
       return;
     }
     let visible = false;
