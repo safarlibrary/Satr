@@ -22,13 +22,18 @@ export const safeName = (s) => s.replace(/[\\/:*?"<>|]/g, "").trim().slice(0, 60
 // يلتقط عنصر كصورة. نسخة تسخين أولًا (سفاري ما يضمّن الخطوط من أول مرة)، وإذا ذاكرة الجهاز ما كفت ننزل للدقة الأقل
 export async function capture(node, kind) {
   const base = { width: PAGE_W, height: PAGE_H, backgroundColor: "#ffffff", style: { transform: "none" } };
-  await toPng(node, { ...base, pixelRatio: 1 });
+  // التسخين ما يوقف التصدير لو فشل (أحيانًا يفشل فك الصورة أول مرة ثم ينجح)
+  await toPng(node, { ...base, pixelRatio: 1 }).catch(() => null);
   let last;
-  for (const pixelRatio of [3.125, 2]) {
-    try {
-      return kind === "png" ? await toPng(node, { ...base, pixelRatio }) : await toJpeg(node, { ...base, pixelRatio, quality: 0.96 });
-    } catch (e) {
-      last = e;
+  // نكرر كل دقة مرتين (فك الصورة أحيانًا يفشل عشوائيًا)، وننزل للدقة الأقل لو الذاكرة ما كفت
+  for (const pixelRatio of [3.125, 2, 1.5]) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        return kind === "png" ? await toPng(node, { ...base, pixelRatio }) : await toJpeg(node, { ...base, pixelRatio, quality: 0.96 });
+      } catch (e) {
+        last = e;
+        await frames();
+      }
     }
   }
   throw last;
