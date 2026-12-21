@@ -138,7 +138,9 @@ export function startBehavior() {
       push({ kind: "click", path: p, x, y, label });
       clicks = clicks.filter((c) => ev.timeStamp - c.t < 1200);
       clicks.push({ t: ev.timeStamp, x: ev.clientX, y: ev.clientY });
-      if (el && expectsChange(el)) watchResponse(el, p, label, ev);
+      // Ctrl/Cmd/Shift أو زر الماوس الأوسط = فتح في تبويب جديد، فطبيعي الصفحة ما تتغير
+      const newTab = ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0;
+      if (el && !newTab && expectsChange(el)) watchResponse(el, p, label, ev);
       else if (!el && rageAt(ev)) report({ kind: "rage", path: p, label: null });
     },
     { capture: true, passive: true },
