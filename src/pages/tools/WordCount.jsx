@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { WORDS_TOOL } from "../../../shared/tools";
 import { takeHandoff } from "./handoff";
 import { ToolShell } from "./ToolShell";
 import { isPdf, loadPdfJs, num } from "./pdf/engine";
 import { ErrorNote, FileDrop } from "./pdf/ui";
 import { translate as t, getLang } from "../../lib/i18n";
+import { toolStep as trackTool } from "../../lib/toolEvents";
 
 const KEY = "satr-words-v1";
 // كلمات شائعة ما نحسبها في «أكثر الكلمات تكرارًا»
@@ -91,6 +92,7 @@ export default function WordCount() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const stats = useMemo(() => countText(text), [text]);
+  const counted = useRef(false);
 
   useEffect(() => {
     try {
@@ -107,7 +109,10 @@ export default function WordCount() {
     try {
       const content = (await readFileText(file)).trim();
       if (!content) setError(t("الملف ما فيه نص نقدر نقرأه (ممكن يكون صور ممسوحة)."));
-      else setText(content);
+      else {
+        setText(content);
+        trackTool("done");
+      }
     } catch {
       setError(t("ما قدرنا نقرأ الملف."));
     } finally {
@@ -136,7 +141,14 @@ export default function WordCount() {
       <div className="grid gap-5">
         <div className="grid gap-1.5">
           <label htmlFor="wc-text" className="label">{t("الصق نصك هنا")}</label>
-          <textarea id="wc-text" className="field min-h-[220px] leading-8" dir="auto" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("اكتب أو الصق نص الواجب أو البحث…")} />
+          <textarea id="wc-text" className="field min-h-[220px] leading-8" dir="auto" value={text} onChange={(e) => {
+            setText(e.target.value);
+            // عدّ نص مكتوب = استخدم الأداة فعلًا (مرة وحدة)
+            if (!counted.current && countText(e.target.value).words >= 10) {
+              counted.current = true;
+              trackTool("done");
+            }
+          }} placeholder={t("اكتب أو الصق نص الواجب أو البحث…")} />
         </div>
         <div className="flex flex-wrap gap-3 items-center">
           <label className={`btn btn-sm btn-paper cursor-pointer ${loading ? "opacity-50 pointer-events-none" : ""}`}>

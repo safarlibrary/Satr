@@ -13,6 +13,7 @@ import { AtsTemplate } from "./cv/AtsTemplate";
 import { parseCv, pdfToLines, textToLines } from "./cv/parse";
 import { isPdf } from "./pdf/engine";
 import { translate as t, loc } from "../../lib/i18n";
+import { toolStep as trackTool } from "../../lib/toolEvents";
 
 const STORAGE_KEY = "satr-cv-v1";
 const blankJob = () => ({ title: "", company: "", period: "", details: "" });
@@ -117,6 +118,7 @@ export default function CvMaker() {
     };
     window.addEventListener("afterprint", done);
     try {
+      trackTool("done");
       window.print();
     } catch {
       done();

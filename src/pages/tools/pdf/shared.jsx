@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { takeHandoff } from "../handoff";
+import { toolStep as trackTool } from "../../../lib/toolEvents";
 import { baseName, formatBytes, isPdf, loadPdfJs, loadPdfLib, MAX_TOTAL_BYTES, num, pdfErrorMessage } from "./engine";
 import { translate as t } from "../../../lib/i18n";
 
@@ -40,7 +41,10 @@ export function useSinglePdf() {
   // ملف جاي من «ارمِ أي ملف»
   useEffect(() => {
     const h = takeHandoff();
-    if (h?.files[0] && isPdf(h.files[0])) choose([h.files[0]]);
+    if (h?.files[0] && isPdf(h.files[0])) {
+      trackTool("start");
+      choose([h.files[0]]);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

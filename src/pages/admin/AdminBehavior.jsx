@@ -192,6 +192,53 @@ function Problems({ list, token, onSolved }) {
   );
 }
 
+// أدوات الطالب المجانية: مين فتح الأداة، مين بدأ يستخدمها، ومين كمّل لين نزّل الناتج
+function Tools({ list }) {
+  return (
+    <section className="panel !rounded-[22px] p-4 sm:p-5 grid gap-4 min-w-0 [&>*]:min-w-0" aria-labelledby="b-tools">
+      <div>
+        <h2 id="b-tools" className="m-0 text-[22px] font-extrabold">الأدوات المجانية: مين كمّل</h2>
+        <p className="m-0 text-[14px] text-ink-soft">«فتحوها» = دخلوا صفحة الأداة. «بدؤوا» = اختاروا ملف أو كتبوا فيها. «كمّلوا» = نزّلوا الناتج (في عدّاد الكلمات: عدّوا نص). السيرة بقالب ATS تنحسب لما تنفتح نافذة الطباعة، وما نقدر نعرف إذا حفظوها فعلًا. اللي فتح وما بدأ غالبًا شاف وطلع (أو روبوت).</p>
+      </div>
+      {list.length === 0 ? (
+        <p className="m-0 text-ink-soft">ما فيه بيانات للفترة هذي لسه. البدء والإكمال ينحسبون من اليوم.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-[15px] border-collapse">
+            <thead>
+              <tr className="text-right text-[13px] text-ink-soft">
+                <th className="py-2 pl-3 font-bold">الأداة</th>
+                <th className="py-2 px-2 font-bold whitespace-nowrap">فتحوها</th>
+                <th className="py-2 px-2 font-bold whitespace-nowrap">بدؤوا</th>
+                <th className="py-2 px-2 font-bold whitespace-nowrap">كمّلوا</th>
+                <th className="py-2 px-2 font-bold whitespace-nowrap">النسبة</th>
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((r) => (
+                <tr key={r.path} className="border-t-2 border-ink/10 align-top">
+                  <td className="py-2.5 pl-3 min-w-[130px]">
+                    <b className="block">{r.name}</b>
+                    {(r.desktop > 0 || r.downloads > r.done) && (
+                      <span className="block text-[12px] text-ink-soft">
+                        {[r.desktop > 0 && `من الكمبيوتر: فتح ${n(r.desktop)}، كمّل ${n(r.doneDesktop)}`, r.downloads > r.done && `${n(r.downloads)} تنزيل`].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </td>
+                  <td className="py-2.5 px-2 tabular-nums">{n(r.visitors)}</td>
+                  <td className="py-2.5 px-2 tabular-nums">{n(r.started)}</td>
+                  <td className="py-2.5 px-2 tabular-nums font-bold">{n(r.done)}</td>
+                  <td className="py-2.5 px-2 tabular-nums">{pct(r.done, Math.max(r.visitors, r.started))}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
 // سلوك العملاء: وش اختاروا، ووين ضغطوا، ووين تعطّلوا
 export function AdminBehavior({ token }) {
   const [days, setDays] = useState(30);
@@ -223,6 +270,8 @@ export function AdminBehavior({ token }) {
       </div>
 
       <Problems list={data.problems ?? []} token={token} onSolved={() => setRefresh((r) => r + 1)} />
+
+      <Tools list={data.tools ?? []} />
 
       <section className="panel !rounded-[22px] p-4 sm:p-5 grid gap-4 min-w-0 [&>*]:min-w-0" aria-labelledby="b-products">
         <div>

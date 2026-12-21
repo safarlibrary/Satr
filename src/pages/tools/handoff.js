@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { toolStep as trackTool } from "../../lib/toolEvents";
 
 // تمرير ملف من «ارمِ أي ملف» (صفحة /tools) للأداة اللي يختارها الطالب، بالذاكرة فقط بدون رفع ولا تخزين.
 let pending = null;
@@ -28,7 +29,10 @@ export function useHandoff(onFiles, accept = () => true) {
   useEffect(() => {
     const h = takeHandoff();
     const files = h?.files.filter(accept) ?? [];
-    if (files.length) onFiles(files);
+    if (files.length) {
+      trackTool("start");
+      onFiles(files);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 }

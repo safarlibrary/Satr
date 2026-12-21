@@ -156,6 +156,15 @@ export function startBehavior() {
     },
     { capture: true, passive: true },
   );
+  // بداية استخدام أداة: اختيار ملف، سحب ملف، أو كتابة في حقل
+  const onToolInput = (ev) => {
+    const el = ev.target;
+    if (ev.type === "drop" || (el instanceof HTMLInputElement && el.type === "file") || (ev.type === "input" && el instanceof Element && el.matches("input,textarea,[contenteditable]"))) trackTool("start");
+  };
+  document.addEventListener("change", onToolInput, { capture: true, passive: true });
+  document.addEventListener("input", onToolInput, { capture: true, passive: true });
+  document.addEventListener("drop", onToolInput, { capture: true, passive: true });
+  addEventListener("satr-tool", (e) => trackTool(e.detail));
   addEventListener("error", (e) => logError(e.message || e.error?.message));
   addEventListener("unhandledrejection", (e) => logError(e.reason?.message ?? e.reason));
   addEventListener("pagehide", () => {
@@ -164,6 +173,26 @@ export function startBehavior() {
   });
   addEventListener("pageshow", () => (leaving = false));
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush(true));
+}
+
+// ── أدوات الطالب: مين بدأ يستخدم الأداة ومين كمّل لين نزّل الناتج ──
+// «بدأ» = اختار ملف أو سحبه أو كتب في الأداة. «كمّل» = نزّل الناتج (أو فتح الطباعة في السيرة).
+// ما نرسل اسم الملف ولا أي شي انكتب، بس المرحلة.
+const toolMarks = new Map();
+const isToolPage = (p) => /^\/tools\/./.test(p) && p !== "/tools/pdf";
+export function trackTool(stage) {
+  const p = path();
+  if (!isToolPage(p) || (stage !== "start" && stage !== "done")) return;
+  const key = `${p}|${stage}`;
+  const now = Date.now();
+  // «بدأ» مرة وحدة لكل صفحة، و«كمّل» نسمح بتكراره بعد ٥ ثواني (كل تنزيل)
+  if (toolMarks.has(key) && (stage === "start" || now - toolMarks.get(key) < 5000)) return;
+  toolMarks.set(key, now);
+  push({ kind: "tool", path: p, label: stage });
+  if (stage === "done") {
+    clearTimeout(timer);
+    timer = setTimeout(() => flush(), 300);
+  }
 }
 
 export const logAddToCart = (product, color) => push({ kind: "add", path: path(), product, color: color || null });

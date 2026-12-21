@@ -1,4 +1,5 @@
 import { db } from "./db.js";
+import { ALL_TOOL_PAGES } from "../shared/tools.js";
 
 // إحصائيات الزوار الداخلية (بدون خدمات خارجية): ما نخزّن IP ولا بيانات شخصية، بس رقم عشوائي للمتصفح.
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|preview|headless|lighthouse|pingdom|uptime|monitor|curl|wget|python|axios|node-fetch/i;
@@ -96,7 +97,7 @@ const frac = (v) => {
 };
 
 const PROBLEMS = ["stuck", "rage", "error", "fail"];
-const KINDS = new Set(["click", "add", ...PROBLEMS]);
+const KINDS = new Set(["click", "add", "tool", ...PROBLEMS]);
 const alerted = new Map(); // اليوم ← المشاكل اللي نبّهنا عليها (ما نكرر التنبيه)
 export const PROBLEM_ALERT_VISITORS = 3;
 
@@ -113,6 +114,8 @@ export function recordEvents({ vid, events, ua }) {
     const kind = KINDS.has(e?.kind) ? e.kind : null;
     const path = clean(String(e?.path ?? "").split("?")[0], 120);
     if (!kind || !path || path.startsWith("/admin")) continue;
+    // أدوات الطالب: المرحلة بس (بدأ أو كمّل) وفي صفحات الأدوات فقط
+    if (kind === "tool" && (!/^\/tools\/./.test(path) || (e.label !== "start" && e.label !== "done"))) continue;
     // نشيل أي رقم طويل (جوال، رقم طلب) لو وصل بالغلط
     const label = kind === "add" ? null : clean(String(e.label ?? "").replace(/\d{4,}/g, "…"), kind === "error" || kind === "fail" ? 80 : 50);
     const click = kind === "click";
@@ -159,6 +162,29 @@ export function solveProblem({ kind, path, label }) {
   return true;
 }
 
+// أدوات الطالب: لكل أداة كم واحد فتحها، كم بدأ (اختار ملف أو كتب)، وكم كمّل لين نزّل الناتج.
+// اللي نزّل محسوب إنه بدأ حتى لو ما وصلنا حدث البداية.
+function toolStats(from) {
+  const names = new Map(ALL_TOOL_PAGES.filter((t) => t.path.startsWith("/tools/") && t.path !== "/tools/pdf").map((t) => [t.path, t.name]));
+  const visits = new Map(db.prepare("SELECT path, COUNT(DISTINCT visitor) n, COUNT(DISTINCT CASE WHEN device = 'desktop' THEN visitor END) desktop FROM visits WHERE day >= ? AND path LIKE '/tools/%' GROUP BY path").all(from).map((r) => [r.path, r]));
+  const ev = db
+    .prepare(
+      `SELECT path, COUNT(DISTINCT visitor) started, COUNT(DISTINCT CASE WHEN label = 'done' THEN visitor END) done,
+         SUM(label = 'done') downloads, COUNT(DISTINCT CASE WHEN label = 'done' AND device = 'desktop' THEN visitor END) doneDesktop
+       FROM events WHERE day >= ? AND kind = 'tool' GROUP BY path`,
+    )
+    .all(from);
+  const byPath = new Map(ev.map((r) => [r.path, r]));
+  return [...names]
+    .map(([path, name]) => {
+      const v = visits.get(path);
+      const e = byPath.get(path);
+      return { path, name, visitors: v?.n ?? 0, desktop: v?.desktop ?? 0, started: e?.started ?? 0, done: e?.done ?? 0, downloads: e?.downloads ?? 0, doneDesktop: e?.doneDesktop ?? 0 };
+    })
+    .filter((r) => r.visitors || r.started)
+    .sort((a, b) => b.done - a.done || b.visitors - a.visitors);
+}
+
 const fromDay = (days) => day(new Date(Date.now() - (Math.min(Math.max(Number(days) || 30, 1), 365) - 1) * 86400_000));
 
 // وش اختار العميل: لكل منتج كم واحد شافه، كم أضافه للسلة، وكم انباع، وأي الألوان
@@ -194,7 +220,7 @@ export function behaviorStats(days = 30, products = [], orders = []) {
   const clicks = all("SELECT label, path, COUNT(*) n FROM events WHERE day >= ? AND kind = 'click' AND label IS NOT NULL GROUP BY label, path ORDER BY n DESC LIMIT 15", from);
   const dead = all("SELECT path, COUNT(*) n FROM events WHERE day >= ? AND kind = 'click' AND label IS NULL GROUP BY path ORDER BY n DESC LIMIT 8", from);
   const pages = all("SELECT path, COUNT(*) n, SUM(device = 'mobile') mobile FROM events WHERE day >= ? AND kind = 'click' GROUP BY path ORDER BY n DESC LIMIT 20", from);
-  return { days: Number(days) || 30, problems: problemStats(from), products: rows, clicks, dead, pages, names: Object.fromEntries(products.map((p) => [p.id, p.name])) };
+  return { days: Number(days) || 30, problems: problemStats(from), tools: toolStats(from), products: rows, clicks, dead, pages, names: Object.fromEntries(products.map((p) => [p.id, p.name])) };
 }
 
 // نقاط خريطة النقرات لصفحة وحدة

@@ -1,3 +1,4 @@
+import { toolStep as trackTool } from "../../../lib/toolEvents";
 import { translate as t, loc } from "../../../lib/i18n";
 // أدوات مشتركة لكل أدوات PDF. المكتبات الثقيلة تنحمّل أول ما تنطلب بس.
 
@@ -46,6 +47,7 @@ export const baseName = (name) => name.replace(/\.[^.]+$/, "");
 export const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 export function downloadBlob(blob, name) {
+  trackTool("done");
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
