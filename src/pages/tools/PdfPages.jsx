@@ -11,7 +11,7 @@ import { translate as t } from "../../lib/i18n";
 const MODES = {
   rotate: { slug: "rotate", suffix: "مدوّر", action: "طبّق التدوير", intro: "دوّر كل صفحة بزر التدوير، أو دوّر الكل مرة وحدة." },
   delete: { slug: "delete", suffix: "بعد الحذف", action: "احذف الصفحات المحددة", intro: "اضغط على الصفحة اللي تبي تحذفها، وتقدر ترجّعها بالضغط مرة ثانية." },
-  organize: { slug: "organize", suffix: "مرتّب", action: "احفظ الملف", intro: "غيّر ترتيب الصفحات بالأسهم، ودوّر أو احذف أي صفحة." },
+  organize: { slug: "organize", suffix: "مرتّب", action: "احفظ الملف", intro: "اسحب الصفحة لمكانها الجديد (أو استخدم الأسهم)، ودوّر أو احذف أي صفحة." },
 };
 
 function Editor({ mode }) {
@@ -21,6 +21,9 @@ function Editor({ mode }) {
   const [pages, setPages] = useState([]);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
+  // سحب الصفحات بالماوس (الكمبيوتر). على الجوال تبقى الأسهم
+  const [drag, setDrag] = useState(null);
+  const [over, setOver] = useState(null);
 
   useEffect(() => {
     setPages(file ? Array.from({ length: file.pageCount }, (_, i) => ({ id: i + 1, n: i + 1, rot: 0, del: false })) : []);
@@ -44,6 +47,44 @@ function Editor({ mode }) {
       return next;
     });
   };
+
+  // ينقل الصفحة لمكان جديد (مو تبديل): الصفحات اللي بينهم تتزحزح
+  const moveTo = (from, to) => {
+    if (from === null || to === null || from === to) return;
+    setResult(null);
+    setPages((list) => {
+      const next = [...list];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  };
+  const dragProps = (i) =>
+    mode !== "organize"
+      ? {}
+      : {
+          draggable: true,
+          onDragStart: (e) => {
+            setDrag(i);
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(i));
+          },
+          onDragOver: (e) => {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            if (over !== i) setOver(i);
+          },
+          onDrop: (e) => {
+            e.preventDefault();
+            moveTo(drag ?? Number(e.dataTransfer.getData("text/plain")), i);
+            setDrag(null);
+            setOver(null);
+          },
+          onDragEnd: () => {
+            setDrag(null);
+            setOver(null);
+          },
+        };
 
   const kept = pages.filter((p) => !p.del);
   const changed = pages.some((p, i) => p.del || p.rot !== 0 || p.n !== i + 1);
@@ -95,7 +136,12 @@ function Editor({ mode }) {
             )}
             <ol className="list-none p-0 m-0 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" aria-label={t("صفحات الملف")}>
               {pages.map((p, i) => (
-                <li key={p.id} className={`rounded-[12px] border-2 border-ink bg-card overflow-hidden ${p.del ? "opacity-45" : ""}`}>
+                <li
+                  key={p.id}
+                  {...dragProps(i)}
+                  data-nostuck={mode === "organize" ? "" : undefined}
+                  className={`rounded-[12px] border-2 bg-card overflow-hidden ${p.del ? "opacity-45" : ""} ${mode === "organize" ? "cursor-grab active:cursor-grabbing" : ""} ${drag === i ? "opacity-40" : ""} ${over === i && drag !== null && drag !== i ? "border-dashed border-[#3f7963] ring-4 ring-[#3f7963]/25" : "border-ink"}`}
+                >
                   {mode === "delete" ? (
                     <button type="button" aria-pressed={p.del} aria-label={(p.del ? t("رجّع الصفحة {n}", { n: p.n }) : t("احذف الصفحة {n}", { n: p.n }))} className="block w-full p-0 border-0 bg-transparent cursor-pointer" onClick={() => update(p.id, (x) => ({ del: !x.del }))}>
                       <PageThumb doc={doc} n={p.n} />

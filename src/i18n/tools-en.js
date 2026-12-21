@@ -247,7 +247,7 @@ export const TOOLS_EN = {
   "اضغط على الصفحة اللي تبي تحذفها، وتقدر ترجّعها بالضغط مرة ثانية.": "Tap a page to delete it; tap again to bring it back.",
   "مرتّب": "reordered",
   "احفظ الملف": "Save file",
-  "غيّر ترتيب الصفحات بالأسهم، ودوّر أو احذف أي صفحة.": "Reorder pages with the arrows, and rotate or delete any page.",
+  "اسحب الصفحة لمكانها الجديد (أو استخدم الأسهم)، ودوّر أو احذف أي صفحة.": "Drag a page to its new place (or use the arrows), and rotate or delete any page.",
   "لازم تبقى صفحة وحدة على الأقل.": "At least one page must remain.",
   "دوّر الكل يمين": "Rotate all right",
   "دوّر الكل يسار": "Rotate all left",
