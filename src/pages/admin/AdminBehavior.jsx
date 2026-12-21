@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { api } from "../../lib/api";
 import { isToolsPath } from "../../lib/router";
 import { useAdminData } from "./useAdminData";
 
@@ -135,12 +136,28 @@ const ago = (iso) => {
 };
 
 // المشاكل اللي واجهها العملاء: نرتّبها بعدد الناس
-function Problems({ list }) {
+function Problems({ list, token, onSolved }) {
+  const [busy, setBusy] = useState("");
+  const [err, setErr] = useState("");
+  const solve = async (p) => {
+    const key = p.kind + p.path + p.label;
+    setBusy(key);
+    setErr("");
+    try {
+      await api("/api/admin/behavior/solve", { method: "POST", json: { kind: p.kind, path: p.path, label: p.label }, token });
+      onSolved();
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : "صار خطأ");
+    } finally {
+      setBusy("");
+    }
+  };
   return (
     <section className="panel !rounded-[22px] p-4 sm:p-5 grid gap-4 min-w-0 [&>*]:min-w-0" aria-labelledby="b-problems">
       <div>
         <h2 id="b-problems" className="m-0 text-[22px] font-extrabold">مشاكل واجهها العملاء</h2>
-        <p className="m-0 text-[14px] text-ink-soft">زر ضغطوه وما فتح، ضغط متكرر، أخطاء في الصفحة، أو اتصال فشل. إذا واجه نفس المشكلة ٣ أشخاص في يوم يوصلك تنبيه (تيليجرام أو الإيميل لو مفعّلين).</p>
+        <p className="m-0 text-[14px] text-ink-soft">زر ضغطوه وما فتح، ضغط متكرر، أخطاء في الصفحة، أو اتصال فشل. إذا واجه نفس المشكلة ٣ أشخاص في يوم يوصلك تنبيه (تيليجرام أو الإيميل لو مفعّلين). لما تنحل اضغط «تم الحل» وتختفي، وما ترجع إلا لو صارت من جديد.</p>
+        {err && <p role="alert" className="m-0 font-bold text-[#b0354f]">{err}</p>}
       </div>
       {list.length === 0 ? (
         <p className="m-0 font-bold text-leaf">ما فيه مشاكل مسجّلة في الفترة هذي.</p>
@@ -163,6 +180,9 @@ function Problems({ list }) {
                   {count(p.visitors, "شخص واحد", "شخصين", "أشخاص", "شخص")}، {count(p.n, "مرة وحدة", "مرتين", "مرات", "مرة")}، {p.mobile >= p.n / 2 ? "أغلبها من الجوال" : "أغلبها من الكمبيوتر"}، آخر مرة {ago(p.last)}
                 </p>
                 {k.hint && <p className="m-0 text-[13px] text-ink-soft">{k.hint}</p>}
+                <button type="button" className="btn btn-sm btn-paper justify-self-start" disabled={busy === p.kind + p.path + p.label} onClick={() => solve(p)}>
+                  تم الحل، أخفِها
+                </button>
               </li>
             );
           })}
@@ -177,7 +197,8 @@ export function AdminBehavior({ token }) {
   const [days, setDays] = useState(30);
   const [page, setPage] = useState(null);
   const [device, setDevice] = useState("mobile");
-  const { data, error } = useAdminData(`/api/admin/behavior?days=${days}`, token);
+  const [refresh, setRefresh] = useState(0);
+  const { data, error } = useAdminData(`/api/admin/behavior?days=${days}`, token, refresh);
   if (error) return <p role="alert" className="font-bold text-[#b0354f]">{error}</p>;
   if (!data) return <p className="lead">جاري التحميل…</p>;
   NAMES = data.names ?? {};
@@ -201,7 +222,7 @@ export function AdminBehavior({ token }) {
         ))}
       </div>
 
-      <Problems list={data.problems ?? []} />
+      <Problems list={data.problems ?? []} token={token} onSolved={() => setRefresh((r) => r + 1)} />
 
       <section className="panel !rounded-[22px] p-4 sm:p-5 grid gap-4 min-w-0 [&>*]:min-w-0" aria-labelledby="b-products">
         <div>

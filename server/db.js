@@ -184,6 +184,11 @@ db.exec(`
     device TEXT NOT NULL DEFAULT 'mobile'
   );
   CREATE INDEX IF NOT EXISTS events_day ON events(day, kind);
+  -- مشاكل سلوك العملاء اللي علّمها المدير «تم الحل»: ما تظهر إلا لو صارت من جديد بعد هالوقت
+  CREATE TABLE IF NOT EXISTS problems_solved (
+    key TEXT PRIMARY KEY,
+    at TEXT NOT NULL
+  );
   CREATE INDEX IF NOT EXISTS visits_at ON visits(at);
   CREATE TABLE IF NOT EXISTS message_templates (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

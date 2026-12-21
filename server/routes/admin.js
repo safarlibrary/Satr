@@ -18,7 +18,7 @@ import { securityEvent, securityReport } from "../security.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit, safeEqual } from "../util.js";
 import { request } from "../integrations/http.js";
 import { clearLoginFails, hashPassword } from "./customer.js";
-import { behaviorStats, heatmapPoints, visitorStats } from "../analytics.js";
+import { behaviorStats, heatmapPoints, solveProblem, visitorStats } from "../analytics.js";
 import { createPayRequest, deletePayRequest, getPayRequest, listPayRequests, markPayRequestPaid, updatePayRequest } from "../payrequests.js";
 import { payRequestPaid } from "../notify.js";
 import { includedVat, round2 } from "../../shared/tax.js";
@@ -489,6 +489,10 @@ adminRouter.get("/usage", (req, res) => res.json(usageReport()));
 
 adminRouter.get("/visitors", (req, res) => res.json(visitorStats(req.query.days)));
 adminRouter.get("/behavior", (req, res) => res.json(behaviorStats(req.query.days, listProducts({ includeHidden: true }), listOrders())));
+adminRouter.post("/behavior/solve", (req, res) => {
+  if (!solveProblem({ kind: req.body?.kind, path: req.body?.path, label: req.body?.label ?? null })) fail(400, "مشكلة غير معروفة");
+  res.json({ ok: true });
+});
 adminRouter.get("/heatmap", (req, res) => res.json({ points: heatmapPoints(req.query.days, req.query.path, req.query.device) }));
 
 adminRouter.get("/stats", (req, res) => {

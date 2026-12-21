@@ -140,10 +140,23 @@ export function recordEvents({ vid, events, ua }) {
 }
 
 // المشاكل اللي واجهها العملاء، مرتبة بعدد الناس اللي واجهوها
+// اللي انحل ما يظهر، إلا لو رجع بعد ما علّمناه (ونحسب بس المرات الجديدة)
+const problemKey = (kind, path, label) => `${kind}|${path}|${label ?? ""}`;
 function problemStats(from) {
   return db
-    .prepare(`SELECT kind, path, label, COUNT(*) n, COUNT(DISTINCT visitor) visitors, SUM(device = 'mobile') mobile, MAX(at) last FROM events WHERE day >= ? AND kind IN (${PROBLEMS.map(() => "?").join(",")}) GROUP BY kind, path, label ORDER BY visitors DESC, n DESC LIMIT 40`)
+    .prepare(
+      `SELECT e.kind, e.path, e.label, COUNT(*) n, COUNT(DISTINCT e.visitor) visitors, SUM(e.device = 'mobile') mobile, MAX(e.at) last
+       FROM events e LEFT JOIN problems_solved s ON s.key = e.kind || '|' || e.path || '|' || IFNULL(e.label, '')
+       WHERE e.day >= ? AND e.kind IN (${PROBLEMS.map(() => "?").join(",")}) AND (s.at IS NULL OR e.at > s.at)
+       GROUP BY e.kind, e.path, e.label ORDER BY visitors DESC, n DESC LIMIT 40`,
+    )
     .all(from, ...PROBLEMS);
+}
+
+export function solveProblem({ kind, path, label }) {
+  if (!PROBLEMS.includes(kind) || typeof path !== "string" || !path) return false;
+  db.prepare("INSERT INTO problems_solved (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at").run(problemKey(kind, path.slice(0, 120), label ? String(label).slice(0, 80) : null), new Date().toISOString());
+  return true;
 }
 
 const fromDay = (days) => day(new Date(Date.now() - (Math.min(Math.max(Number(days) || 30, 1), 365) - 1) * 86400_000));

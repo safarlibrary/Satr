@@ -61,6 +61,8 @@ function expectsChange(el) {
     const href = el.getAttribute("href") || "";
     if (/^(tel:|mailto:|sms:|javascript:)/i.test(href)) return false;
     if (safe(() => new URL(href, location.href).origin !== location.origin, true)) return false;
+    // رابط للصفحة نفسها: طبيعي ما يتغير شي
+    if (safe(() => new URL(href, location.href).href.split("#")[0] === location.href.split("#")[0] && !href.startsWith("#"), false)) return false;
   }
   const form = el.form ?? el.closest("form");
   if (form && el.matches("button:not([type=button]),[type=submit]") && !safe(() => form.checkValidity(), true)) return false;
@@ -68,6 +70,10 @@ function expectsChange(el) {
 }
 
 let clicks = []; // آخر النقرات (للضغط المتكرر)
+// الصفحة قاعدة تنتقل لصفحة ثانية (تحميل كامل): الصفحة الحالية تبقى ظاهرة لين يرد السيرفر، وهذا مو خلل
+let leaving = false;
+// ضغطتين أو ثلاث على نص = تحديد للنسخ، مو عصبية
+const selecting = () => safe(() => String(getSelection()?.toString() ?? "").trim().length > 0, false);
 const reported = new Map(); // ما نكرر نفس البلاغ خلال ٥ ثواني
 function report(e) {
   const key = `${e.kind}|${e.path}|${e.label}`;
@@ -93,7 +99,9 @@ function watchResponse(el, p, label, ev) {
   mo.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
   setTimeout(() => {
     mo.disconnect();
-    if (changed || location.href !== href || Math.abs(scrollY - sy) > 4 || document.visibilityState !== "visible") return;
+    // رابط ما اعترضه موقعنا = المتصفح يحمّل الصفحة الجديدة كاملة، والقديمة تبقى لين يرد السيرفر
+    const fullLoad = el.tagName === "A" && !ev.defaultPrevented;
+    if (changed || leaving || fullLoad || selecting() || location.href !== href || Math.abs(scrollY - sy) > 4 || document.visibilityState !== "visible") return;
     report({ kind: rageAt(ev) ? "rage" : "stuck", path: p, label });
   }, 1500);
 }
@@ -141,13 +149,20 @@ export function startBehavior() {
       // Ctrl/Cmd/Shift أو زر الماوس الأوسط = فتح في تبويب جديد، فطبيعي الصفحة ما تتغير
       const newTab = ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0;
       if (el && !newTab && expectsChange(el)) watchResponse(el, p, label, ev);
-      else if (!el && rageAt(ev)) report({ kind: "rage", path: p, label: null });
+      else if (!el && rageAt(ev)) {
+        // ننتظر لحظة: لو طلع النص محدد فهو تحديد للنسخ مو عصبية
+        setTimeout(() => !selecting() && !leaving && report({ kind: "rage", path: p, label: null }), 50);
+      }
     },
     { capture: true, passive: true },
   );
   addEventListener("error", (e) => logError(e.message || e.error?.message));
   addEventListener("unhandledrejection", (e) => logError(e.reason?.message ?? e.reason));
-  addEventListener("pagehide", () => flush(true));
+  addEventListener("pagehide", () => {
+    leaving = true;
+    flush(true);
+  });
+  addEventListener("pageshow", () => (leaving = false));
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush(true));
 }
 
