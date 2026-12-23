@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { QR_TOOL } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
 import { downloadBlob } from "./pdf/engine";
 import { ErrorNote } from "./pdf/ui";
 import { translate as t } from "../../lib/i18n";
 import { toolStep as trackTool } from "../../lib/toolEvents";
+import { logoUrl, prepareLogo } from "./image/logo";
 
 // رابط بدون http (مثل safarlibrary.com) نكمّله بـ https:// عشان الجوال يفتحه كرابط مو كنص
 const fixLink = (s) => {
@@ -15,7 +16,7 @@ const fixLink = (s) => {
 };
 
 const LOGO = 0.22; // عرض الشعار من عرض الباركود. مع تصحيح H (٣٠٪) يبقى ينقرأ
-const readDataUrl = (file) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = bad; r.readAsDataURL(file); });
+const INK = "#000000";
 const loadImg = (src) => new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; });
 
 // نحط الشعار في الوسط فوق مربع أبيض بحواف دائرية
@@ -36,17 +37,18 @@ export default function QrTool() {
   const [text, setText] = useState("");
   const [svg, setSvg] = useState("");
   const [error, setError] = useState("");
-  const [logo, setLogo] = useState(null);
+  const [raw, setRaw] = useState(null); // الشعار بعد شيل الخلفية
+  const [tint, setTint] = useState(true); // بلون الباركود
   const value = fixLink(text);
+  const logo = useMemo(() => (raw ? { url: logoUrl(raw, raw.transparent && tint ? INK : null), w: raw.w, h: raw.h } : null), [raw, tint]);
 
   const pickLogo = async (file) => {
     setError("");
     if (!file) return;
     if (!/^image\//.test(file.type) || file.size > 5 * 1024 * 1024) return setError(t("الشعار لازم يكون صورة (PNG أو JPG أو SVG) أقل من ٥ م.ب."));
     try {
-      const url = await readDataUrl(file);
-      const img = await loadImg(url);
-      setLogo({ url, w: img.naturalWidth || 1, h: img.naturalHeight || 1 });
+      setRaw(await prepareLogo(file));
+      setTint(true);
     } catch {
       setError(t("ما قدرنا نقرأ الصورة."));
     }
@@ -100,8 +102,15 @@ export default function QrTool() {
             {logo ? t("غيّر الشعار") : t("أضف شعارك في الوسط (اختياري)")}
             <input type="file" className="sr-only" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={(e) => { const f = e.target.files[0]; e.target.value = ""; pickLogo(f); }} />
           </label>
-          {logo && <button type="button" className="btn btn-sm btn-paper" onClick={() => setLogo(null)}>{t("بدون شعار")}</button>}
+          {raw && <button type="button" className="btn btn-sm btn-paper" onClick={() => setRaw(null)}>{t("بدون شعار")}</button>}
         </div>
+        {raw?.transparent && !raw.light && (
+          <div role="group" aria-label={t("لون الشعار")} className="flex flex-wrap gap-2">
+            <button type="button" className="chip" aria-pressed={tint} onClick={() => setTint(true)}>{t("بلون الباركود")}</button>
+            <button type="button" className="chip" aria-pressed={!tint} onClick={() => setTint(false)}>{t("ألوانه الأصلية")}</button>
+          </div>
+        )}
+        {raw && !raw.transparent && <p className="m-0 text-[14px] text-ink-soft">{t("خلفية الشعار مو لون واحد فما شلناها. للأفضل استخدم شعار بخلفية سادة أو شفافة.")}</p>}
         <ErrorNote>{error}</ErrorNote>
         {svg && (
           <div className="grid gap-4 justify-items-center">

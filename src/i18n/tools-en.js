@@ -747,4 +747,8 @@ export const TOOLS_EN = {
   "تحويل رابط إلى باركود QR مجانًا (مع شعار)": "Free link to QR code generator (with logo)",
   "حوّل أي رابط لباركود QR ونزّله PNG أو SVG للطباعة، ولك تضيف شعارك في الوسط. يشتغل داخل جهازك، مجاني وبدون تسجيل، والباركود ما ينتهي.": "Turn any link into a QR code and download it as PNG or SVG for print, with your logo in the middle if you like. Runs on your device, free with no sign-up, and the code never expires.",
   "ضغط الصور، SVG، التوقيع، عدّ الكلمات، والباركود": "Image compression, SVG, signatures, word count and QR codes",
+  "لون الشعار": "Logo colour",
+  "بلون الباركود": "Same colour as the code",
+  "ألوانه الأصلية": "Original colours",
+  "خلفية الشعار مو لون واحد فما شلناها. للأفضل استخدم شعار بخلفية سادة أو شفافة.": "The logo background isn't a single colour, so we kept it. For best results use a logo with a plain or transparent background.",
 };
