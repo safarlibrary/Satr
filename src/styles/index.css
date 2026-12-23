@@ -669,3 +669,7 @@ html[dir="ltr"] .lucide-chevron-left,
 html[dir="ltr"] .lucide-chevron-right {
   transform: scaleX(-1);
 }
+
+/* معاينة ملف Word في «توقيع ملف Word»: صفحات بيضاء بينها فاصل */
+.satr-docx { padding: 12px; }
+.satr-docx section.docx { background: #fff; margin: 0 auto 12px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); }
