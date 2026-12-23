@@ -381,7 +381,8 @@ if (ENV.isProduction) {
   for (const [infoPath, seo] of Object.entries(INFO_SEO)) {
     app.get(infoPath, (req, res) => res.type("html").send(pageHtml(indexHtml, { ...seo, path: infoPath }, req)));
   }
-  app.get("*", (req, res) => res.sendFile(path.join(dist, "index.html")));
+  // أي مسار ثاني ما له صفحة: ٤٠٤ مع noindex (قبل كان يرجّع الرئيسية بـ٢٠٠ وجوجل يعدّه Soft 404)
+  app.get("*", (req, res) => res.status(404).type("html").send(pageHtml(indexHtml, { ...HOME_SEO, path: "/", noindex: true }, req)));
 } else {
   const { createServer } = await import("vite");
   const vite = await createServer({ root: ROOT, server: { middlewareMode: true }, appType: "spa" });

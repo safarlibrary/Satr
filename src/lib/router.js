@@ -17,6 +17,8 @@ export function readRoute() {
     const raw = pathname.replace(/\/+$/, "") || "/";
     const p = stripEn(raw);
     if (isRealPath(p) || isEnPrefixed(raw)) return p + search;
+    // صفحات المعلومات لها رابط حقيقي بالعربي (السيرفر يحقن عنوانها، وموجودة في خريطة الموقع)
+    if (raw === "/returns" || raw === "/contact") return raw + search;
     // رابط قديم بصيغة #/product/... أو #/shop: نحوّله للرابط الحقيقي
     if (hash.startsWith("#/") && isShopPath(hash.slice(1).split("?")[0])) {
       window.history.replaceState(null, "", localized(hash.slice(1)));
