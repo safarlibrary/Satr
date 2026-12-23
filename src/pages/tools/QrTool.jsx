@@ -38,9 +38,9 @@ export default function QrTool() {
   const [svg, setSvg] = useState("");
   const [error, setError] = useState("");
   const [raw, setRaw] = useState(null); // الشعار بعد شيل الخلفية
-  const [tint, setTint] = useState(true); // بلون الباركود
+  const [tint, setTint] = useState(false); // بلون الباركود (الافتراضي: الشعار بألوانه والخلفية بيضاء)
   const value = fixLink(text);
-  const logo = useMemo(() => (raw ? { url: logoUrl(raw, raw.transparent && tint ? INK : null), w: raw.w, h: raw.h } : null), [raw, tint]);
+  const logo = useMemo(() => (raw ? { url: logoUrl(raw, raw.transparent && (tint || raw.light) ? INK : null), w: raw.w, h: raw.h } : null), [raw, tint]);
 
   const pickLogo = async (file) => {
     setError("");
@@ -48,7 +48,7 @@ export default function QrTool() {
     if (!/^image\//.test(file.type) || file.size > 5 * 1024 * 1024) return setError(t("الشعار لازم يكون صورة (PNG أو JPG أو SVG) أقل من ٥ م.ب."));
     try {
       setRaw(await prepareLogo(file));
-      setTint(true);
+      setTint(false);
     } catch {
       setError(t("ما قدرنا نقرأ الصورة."));
     }
@@ -106,8 +106,8 @@ export default function QrTool() {
         </div>
         {raw?.transparent && !raw.light && (
           <div role="group" aria-label={t("لون الشعار")} className="flex flex-wrap gap-2">
-            <button type="button" className="chip" aria-pressed={tint} onClick={() => setTint(true)}>{t("بلون الباركود")}</button>
             <button type="button" className="chip" aria-pressed={!tint} onClick={() => setTint(false)}>{t("ألوانه الأصلية")}</button>
+            <button type="button" className="chip" aria-pressed={tint} onClick={() => setTint(true)}>{t("بلون الباركود")}</button>
           </div>
         )}
         {raw && !raw.transparent && <p className="m-0 text-[14px] text-ink-soft">{t("خلفية الشعار مو لون واحد فما شلناها. للأفضل استخدم شعار بخلفية سادة أو شفافة.")}</p>}

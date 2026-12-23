@@ -1,8 +1,9 @@
 // تجهيز شعار للباركود داخل المتصفح: نشيل الخلفية لو كانت لون واحد، ونقص الفراغ، ونقدر نلوّنه بلون الباركود.
-// الخلفية = لون حواف الصورة لو كانت لون واحد، وينشال من كل الصورة (يشمل الفتحات اللي داخل الشعار).
+// الخلفية = لون حواف الصورة لو كانت لون واحد. تنشال من الأطراف لين حدود الشعار، وداخله ينشال بس اللون المطابق (الفتحات).
 const MAX_SIDE = 600;
 const TOL = 48; // فرق اللون المسموح عن الخلفية
 const SOFT = 28; // نعومة الحافة بعد حد التشابه
+const HOLE = 14; // داخل الشعار: نفس لون الخلفية تقريبًا
 
 const dist = (d, i, c) => Math.hypot(d[i] - c[0], d[i + 1] - c[1], d[i + 2] - c[2]);
 
@@ -43,11 +44,29 @@ export async function prepareLogo(file) {
     });
     const close = opaque.filter((p) => dist(d, p * 4, med) < TOL).length;
     if (close >= opaque.length * 0.85) {
-      // كل بكسل قريب من لون الخلفية ينشال، حتى الفتحات اللي داخل الشعار (مثل وسط حرف O)
-      for (let i = 0; i < d.length; i += 4) {
-        const k = dist(d, i, med);
-        if (k < TOL) d[i + 3] = 0;
-        else if (k < TOL + SOFT) d[i + 3] = Math.min(d[i + 3], Math.round(((k - TOL) / SOFT) * 255));
+      const alpha = (i, k, tol) => (d[i + 3] = k < tol ? 0 : Math.min(d[i + 3], Math.round(((k - tol) / SOFT) * 255)));
+      // ١) تعبئة من الأطراف: الخلفية المتصلة بالحافة تنشال لين توصل حدود الشعار
+      const seen = new Uint8Array(w * h);
+      const stack = opaque.filter((p) => dist(d, p * 4, med) < TOL + SOFT);
+      for (const p of stack) seen[p] = 1;
+      while (stack.length) {
+        const p = stack.pop();
+        const k = dist(d, p * 4, med);
+        alpha(p * 4, k, TOL);
+        if (k >= TOL) continue;
+        const x = p % w;
+        const y = (p / w) | 0;
+        for (const q of [x > 0 ? p - 1 : -1, x < w - 1 ? p + 1 : -1, y > 0 ? p - w : -1, y < h - 1 ? p + w : -1]) {
+          if (q >= 0 && !seen[q] && dist(d, q * 4, med) < TOL + SOFT) {
+            seen[q] = 1;
+            stack.push(q);
+          }
+        }
+      }
+      // ٢) داخل الشعار: نشيل بس اللون المطابق للخلفية تقريبًا (فتحات مثل وسط حرف O)، والألوان القريبة تبقى
+      for (let p = 0; p < w * h; p++) if (!seen[p]) {
+        const k = dist(d, p * 4, med);
+        if (k < HOLE + 10) alpha(p * 4, k, HOLE);
       }
       removed = true;
       transparent = true;
