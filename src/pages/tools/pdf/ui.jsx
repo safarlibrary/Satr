@@ -136,6 +136,8 @@ function Row({ id, index, count, onMove, children }) {
         {...attributes}
         {...listeners}
         aria-label={t("اسحب لتغيير الترتيب")}
+        title={t("اسحب لتغيير الترتيب")}
+        data-nostuck
         className="w-9 h-11 shrink-0 grid place-items-center rounded-lg bg-transparent border-0 text-ink-soft cursor-grab"
         style={{ touchAction: "none" }}
       >
