@@ -1,139 +1,25 @@
 import { useEffect, useRef, useState } from "react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
-import { takeSignatureHandoff } from "./handoff";
-import { CHECKER, SignatureControls, useSignatureCleaner } from "./SignatureTool";
+import { SignatureInput } from "./pdf/SignatureInput";
 import { baseName, downloadBlob, formatBytes, loadPdfLib, MAX_TOTAL_BYTES, num, pdfErrorMessage } from "./pdf/engine";
 import { FileBar, renderPageToCanvas, useSinglePdf } from "./pdf/shared";
+import { findWordInPdf } from "./pdf/findWord";
 import { ErrorNote, FileDrop, ProgressPanel, ResultCard } from "./pdf/ui";
 import { translate as t } from "../../lib/i18n";
 
 const META = PDF_TOOLS.find((t) => t.slug === "sign");
-const INKS = [
-  { id: "#111827", name: "أسود" },
-  { id: "#1d4ed8", name: "أزرق" },
-];
 const SCOPES = [
   { id: "page", name: "هذي الصفحة بس" },
   { id: "last", name: "آخر صفحة" },
   { id: "all", name: "كل الصفحات" },
 ];
 
-// لوحة رسم التوقيع (إصبع أو ماوس). نحتفظ بالخطوط ونصدّرها PNG شفاف مقصوص على التوقيع.
-function SignaturePad({ ink, onChange }) {
-  const ref = useRef(null);
-  const strokes = useRef([]);
-  const drawing = useRef(false);
-
-  const paint = () => {
-    const c = ref.current;
-    const ctx = c.getContext("2d");
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 4;
-    ctx.lineCap = ctx.lineJoin = "round";
-    for (const s of strokes.current) {
-      ctx.beginPath();
-      s.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-      if (s.length === 1) ctx.lineTo(s[0][0] + 0.1, s[0][1]);
-      ctx.stroke();
-    }
-  };
-  useEffect(paint, [ink]);
-
-  const point = (e) => {
-    const c = ref.current;
-    const r = c.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * c.width, ((e.clientY - r.top) / r.height) * c.height];
-  };
-  const exportPng = () => {
-    const pts = strokes.current.flat();
-    if (!pts.length) return onChange(null);
-    const xs = pts.map((p) => p[0]);
-    const ys = pts.map((p) => p[1]);
-    const pad = 8;
-    const x0 = Math.max(0, Math.min(...xs) - pad);
-    const y0 = Math.max(0, Math.min(...ys) - pad);
-    const x1 = Math.min(ref.current.width, Math.max(...xs) + pad);
-    const y1 = Math.min(ref.current.height, Math.max(...ys) + pad);
-    const out = document.createElement("canvas");
-    out.width = Math.max(1, x1 - x0);
-    out.height = Math.max(1, y1 - y0);
-    out.getContext("2d").drawImage(ref.current, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
-    out.toBlob(async (blob) => onChange({ url: URL.createObjectURL(blob), bytes: new Uint8Array(await blob.arrayBuffer()), ratio: out.height / out.width }), "image/png");
-  };
-
-  return (
-    <div className="grid gap-2">
-      <canvas
-        ref={ref}
-        width={900}
-        height={320}
-        aria-label={t("ارسم توقيعك هنا")}
-        className="w-full rounded-[16px] border-2 border-ink bg-white"
-        style={{ touchAction: "none", cursor: "crosshair" }}
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drawing.current = true;
-          strokes.current.push([point(e)]);
-          paint();
-        }}
-        onPointerMove={(e) => {
-          if (!drawing.current) return;
-          strokes.current.at(-1).push(point(e));
-          paint();
-        }}
-        onPointerUp={() => {
-          drawing.current = false;
-          exportPng();
-        }}
-        onPointerCancel={() => {
-          drawing.current = false;
-        }}
-      />
-      <div>
-        <button
-          type="button"
-          className="btn btn-sm btn-paper !min-h-10"
-          onClick={() => {
-            strokes.current = [];
-            paint();
-            onChange(null);
-          }}
-        >
-          {t("امسح وارسم من جديد")}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 // توقيع PDF: ترسم توقيعك، تسحبه على الصفحة، وتحدد حجمه
 export default function PdfSign() {
   const { file, doc, loading, error, setError, choose, reset } = useSinglePdf();
-  const [ink, setInk] = useState("#111827");
   const [sig, setSig] = useState(null);
-  const [mode, setMode] = useState("draw");
-  const photo = useSignatureCleaner();
 
-  // توقيع جاهز من أداة «توقيع بدون خلفية»
-  useEffect(() => {
-    const h = takeSignatureHandoff();
-    if (!h) return;
-    setMode("ready");
-    setSig({ url: URL.createObjectURL(new Blob([h.bytes], { type: "image/png" })), bytes: h.bytes, ratio: h.ratio });
-  }, []);
-
-  useEffect(() => {
-    if (mode !== "photo") return;
-    if (!photo.out) return setSig(null);
-    let stop = false;
-    photo.out.blob.arrayBuffer().then((b) => !stop && setSig({ url: photo.out.url, bytes: new Uint8Array(b), ratio: photo.out.ratio }));
-    setResult(null);
-    return () => {
-      stop = true;
-    };
-  }, [mode, photo.out]);
   const [pageNo, setPageNo] = useState(1);
   const [preview, setPreview] = useState(null);
   const [pos, setPos] = useState({ x: 0.55, y: 0.82 }); // مركز التوقيع كنسبة من الصفحة
@@ -142,6 +28,37 @@ export default function PdfSign() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const box = useRef(null);
+  // حطه عند كلمة: نلقى الكلمة في الملف وننقل التوقيع تحتها أو جنبها
+  const [word, setWord] = useState("التوقيع");
+  const [near, setNear] = useState("below");
+  const [hits, setHits] = useState(null);
+  const [hitNo, setHitNo] = useState(0);
+  const placeAt = (hit, where = near) => {
+    if (!hit) return;
+    // عند كلمة: حجم أصغر شوي عشان ما يغطي اللي تحته، ويبقى داخل الصفحة
+    const w = Math.min(widthPct, 0.24);
+    if (w !== widthPct) setWidthPct(w);
+    const ratio = sig?.ratio ?? 0.35;
+    const hFrac = w * hit.aspect * ratio; // طول التوقيع كنسبة من طول الصفحة
+    const gap = 0.004;
+    const inX = (x) => Math.min(1 - w / 2 - 0.02, Math.max(w / 2 + 0.02, x));
+    const inY = (y) => Math.min(1 - hFrac / 2, Math.max(hFrac / 2, y));
+    setPageNo(hit.page);
+    setResult(null);
+    if (where === "below") setPos({ x: inX((hit.x0 + hit.x1) / 2), y: inY(hit.bottom + gap + hFrac / 2) });
+    else {
+      // جنبها: بعد الكلمة في اتجاه الكتابة (العربي لليسار)
+      const cx = hit.rtl ? hit.x0 - gap * 2 - w / 2 : hit.x1 + gap * 2 + w / 2;
+      setPos({ x: inX(cx), y: inY((hit.top + hit.bottom) / 2) });
+    }
+  };
+  const search = async () => {
+    setHits(null);
+    const found = await findWordInPdf(doc, word).catch(() => []);
+    setHits(found);
+    setHitNo(0);
+    placeAt(found[0]);
+  };
   const drag = useRef(false);
 
   useEffect(() => {
@@ -168,7 +85,7 @@ export default function PdfSign() {
 
   const run = async () => {
     setError("");
-    if (!sig) return setError(mode === "photo" ? t("اختر صورة توقيعك أول.") : t("ارسم توقيعك أول."));
+    if (!sig) return setError(t("ارسم توقيعك أول."));
     setBusy(true);
     try {
       const { PDFDocument } = await loadPdfLib();
@@ -212,44 +129,7 @@ export default function PdfSign() {
           <>
             <div className="grid gap-2">
               <p className="m-0 label">{t("١. توقيعك")}</p>
-              <div role="group" aria-label={t("طريقة التوقيع")} className="flex flex-wrap gap-2">
-                <button type="button" className="chip" aria-pressed={mode === "draw"} onClick={() => { setMode("draw"); setSig(null); }}>{t("ارسمه")}</button>
-                <button type="button" className="chip" aria-pressed={mode === "photo"} onClick={() => { setMode("photo"); setSig(null); }}>{t("صوّره من ورقة")}</button>
-                {mode === "ready" && <button type="button" className="chip" aria-pressed>{t("التوقيع اللي جهّزته")}</button>}
-              </div>
-              {mode === "draw" && (
-                <>
-                  <div role="group" aria-label={t("لون الحبر")} className="flex gap-2">
-                    {INKS.map((c) => (
-                      <button key={c.id} type="button" className="chip" aria-pressed={ink === c.id} onClick={() => { setInk(c.id); setSig(null); }}>{t(c.name)}</button>
-                    ))}
-                  </div>
-                  <SignaturePad key={ink} ink={ink} onChange={(s) => { setSig(s); setResult(null); }} />
-                </>
-              )}
-              {mode === "photo" && (
-                <>
-                  {!photo.src ? (
-                    <FileDrop accept="image/*,.heic,.heif" disabled={photo.loading} onFiles={(f) => photo.load(f[0])} title={t("اختر صورة توقيعك على ورقة بيضاء")} hint={t("نشيل الخلفية داخل جهازك")} />
-                  ) : (
-                    <div className="rounded-[16px] border-2 border-ink p-3 grid place-items-center min-h-28" style={CHECKER}>
-                      {photo.out ? <img src={photo.out.url} alt={t("توقيعك بعد إزالة الخلفية")} className="block max-w-full max-h-[160px]" /> : <span className="text-ink-soft">…</span>}
-                    </div>
-                  )}
-                  <ErrorNote>{photo.error}</ErrorNote>
-                  {photo.src && (
-                    <>
-                      <SignatureControls s={photo} />
-                      <div><button type="button" className="btn btn-sm btn-paper !min-h-10" onClick={photo.reset}>{t("غيّر الصورة")}</button></div>
-                    </>
-                  )}
-                </>
-              )}
-              {mode === "ready" && sig && (
-                <div className="rounded-[16px] border-2 border-ink p-3 grid place-items-center min-h-28" style={CHECKER}>
-                  <img src={sig.url} alt={t("توقيعك")} className="block max-w-full max-h-[160px]" />
-                </div>
-              )}
+              <SignatureInput sig={sig} onChange={(v) => { setSig(v); setResult(null); }} />
             </div>
 
             <div className="grid gap-3">
@@ -259,6 +139,26 @@ export default function PdfSign() {
                 <span className="font-bold">{t("صفحة {v0} من {v1}", { v0: num(pageNo), v1: num(file.pageCount) })}</span>
                 <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={pageNo >= file.pageCount} onClick={() => setPageNo((p) => p + 1)}>{t("التالية")}</button>
               </div>
+              {doc && (
+                <div className="rounded-[16px] border-2 border-ink bg-card p-3 grid gap-2">
+                  <label htmlFor="sign-word" className="font-bold">{t("أو حطه عند كلمة في الملف")}</label>
+                  <div className="flex flex-wrap gap-2">
+                    <input id="sign-word" className="field flex-1 min-w-[140px]" dir="auto" value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder={t("مثل: التوقيع أو Signature")} />
+                    <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={!word.trim()} onClick={search}>{t("حطه عندها")}</button>
+                  </div>
+                  <div role="group" aria-label={t("مكان التوقيع من الكلمة")} className="flex flex-wrap gap-2">
+                    <button type="button" className="chip" aria-pressed={near === "below"} onClick={() => { setNear("below"); hits?.[hitNo] && placeAt(hits[hitNo], "below"); }}>{t("تحتها")}</button>
+                    <button type="button" className="chip" aria-pressed={near === "beside"} onClick={() => { setNear("beside"); hits?.[hitNo] && placeAt(hits[hitNo], "beside"); }}>{t("جنبها")}</button>
+                  </div>
+                  {hits && hits.length === 0 && <p className="m-0 text-[14px] text-[#b0354f]" role="status">{t("ما لقينا الكلمة في الملف. اكتبها مثل ما هي، أو اسحب التوقيع بإيدك (الملفات الممسوحة صور ما فيها نص).")}</p>}
+                  {hits && hits.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 text-[14px]" role="status">
+                      <span>{t("لقيناها في صفحة {v0} ({v1} من {v2}). تقدر تعدّل المكان بالسحب.", { v0: num(hits[hitNo].page), v1: num(hitNo + 1), v2: num(hits.length) })}</span>
+                      {hits.length > 1 && <button type="button" className="btn btn-sm btn-paper !min-h-9" onClick={() => { const k = (hitNo + 1) % hits.length; setHitNo(k); placeAt(hits[k]); }}>{t("المكان اللي بعده")}</button>}
+                    </div>
+                  )}
+                </div>
+              )}
               <div ref={box} className="relative mx-auto w-full max-w-[420px] rounded-[10px] border-2 border-ink bg-white overflow-hidden select-none" style={{ touchAction: "none" }}
                 onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); moveTo(e); }}
                 onPointerMove={(e) => drag.current && moveTo(e)}

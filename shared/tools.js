@@ -199,6 +199,15 @@ export const PDF_TOOLS = [
       "ارسم توقيعك بإصبعك أو الماوس وضعه على صفحة أو كل صفحات ملف PDF. بدون تسجيل وبدون رفع.",
   },
   {
+    slug: "sign-word",
+    path: "/tools/pdf/sign-word",
+    name: "توقيع ملف Word",
+    short: "حط توقيعك تحت كلمة «التوقيع» في ملف الوورد، ونزّله Word أو PDF.",
+    title: "توقيع ملف Word مجانًا (ينزل Word أو PDF)",
+    description:
+      "أضف توقيعك لملف Word: ارسمه أو صوّره من ورقة، وحطه تحت كلمة التوقيع أو جنبها أو مكانها، ونزّل الملف Word أو PDF. نسخة الوورد داخل جهازك بدون رفع.",
+  },
+  {
     slug: "protect",
     path: "/tools/pdf/protect",
     name: "قفل PDF بكلمة سر",

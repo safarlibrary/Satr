@@ -7,7 +7,7 @@ import { translate as t } from "../../lib/i18n";
 const SECTIONS = [
   { title: "تنظيم الملف", slugs: ["merge", "split", "organize", "delete", "rotate"] },
   { title: "تحويل", slugs: ["images", "to-images", "office"] },
-  { title: "تحرير", slugs: ["page-numbers", "watermark", "sign"] },
+  { title: "تحرير", slugs: ["page-numbers", "watermark", "sign", "sign-word"] },
   { title: "تصغير الحجم", slugs: ["compress"] },
   { title: "الحماية", slugs: ["protect", "unlock"] },
 ];

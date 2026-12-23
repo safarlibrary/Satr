@@ -50,7 +50,7 @@ async function suggest(files) {
   }
   if (files.length === 1 && isOffice(one)) {
     const tools = [["/tools/pdf/office", t("حوّله PDF (يرتفع للسيرفر ويُمسح فورًا)")]];
-    if (isDocx(one)) tools.push(["/tools/words", t("عدّ كلماته")]);
+    if (isDocx(one)) tools.push(["/tools/pdf/sign-word", t("وقّعه")], ["/tools/words", t("عدّ كلماته")]);
     return { label: t("ملف أوفيس"), tools };
   }
   if (files.length === 1 && isText(one)) return { label: t("ملف نص"), tools: [["/tools/words", t("عدّ كلماته")]] };

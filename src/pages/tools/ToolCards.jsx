@@ -1,9 +1,9 @@
-import { ArrowLeft, ImageDown, PenTool, Signature, WholeWord, Lock, LockOpen, Combine, FileImage, FileOutput, FileText, Hash, Images, Layers, ListOrdered, Minimize2, PenLine, RotateCw, Scissors, ScrollText, Stamp, Trash2, UserRound } from "lucide-react";
+import { ArrowLeft, FileSignature, ImageDown, PenTool, Signature, WholeWord, Lock, LockOpen, Combine, FileImage, FileOutput, FileText, Hash, Images, Layers, ListOrdered, Minimize2, PenLine, RotateCw, Scissors, ScrollText, Stamp, Trash2, UserRound } from "lucide-react";
 import { SpinFlower } from "../../components/SpinFlower";
 import { linkTo } from "../../lib/router";
 import { translate as t } from "../../lib/i18n";
 
-const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput, "to-images": FileImage, rotate: RotateCw, delete: Trash2, organize: ListOrdered, "page-numbers": Hash, watermark: Stamp, sign: PenLine, protect: Lock, unlock: LockOpen, image: ImageDown, signature: Signature, svg: PenTool, words: WholeWord };
+const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput, "to-images": FileImage, rotate: RotateCw, delete: Trash2, organize: ListOrdered, "page-numbers": Hash, watermark: Stamp, sign: PenLine, "sign-word": FileSignature, protect: Lock, unlock: LockOpen, image: ImageDown, signature: Signature, svg: PenTool, words: WholeWord };
 // لكل أداة وردتها وزاويتها (يمين/يسار، فوق/تحت) وسرعتها، عشان كل بطاقة تكون مختلفة
 const FLOWERS = {
   pdf: { name: "hibiscus", pos: "tl", seconds: 26 },
@@ -22,6 +22,7 @@ const FLOWERS = {
   "page-numbers": { name: "daisy", pos: "tl", seconds: 22 },
   watermark: { name: "hibiscus", pos: "bl", seconds: 28, reverse: true },
   sign: { name: "rose", pos: "tl", seconds: 26 },
+  "sign-word": { name: "tulip", pos: "br", seconds: 25, reverse: true },
   protect: { name: "violet", pos: "bl", seconds: 26, reverse: true },
   unlock: { name: "daisy", pos: "tl", seconds: 24 },
   image: { name: "tulip", pos: "bl", seconds: 28 },

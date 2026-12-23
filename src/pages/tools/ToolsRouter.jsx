@@ -9,6 +9,7 @@ const CvMaker = lazy(() => import("./CvMaker"));
 const ReportMaker = lazy(() => import("./ReportMaker"));
 const ImageTool = lazy(() => import("./ImageTool"));
 const SignatureTool = lazy(() => import("./SignatureTool"));
+const WordSign = lazy(() => import("./WordSign"));
 const SvgTool = lazy(() => import("./SvgTool"));
 const WordCount = lazy(() => import("./WordCount"));
 const PdfHub = lazy(() => import("./PdfHub"));
@@ -49,6 +50,7 @@ const PAGES = {
   "/tools/pdf/page-numbers": PdfNumbers,
   "/tools/pdf/watermark": PdfWatermark,
   "/tools/pdf/sign": PdfSign,
+  "/tools/pdf/sign-word": WordSign,
   "/tools/pdf/protect": PdfProtect,
   "/tools/pdf/unlock": PdfUnlock,
 };
