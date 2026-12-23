@@ -33,16 +33,25 @@ export async function api(path, options = {}) {
   // العميل المسجّل دخوله برقم جواله
   const customerToken = readCustomerToken();
   if (customerToken && !path.startsWith("/api/admin")) headers["X-Customer-Token"] = customerToken;
+  const method = options.method ?? "GET";
+  const send = () => fetch(path, { method, headers, body: options.json !== undefined ? JSON.stringify(options.json) : undefined });
+  // القراءة (GET) نعيدها لو السيرفر يعيد تشغيله بعد تحديث (ثواني) أو انقطع الاتصال لحظة.
+  // الطلبات اللي تغيّر شي (طلب، دفع) ما نعيدها عشان ما تتكرر.
+  const retries = method === "GET" ? 2 : 0;
   let response;
-  try {
-    response = await fetch(path, {
-      method: options.method ?? "GET",
-      headers,
-      body: options.json !== undefined ? JSON.stringify(options.json) : undefined,
-    });
-  } catch {
-    logRequestFailure(path, 0);
-    throw new ApiError(0, translateServer("ما قدرنا نوصل للسيرفر، تأكد من الإنترنت وجرّب مرة ثانية."));
+  for (let attempt = 0; ; attempt++) {
+    try {
+      response = await send();
+      if (attempt < retries && [502, 503, 504].includes(response.status)) throw new Error("retry");
+      break;
+    } catch (err) {
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+        continue;
+      }
+      logRequestFailure(path, 0);
+      throw new ApiError(0, translateServer("ما قدرنا نوصل للسيرفر، تأكد من الإنترنت وجرّب مرة ثانية."));
+    }
   }
   const data = await response.json().catch(() => null);
   // رد غير JSON (مثلًا استضافة بدون سيرفر) نعتبره خطأ بدل ما نمرره كبيانات
