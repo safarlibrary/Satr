@@ -69,6 +69,16 @@ export const SVG_TOOL = {
     "حوّل الشعار أو الرسمة أو التوقيع من PNG أو JPG إلى ملف SVG بمنحنيات ناعمة، تختار عدد الألوان وتشيل الخلفية. داخل جهازك بدون رفع.",
 };
 
+export const QR_TOOL = {
+  slug: "qr",
+  path: "/tools/qr",
+  name: "رابط إلى باركود",
+  short: "حط أي رابط ويطلع لك باركود QR تنزّله وتطبعه، ولك تحط شعارك في وسطه.",
+  title: "تحويل رابط إلى باركود QR مجانًا (مع شعار)",
+  description:
+    "حوّل أي رابط لباركود QR ونزّله PNG أو SVG للطباعة، ولك تضيف شعارك في الوسط. يشتغل داخل جهازك، مجاني وبدون تسجيل، والباركود ما ينتهي.",
+};
+
 export const WORDS_TOOL = {
   slug: "words",
   path: "/tools/words",
@@ -231,9 +241,9 @@ export const PDF_TOOLS = [
 export const TOOL_GROUPS = [
   { id: "pdf", title: "ملفات PDF", note: "دمج وتقسيم وضغط وتحويل الصور", tools: [PDF_HUB] },
   { id: "cv", title: "السيرة الذاتية", note: "قوالب جاهزة واقتراحات ذكية", tools: [CV_TOOL] },
-  { id: "everyday", title: "صور وكتابة", note: "ضغط الصور، SVG، التوقيع، وعدّ الكلمات", tools: [IMAGE_TOOL, SVG_TOOL, SIGNATURE_TOOL, WORDS_TOOL] },
+  { id: "everyday", title: "صور وكتابة", note: "ضغط الصور، SVG، التوقيع، عدّ الكلمات، والباركود", tools: [IMAGE_TOOL, SVG_TOOL, SIGNATURE_TOOL, WORDS_TOOL, QR_TOOL] },
   { id: "templates", title: "القوالب وتعبئة البيانات", note: "أغلفة وتقارير بتنسيق جاهز", tools: [COVER_TOOL, REPORT_TOOL] },
 ];
 
-export const ALL_TOOL_PAGES = [TOOLS_HOME, COVER_TOOL, CV_TOOL, REPORT_TOOL, IMAGE_TOOL, SVG_TOOL, SIGNATURE_TOOL, WORDS_TOOL, PDF_HUB, ...PDF_TOOLS];
+export const ALL_TOOL_PAGES = [TOOLS_HOME, COVER_TOOL, CV_TOOL, REPORT_TOOL, IMAGE_TOOL, SVG_TOOL, SIGNATURE_TOOL, WORDS_TOOL, QR_TOOL, PDF_HUB, ...PDF_TOOLS];
 export const toolMeta = (path) => ALL_TOOL_PAGES.find((t) => t.path === path) ?? null;

@@ -12,6 +12,7 @@ const SignatureTool = lazy(() => import("./SignatureTool"));
 const WordSign = lazy(() => import("./WordSign"));
 const SvgTool = lazy(() => import("./SvgTool"));
 const WordCount = lazy(() => import("./WordCount"));
+const QrTool = lazy(() => import("./QrTool"));
 const PdfHub = lazy(() => import("./PdfHub"));
 const PdfImages = lazy(() => import("./PdfImages"));
 const PdfMerge = lazy(() => import("./PdfMerge"));
@@ -37,6 +38,7 @@ const PAGES = {
   "/tools/signature": SignatureTool,
   "/tools/svg": SvgTool,
   "/tools/words": WordCount,
+  "/tools/qr": QrTool,
   "/tools/pdf": PdfHub,
   "/tools/pdf/images": PdfImages,
   "/tools/pdf/merge": PdfMerge,

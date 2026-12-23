@@ -1,9 +1,9 @@
-import { ArrowLeft, FileSignature, ImageDown, PenTool, Signature, WholeWord, Lock, LockOpen, Combine, FileImage, FileOutput, FileText, Hash, Images, Layers, ListOrdered, Minimize2, PenLine, RotateCw, Scissors, ScrollText, Stamp, Trash2, UserRound } from "lucide-react";
+import { ArrowLeft, FileSignature, ImageDown, PenTool, Signature, WholeWord, QrCode, Lock, LockOpen, Combine, FileImage, FileOutput, FileText, Hash, Images, Layers, ListOrdered, Minimize2, PenLine, RotateCw, Scissors, ScrollText, Stamp, Trash2, UserRound } from "lucide-react";
 import { SpinFlower } from "../../components/SpinFlower";
 import { linkTo } from "../../lib/router";
 import { translate as t } from "../../lib/i18n";
 
-const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput, "to-images": FileImage, rotate: RotateCw, delete: Trash2, organize: ListOrdered, "page-numbers": Hash, watermark: Stamp, sign: PenLine, "sign-word": FileSignature, protect: Lock, unlock: LockOpen, image: ImageDown, signature: Signature, svg: PenTool, words: WholeWord };
+const ICONS = { cv: UserRound, report: ScrollText, cover: FileText, pdf: Layers, images: Images, merge: Combine, split: Scissors, compress: Minimize2, office: FileOutput, "to-images": FileImage, rotate: RotateCw, delete: Trash2, organize: ListOrdered, "page-numbers": Hash, watermark: Stamp, sign: PenLine, "sign-word": FileSignature, protect: Lock, unlock: LockOpen, image: ImageDown, signature: Signature, svg: PenTool, words: WholeWord, qr: QrCode };
 // لكل أداة وردتها وزاويتها (يمين/يسار، فوق/تحت) وسرعتها، عشان كل بطاقة تكون مختلفة
 const FLOWERS = {
   pdf: { name: "hibiscus", pos: "tl", seconds: 26 },
@@ -29,6 +29,7 @@ const FLOWERS = {
   signature: { name: "rose", pos: "tl", seconds: 24, reverse: true },
   svg: { name: "hibiscus", pos: "tl", seconds: 26 },
   words: { name: "sunflower", pos: "bl", seconds: 26 },
+  qr: { name: "tulip", pos: "br", seconds: 24 },
 };
 const TINT_BY_TOOL = {
   pdf: "var(--color-mint)",
