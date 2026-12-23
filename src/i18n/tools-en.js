@@ -726,4 +726,11 @@ export const TOOLS_EN = {
   "جاري عرض الملف…": "Loading your document…",
   "ما قدرنا نعرض هذا الملف. جرّب خيار PDF.": "We couldn't display this file. Try the PDF option.",
   "اسحبه لمكانه": "Drag it into place",
+  "الكلمة": "Word",
+  "اضغط مكان التوقيع في الصفحة أول.": "Tap where the signature goes first.",
+  "داخل جهازك بدون رفع.": "Stays on your device, nothing is uploaded.",
+  "نحوّله PDF وتكمّل التوقيع.": "We convert it to PDF, then you sign.",
+  "٣. اضغط مكان التوقيع أو اسحبه": "3. Tap where it goes, or drag it",
+  "الشكل في الوورد ممكن يختلف شوي عن المعاينة.": "It may look slightly different in Word.",
+  "الملف يرتفع لسيرفرنا عشان يتحوّل، ويُمسح فورًا. لو حساس اختر «ملف Word موقّع».": "The file is uploaded to our server to convert and deleted right away. If it's sensitive, choose “Signed Word file”.",
 };

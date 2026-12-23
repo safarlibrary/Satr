@@ -140,10 +140,11 @@ export default function PdfSign() {
                 <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={pageNo >= file.pageCount} onClick={() => setPageNo((p) => p + 1)}>{t("التالية")}</button>
               </div>
               {doc && (
-                <div className="rounded-[16px] border-2 border-ink bg-card p-3 grid gap-2">
-                  <label htmlFor="sign-word" className="font-bold">{t("أو حطه عند كلمة في الملف")}</label>
+                <details className="rounded-[16px] border-2 border-ink bg-card p-3">
+                  <summary className="font-bold cursor-pointer">{t("أو حطه عند كلمة في الملف")}</summary>
+                  <div className="grid gap-2 mt-2">
                   <div className="flex flex-wrap gap-2">
-                    <input id="sign-word" className="field flex-1 min-w-[140px]" dir="auto" value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder={t("مثل: التوقيع أو Signature")} />
+                    <input id="sign-word" aria-label={t("الكلمة")} className="field flex-1 min-w-[140px]" dir="auto" value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder={t("مثل: التوقيع أو Signature")} />
                     <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={!word.trim()} onClick={search}>{t("حطه عندها")}</button>
                   </div>
                   <div role="group" aria-label={t("مكان التوقيع من الكلمة")} className="flex flex-wrap gap-2">
@@ -157,7 +158,8 @@ export default function PdfSign() {
                       {hits.length > 1 && <button type="button" className="btn btn-sm btn-paper !min-h-9" onClick={() => { const k = (hitNo + 1) % hits.length; setHitNo(k); placeAt(hits[k]); }}>{t("المكان اللي بعده")}</button>}
                     </div>
                   )}
-                </div>
+                  </div>
+                </details>
               )}
               <div ref={box} className="relative mx-auto w-full max-w-[420px] rounded-[10px] border-2 border-ink bg-white overflow-hidden select-none" style={{ touchAction: "none" }}
                 onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); moveTo(e); }}

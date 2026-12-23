@@ -13,6 +13,7 @@ import { translate as t } from "../../lib/i18n";
 const META = PDF_TOOLS.find((x) => x.slug === "sign-word");
 const MAX_BYTES = 25 * 1024 * 1024;
 const SUGGESTED = ["التوقيع", "توقيع", "Signature", "Signed"];
+const SIZES = [[3, "صغير"], [4, "وسط"], [6, "كبير"]];
 
 // توقيع ملف Word: نسخة Word تنعمل داخل الجهاز (يشوف الملف ويسحب التوقيع لمكانه)،
 // ونسخة PDF تتحوّل في السيرفر (يُمسح الملف فورًا) وبعدها يحط التوقيع بالسحب في «توقيع PDF».
@@ -23,10 +24,6 @@ export default function WordSign() {
   const [sig, setSig] = useState(null);
   const [widthCm, setWidthCm] = useState(4);
   const [pos, setPos] = useState(null);
-  const [word, setWord] = useState("التوقيع");
-  const [near, setNear] = useState("below");
-  const [hits, setHits] = useState(null);
-  const [hitNo, setHitNo] = useState(0);
   const preview = useRef(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,7 +52,6 @@ export default function WordSign() {
       const o = openDocx(new Uint8Array(await f.arrayBuffer()));
       setOpened(o);
       setPos(null);
-      setHits(null);
     } catch {
       setOutput("pdf");
       setError(t("ما قدرنا نقرأ الملف كـ Word. تقدر تحوّله PDF وتوقّعه."));
@@ -85,9 +81,6 @@ export default function WordSign() {
         const found = api.find(w);
         if (found.length) {
           clearInterval(id);
-          setWord(w);
-          setHits(found);
-          setHitNo(0);
           return api.placeAt(found[0], "below");
         }
       }
@@ -100,18 +93,11 @@ export default function WordSign() {
     return () => clearInterval(id);
   }, [sig, pos, output]);
 
-  const search = () => {
-    const found = preview.current?.find(word) ?? [];
-    setHits(found);
-    setHitNo(0);
-    if (found[0]) preview.current.placeAt(found[0], near);
-  };
-
   const signWord = () => {
     setError("");
     if (!sig) return setError(t("ارسم توقيعك أول."));
     const at = pos && preview.current?.anchor();
-    if (!at) return setError(t("حط التوقيع على الصفحة أول (اضغط مكانه في المعاينة)."));
+    if (!at) return setError(t("اضغط مكان التوقيع في الصفحة أول."));
     try {
       const bytes = signDocxAt(opened, { ...at, png: sig.bytes });
       setResult(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
@@ -166,8 +152,8 @@ export default function WordSign() {
               </div>
               <p className="m-0 text-[14px] text-ink-soft">
                 {output === "word"
-                  ? t("يبقى ملف Word تقدر تعدّل عليه. تشوف ملفك وتحط التوقيع بإيدك في أي مكان. كله داخل جهازك بدون رفع.")
-                  : t("نحوّل الملف PDF، وبعدها تسحب التوقيع لأي مكان في الصفحة أو نحطه عند كلمة.")}
+                  ? t("داخل جهازك بدون رفع.")
+                  : t("نحوّله PDF وتكمّل التوقيع.")}
               </p>
               {!opened && output === "pdf" && <p className="m-0 text-[14px] text-ink-soft">{t("نسخة Word تحتاج ملف docx. الملفات القديمة (doc) تنفع PDF بس.")}</p>}
             </fieldset>
@@ -179,39 +165,21 @@ export default function WordSign() {
 
             {output === "word" && opened && (
               <div className="grid gap-3">
-                <p className="m-0 label">{t("٣. حط التوقيع مكانه: اضغط على الصفحة أو اسحب التوقيع")}</p>
-                {!sig && <p className="m-0 text-[14px] text-ink-soft">{t("ارسم توقيعك فوق، وبعدها يطلع على الصفحة وتسحبه لمكانه.")}</p>}
-                <div className="rounded-[16px] border-2 border-ink bg-card p-3 grid gap-2">
-                  <label htmlFor="ws-word" className="font-bold">{t("أو حطه عند كلمة في الملف")}</label>
-                  <div className="flex flex-wrap gap-2">
-                    <input id="ws-word" className="field flex-1 min-w-[140px]" dir="auto" value={word} onChange={(e) => setWord(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder={t("مثل: التوقيع أو Signature")} />
-                    <button type="button" className="btn btn-sm btn-paper !min-h-10" disabled={!word.trim() || !sig} onClick={search}>{t("حطه عندها")}</button>
-                  </div>
-                  <div role="group" aria-label={t("مكان التوقيع من الكلمة")} className="flex flex-wrap gap-2">
-                    <button type="button" className="chip" aria-pressed={near === "below"} onClick={() => { setNear("below"); hits?.[hitNo] && preview.current.placeAt(hits[hitNo], "below"); }}>{t("تحتها")}</button>
-                    <button type="button" className="chip" aria-pressed={near === "beside"} onClick={() => { setNear("beside"); hits?.[hitNo] && preview.current.placeAt(hits[hitNo], "beside"); }}>{t("جنبها")}</button>
-                  </div>
-                  {hits && hits.length === 0 && <p className="m-0 text-[14px] text-[#b0354f]" role="status">{t("ما لقينا الكلمة في الملف. اكتبها مثل ما هي، أو اضغط مكان التوقيع في الصفحة.")}</p>}
-                  {hits && hits.length > 1 && (
-                    <div className="flex flex-wrap items-center gap-2 text-[14px]" role="status">
-                      <span>{t("لقيناها {v0} مرات، هذي رقم {v1}.", { v0: num(hits.length), v1: num(hitNo + 1) })}</span>
-                      <button type="button" className="btn btn-sm btn-paper !min-h-9" onClick={() => { const k = (hitNo + 1) % hits.length; setHitNo(k); preview.current.placeAt(hits[k], near); }}>{t("المكان اللي بعده")}</button>
-                    </div>
-                  )}
-                </div>
+                <p className="m-0 label">{t("٣. اضغط مكان التوقيع أو اسحبه")}</p>
                 <WordPreview opened={opened} sig={sig} widthCm={widthCm} pos={pos ?? { x: -9999, y: -9999 }} onPos={setPos} apiRef={preview} />
-                <label className="grid gap-1.5 font-bold">
-                  {t("عرض التوقيع: {v0} سم", { v0: num(widthCm) })}
-                  <input type="range" min={2} max={9} step={0.5} value={widthCm} onChange={(e) => setWidthCm(Number(e.target.value))} className="w-full accent-[var(--color-leaf)]" />
-                </label>
-                <p className="m-0 text-[13px] text-ink-soft">{t("المعاينة قريبة من شكل الوورد بس مو مطابقة ١٠٠٪ (الخطوط وتقسيم الأسطر ممكن يختلفون شوي). التوقيع ينربط بالفقرة اللي حطيته عندها، فيبقى عند نفس الكلام.")}</p>
+                <div role="group" aria-label={t("حجم التوقيع")} className="flex flex-wrap gap-2">
+                  {SIZES.map(([cm, label]) => (
+                    <button key={cm} type="button" className="chip" aria-pressed={widthCm === cm} onClick={() => setWidthCm(cm)}>{t(label)}</button>
+                  ))}
+                </div>
+                <p className="m-0 text-[13px] text-ink-soft">{t("الشكل في الوورد ممكن يختلف شوي عن المعاينة.")}</p>
               </div>
             )}
 
             {output === "pdf" && (
               <div className="grid gap-3">
                 <p className="panel !rounded-[18px] p-4 m-0 text-[15px]" role="note">
-                  <b>{t("تنبيه خصوصية:")}</b> {t("عشان يتحوّل PDF، الملف يرتفع لسيرفرنا ويُمسح فور ما يخلص التحويل، وما نحفظه ولا نقرأه. لو ملفك حساس، اختر «ملف Word موقّع» (ما يرتفع).")}
+                  <b>{t("تنبيه خصوصية:")}</b> {t("الملف يرتفع لسيرفرنا عشان يتحوّل، ويُمسح فورًا. لو حساس اختر «ملف Word موقّع».")}
                 </p>
                 {convertOk === false && <ErrorNote>{t("التحويل لـ PDF غير متاح حاليًا. اختر «ملف Word موقّع»، أو جرّب بعد شوي.")}</ErrorNote>}
               </div>
