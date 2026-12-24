@@ -115,7 +115,7 @@ const noteFail = (phone) => loginFails.set(phone, [...(loginFails.get(phone) ?? 
 
 customerRouter.post(
   "/auth/register",
-  rateLimit("register", 10, 60 * 60 * 1000),
+  rateLimit("register", 30, 60 * 60 * 1000),
   handle(async (req, res) => {
     if (!isSaudiMobile(req.body?.phone)) fail(400, "رقم الجوال مو صحيح، اكتبه مثل 0536689919");
     const phone = normalizePhone(req.body.phone);
@@ -213,7 +213,7 @@ customerRouter.post("/stock-alerts", rateLimit("alerts", 20, 60 * 60 * 1000), (r
 });
 
 // ───────── السلة (للسلات المتروكة) ─────────
-customerRouter.post("/carts", rateLimit("carts", 120, 10 * 60 * 1000), (req, res) => {
+customerRouter.post("/carts", rateLimit("carts", 300, 10 * 60 * 1000), (req, res) => {
   const id = String(req.body?.id ?? "");
   if (!/^[A-Za-z0-9_-]{10,64}$/.test(id)) fail(400, "سلة غير صحيحة");
   const items = (Array.isArray(req.body?.items) ? req.body.items : []).slice(0, 60).flatMap((line) => {

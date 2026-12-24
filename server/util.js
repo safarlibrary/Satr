@@ -50,7 +50,8 @@ let onLimited = null;
 export const setRateLimitHook = (fn) => {
   onLimited = fn;
 };
-export function rateLimit(name, max, windowMs) {
+// quiet: مسارات الإحصاءات، تجاوزها ما يُسجَّل حدث أمان (زوار كثير على نفس شبكة الجوال طبيعي)
+export function rateLimit(name, max, windowMs, { quiet = false } = {}) {
   return (req, res, next) => {
     const key = `${name}:${req.ip}`;
     const now = Date.now();
@@ -60,7 +61,7 @@ export function rateLimit(name, max, windowMs) {
       return next();
     }
     if (bucket.count >= max) {
-      onLimited?.(name, req);
+      if (!quiet) onLimited?.(name, req);
       return res.status(429).json({ error: "طلبات كثيرة، انتظر شوي وجرّب مرة ثانية." });
     }
     bucket.count += 1;

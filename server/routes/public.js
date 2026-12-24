@@ -21,10 +21,18 @@ export const publicRouter = Router();
 const MAX_UPLOAD = 7 * 1024 * 1024;
 const STAGES = ["kg", "primary", "middle", "high"];
 
+// كاش ٣ ثواني: كل زائر يطلب الكتالوج، ووقت الزحمة (إعلان) نوفّر على السيرفر.
+// المخزون ممكن يتأخر ٣ ثواني بالعرض، والطلب نفسه يتحقق من المخزون بالسيرفر.
+let catalogCache = { at: 0, body: "" };
 publicRouter.get("/catalog", (req, res) => {
+  if (Date.now() - catalogCache.at > 3000) catalogCache = { at: Date.now(), body: JSON.stringify(catalogPayload()) };
+  res.type("json").send(catalogCache.body);
+});
+
+function catalogPayload() {
   const settings = getSettings();
   const config = publicConfig();
-  res.json({
+  return {
     categories,
     products: listProducts().map(publicProduct),
     ratings: ratingSummary(),
@@ -36,8 +44,8 @@ publicRouter.get("/catalog", (req, res) => {
     shipping: { fee: Number(settings.shippingFee), freeMin: Number(settings.freeShippingMin) },
     store: publicStoreInfo(),
     vatRate: Number(settings.vatRate) || 0,
-  });
-});
+  };
+}
 
 publicRouter.get("/products/:id", (req, res) => {
   const product = getProduct(req.params.id);
@@ -65,7 +73,7 @@ function validCustomer(c) {
 
 publicRouter.post(
   "/orders",
-  rateLimit("orders", 20, 10 * 60 * 1000),
+  rateLimit("orders", 40, 10 * 60 * 1000),
   handle(async (req, res) => {
     const body = req.body ?? {};
     if (!Array.isArray(body.items) || !body.items.length) fail(400, "السلة فاضية");
@@ -245,13 +253,13 @@ publicRouter.get("/carriers", (req, res) => res.json(carriers().map((c) => c.nam
 
 // عدّاد الزوار الداخلي (يظهر في لوحة التحكم ← الزوار). ما يحفظ IP، ويتجاهل البوتات.
 // نقرات الزوار والإضافة للسلة (لوحة التحكم ← سلوك العملاء)
-publicRouter.post("/events", rateLimit("events", 60, 60_000), (req, res) => {
+publicRouter.post("/events", rateLimit("events", 300, 60_000, { quiet: true }), (req, res) => {
   const ua = req.get("user-agent") ?? "";
   if (!isBot(ua)) for (const p of recordEvents({ vid: req.body?.vid, events: req.body?.events, ua })) customerProblem(p);
   res.status(204).end();
 });
 
-publicRouter.post("/track", rateLimit("visit", 120, 60_000), (req, res) => {
+publicRouter.post("/track", rateLimit("visit", 300, 60_000, { quiet: true }), (req, res) => {
   const ua = req.get("user-agent") ?? "";
   if (!isBot(ua)) {
     const b = req.body ?? {};
