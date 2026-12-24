@@ -16,6 +16,7 @@ import { aiRouter } from "./routes/ai.js";
 import { convertRouter } from "./routes/convert.js";
 import { payRouter } from "./routes/pay.js";
 import { trafficCounter } from "./usage.js";
+import { startUnpaidExpiry } from "./expire.js";
 import { getOrderByInvoiceToken, getSettings } from "./db.js";
 import { invoicePage } from "./messages.js";
 import { L, orderLang } from "./i18n.js";
@@ -399,6 +400,8 @@ app.use((error, req, res, next) => {
   // أخطاءنا المقصودة (HttpError) رسالتها واضحة للعميل، والباقي نخفي تفاصيله
   res.status(status).json({ error: error instanceof HttpError || status < 500 ? error.message : "صار خطأ في السيرفر، جرّب مرة ثانية." });
 });
+
+startUnpaidExpiry();
 
 app.listen(ENV.port, () => {
   console.log(`سفر شغّال على http://localhost:${ENV.port}`);

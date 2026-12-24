@@ -9,12 +9,13 @@ import { safeEqual } from "../util.js";
 import { getPayRequestByCode, getPayRequestByRef } from "../payrequests.js";
 import { verifyPayRequest } from "./pay.js";
 import { handle } from "./helpers.js";
+import { reviveIfAutoCancelled } from "../expire.js";
 
 export const paymentsRouter = Router();
 
 function markPaid(order) {
   if (order.paymentStatus === "paid") return;
-  const updated = updateOrder(order.id, { paymentStatus: "paid" });
+  const updated = updateOrder(reviveIfAutoCancelled(order).id, { paymentStatus: "paid" });
   orderPaid(updated);
 }
 
