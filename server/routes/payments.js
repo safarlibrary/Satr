@@ -90,8 +90,10 @@ paymentsRouter.get("/tuwaiqpay/pay-return", (req, res) => {
   res.redirect(`/#/pay/${encodeURIComponent(request?.code ?? "")}`);
 });
 
-// الفاتورة «PAID» هي المرجع. حالة العملية تختلف حسب طريقة الدفع (بطاقة، محفظة طويق باي...)، فنرفض فقط الحالات الفاشلة الصريحة
+// حالة الفاتورة (PAID أو APPROVED...) هي المرجع. حالة العملية تختلف حسب طريقة الدفع (بطاقة، محفظة طويق باي...)، فنرفض فقط الحالات الفاشلة الصريحة
 const TUWAIQ_FAILED = new Set(["FAILED", "DECLINED", "REJECTED", "CANCELLED", "CANCELED", "VOIDED", "VOID", "REFUNDED", "REVERSED", "EXPIRED"]);
+// حالات الفاتورة اللي تعني إن الدفع انقبل. طويق باي ترسل APPROVED (مع PENDING_SETTLEMENT للعملية) للدفع الناجح بالبطاقة
+const TUWAIQ_PAID = new Set(["PAID", "APPROVED", "SUCCESS", "SUCCEEDED", "SUCCESSFUL", "COMPLETED", "CAPTURED", "SETTLED"]);
 const sameAmount = (a, b) => Math.round(Number(a) * 100) === Math.round(Number(b) * 100);
 
 // Webhook طويق باي: يوصل لما تندفع فاتورة. نتحقق من السر في الهيدر، ونطابق المعرّفين والمبلغ مع الطلب، ونتعامل معه مرة وحدة
@@ -111,7 +113,7 @@ paymentsRouter.post(
       addLog("tuwaiqpay", "webhook", false, "إشعار بصيغة غير مفهومة");
       return res.status(400).json({ error: "bad payload" });
     }
-    if (String(bill.status).toUpperCase() !== "PAID" || TUWAIQ_FAILED.has(String(details.transactionStatus ?? "").toUpperCase())) {
+    if (!TUWAIQ_PAID.has(String(bill.status).toUpperCase()) || TUWAIQ_FAILED.has(String(details.transactionStatus ?? "").toUpperCase())) {
       addLog("tuwaiqpay", "webhook", true, `تجاهلنا إشعار حالته ${bill.status}/${details.transactionStatus}`);
       return res.json({ ok: true });
     }
