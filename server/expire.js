@@ -12,6 +12,8 @@ export function expireUnpaidOrders(now = Date.now()) {
       o.paymentMethod !== "cod" &&
       o.paymentStatus === "awaiting_payment" &&
       !o.stockReleased &&
+      // طويق باي ما ترجّع العميل للموقع إلا بعد دفع ناجح، فلو رجع ما نلغي حتى لو تأخر إشعار التأكيد
+      !o.paymentReturned &&
       now - new Date(o.createdAt).getTime() > UNPAID_TTL_MS,
   );
   for (const order of expired) {
