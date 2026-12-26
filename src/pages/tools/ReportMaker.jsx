@@ -237,6 +237,7 @@ export default function ReportMaker() {
             </section>
             <p className="m-0 text-[14px] text-ink-soft">
               {t("نحفظ ما كتبته في متصفحك فقط.")}{" "}
+              {hasText && (
               <button
                 type="button"
                 className="bg-transparent border-0 p-0 text-leaf font-bold underline"
@@ -250,6 +251,7 @@ export default function ReportMaker() {
               >
                 {t("امسح النص")}
               </button>
+              )}
             </p>
           </div>
 
