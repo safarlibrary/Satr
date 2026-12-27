@@ -238,6 +238,7 @@ export const PRODUCT_EN = {
   "id-holder-prima": {"name": "Prima ID Card Holder with Lanyard", "description": "A black horizontal card holder with a clear window and a black lanyard.", "details": ["Card size 85 × 54 mm", "Horizontal", "With lanyard"]},
   "id-holder-prima-6": {"name": "Prima ID Card Holder with Lanyard, 6 Pack", "description": "A pack of 6 black horizontal card holders, each with a lanyard.", "details": ["6 pieces", "Card size 85 × 54 mm", "With lanyard"]},
   "eraser-roco": {"name": "Roco Eraser", "description": "A white eraser that cleanly removes pencil on paper and tracing paper, PVC free.", "details": ["PVC free", "For paper and tracing paper", "Price per piece"]},
+  "eraser-roco-20": {"name": "Roco Eraser, Box of 20", "description": "A box of 20 white Roco erasers, PVC free, for paper and tracing paper.", "details": ["20 pieces", "PVC free", "For paper and tracing paper"]},
 };
 
 // أسماء الألوان
