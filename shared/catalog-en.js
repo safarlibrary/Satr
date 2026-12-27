@@ -226,6 +226,12 @@ export const PRODUCT_EN = {
   "scissors-zoro": {"name": "Zoro Scissors", "description": "School scissors with a coloured handle.", "details": ["For school", "Price per piece"]},
   "lunchbox-be-wise": {"name": "4-Compartment Lunch Box (Pink)", "description": "A four-compartment lunch box in a cute pink design.", "details": ["4 compartments", "Lunch box"]},
   "lunchbox-hello-friends": {"name": "Lunch Box (Cream)", "description": "A two-compartment lunch box in cream with cute stickers.", "details": ["2 compartments", "Lunch box"]},
+  "pencil-case-wxyz": {"name": "Zoro WXYZ Letters Pencil Case", "description": "A soft pencil case with a velvety feel and a zip, printed with playful patterned WXYZ letters.", "details": ["Soft fabric", "Top zip", "6 colours"]},
+  "sticky-cats-bookmark": {"name": "Cat Sticky Bookmarks", "description": "Four cat-shaped sticky bookmarks you can write on and use to mark your pages.", "details": ["4 designs", "80 sheets", "70 × 18 mm"]},
+  "sticky-strips-zoro": {"name": "Zoro Sticky Note Strips", "description": "Long sticky strips in pastel colours for marking lines and pages.", "details": ["160 sheets", "4 pastel colours", "Long strips"]},
+  "clips-bookmark": {"name": "Character Paper Clips", "description": "4 paper clips with cute characters to mark a page or hold your papers together.", "details": ["4 clips", "2 designs"]},
+  "crystal-stickers-zoro": {"name": "Zoro Crystal Stickers", "description": "A sheet of round and heart crystal stickers to decorate notebooks, phones and mugs.", "details": ["Circles and hearts", "Self-adhesive"]},
+  "punch-prima": {"name": "Prima Two-Hole Punch", "description": "A metal two-hole punch for up to 40 sheets at once.", "details": ["Up to 40 sheets", "Two 6 mm holes", "Metal"]},
 };
 
 // أسماء الألوان
@@ -234,5 +240,5 @@ export const COLOR_EN = {
   بيج: "Beige", خردلي: "Mustard", بنفسجي: "Purple", أزرق: "Blue", كحلي: "Navy", فوشي: "Fuchsia", "وردي غامق": "Dark pink", أحمر: "Red",
   برتقالي: "Orange", "برتقالي فاتح": "Light orange", ليموني: "Lime", "أخضر غامق": "Dark green", نعناعي: "Mint", تركوازي: "Turquoise",
   "أزرق سماوي": "Sky blue", "أزرق ملكي": "Royal blue", أرجواني: "Magenta", ليلكي: "Lilac", "بنفسجي فاتح": "Light purple", بني: "Brown",
-  "بني غامق": "Dark brown", "أخضر وبنفسجي": "Green & purple", أزرق: "Blue",
+  "بني غامق": "Dark brown", "أخضر وبنفسجي": "Green & purple", أزرق: "Blue", خوخي: "Peach", لافندر: "Lavender", دببة: "Bears", قطط: "Cats",
 };

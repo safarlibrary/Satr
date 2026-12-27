@@ -57,4 +57,10 @@ export const SEED_COSTS = {
   "scissors-zoro": 1.5,
   "lunchbox-be-wise": 15,
   "lunchbox-hello-friends": 12,
+  "pencil-case-wxyz": 6.9,
+  "sticky-cats-bookmark": 2.01,
+  "sticky-strips-zoro": 2.3,
+  "clips-bookmark": 2.3,
+  "crystal-stickers-zoro": 1.73,
+  "punch-prima": 16.68,
 };
