@@ -452,7 +452,7 @@ Image 4: sky blue body with a sky blue zipper and pull.
 ```
 
 
-## ١٨) مقلمة زورو بالحروف (٣ تصاميم)
+## ١٨) مقلمة زورو بحروف WXYZ (٣ ألوان)
 
 أرفق صورة المقالم الثلاث (الحروف) وصورة مقلمة WXYZ لوحدها.
 
@@ -470,12 +470,12 @@ LAYOUT RULES (apply to every image):
 
 Background for all images: soft lilac #E7DBF8.
 
-PRODUCT: Zoro rectangular pencil case in soft brushed suede-like fabric with a printed pattern of four big playful chunky capital letters along the front, each letter in its own colour and filled with a small pattern or tiny cute character, copied exactly from the reference. A zipper along the top with a fabric pull. Shown closed, lying flat, front face to the camera, slightly from above, the letters reading left to right in the correct order and orientation.
+PRODUCT: Zoro rectangular pencil case in soft brushed suede-like fabric with a printed pattern of four big playful chunky capital letters "WXYZ" along the front, each letter in its own colour and filled with a small pattern, copied exactly from the reference. A zipper along the top with a fabric pull. Shown closed, lying flat, front face to the camera, slightly from above, the letters reading left to right in the correct order and orientation.
 
-IMAGES TO GENERATE (one separate image each, in this order):
-Image 1: peach-beige case with the letters "WXYZ": W brick red with black triangles, X dark navy, Y olive with black dots, Z blue with black blotches.
-Image 2: lilac-blue case with the letters "OPQR" copied exactly from the reference: O blue with a small cute face, P mustard yellow, Q beige like a cookie with black dots, R black with a white cat face.
-Image 3: pink case with the letters "ABCD" copied exactly from the reference: D orange-red with a white bone, C black, B navy with white dots, A navy with a small white ghost.
+IMAGES TO GENERATE (one separate image each, in this order). All three cases carry the same four letters "WXYZ" in the same style: W brick red with black triangles, X dark navy, Y olive with black dots, Z blue with black blotches, copied exactly from the WXYZ reference. Only the case colour changes:
+Image 1: peach-beige case with the letters "WXYZ".
+Image 2: lilac-blue case with the letters "WXYZ".
+Image 3: pink case with the letters "WXYZ".
 ```
 
 
