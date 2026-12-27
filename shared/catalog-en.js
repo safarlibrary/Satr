@@ -240,5 +240,5 @@ export const COLOR_EN = {
   بيج: "Beige", خردلي: "Mustard", بنفسجي: "Purple", أزرق: "Blue", كحلي: "Navy", فوشي: "Fuchsia", "وردي غامق": "Dark pink", أحمر: "Red",
   برتقالي: "Orange", "برتقالي فاتح": "Light orange", ليموني: "Lime", "أخضر غامق": "Dark green", نعناعي: "Mint", تركوازي: "Turquoise",
   "أزرق سماوي": "Sky blue", "أزرق ملكي": "Royal blue", أرجواني: "Magenta", ليلكي: "Lilac", "بنفسجي فاتح": "Light purple", بني: "Brown",
-  "بني غامق": "Dark brown", "أخضر وبنفسجي": "Green & purple", أزرق: "Blue", خوخي: "Peach", لافندر: "Lavender", دببة: "Bears", قطط: "Cats",
+  "بني غامق": "Dark brown", "أخضر وبنفسجي": "Green & purple", أزرق: "Blue", دببة: "Bears", قطط: "Cats",
 };
