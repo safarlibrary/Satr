@@ -423,6 +423,144 @@ Image 2: A neat pack of ten identical notebooks of the same design, stacked flat
 ```
 
 
+
+## ١٧) مقلمة زورو بسحّاب كبير (٤ ألوان)
+
+أرفق صورة المقالم الأربع (اللي فيها السحّابات الملونة).
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 4 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photos are the source of truth: copy each product's exact shape, proportions, colours, printed patterns, text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words. Remove the plastic wrap: show the product itself, clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: warm cream #F4EBDD.
+
+PRODUCT: Zoro rectangular box pencil case in smooth matte faux leather with a stitched piped edge, and one oversized chunky plastic zipper with big square teeth running the full length of the top, with a matching chunky plastic pull at the left end. A small white Zoro sewn label may stay as in the reference. Shown closed, lying on its side, three-quarter view from slightly above so the top zipper and the front face are both visible.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: blush pink body with a mustard yellow zipper and pull.
+Image 2: pale pink body with a hot pink zipper and pull.
+Image 3: lilac-gray body with a peach-pink zipper and pull.
+Image 4: sky blue body with a sky blue zipper and pull.
+```
+
+
+## ١٨) مقلمة زورو بالحروف (٣ تصاميم)
+
+أرفق صورة المقالم الثلاث (الحروف) وصورة مقلمة WXYZ لوحدها.
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 3 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photos are the source of truth: copy each product's exact shape, proportions, colours, printed patterns, text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words. Remove the plastic wrap: show the product itself, clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: soft lilac #E7DBF8.
+
+PRODUCT: Zoro rectangular pencil case in soft brushed suede-like fabric with a printed pattern of four big playful chunky capital letters along the front, each letter in its own colour and filled with a small pattern or tiny cute character, copied exactly from the reference. A zipper along the top with a fabric pull. Shown closed, lying flat, front face to the camera, slightly from above, the letters reading left to right in the correct order and orientation.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: peach-beige case with the letters "WXYZ": W brick red with black triangles, X dark navy, Y olive with black dots, Z blue with black blotches.
+Image 2: lilac-blue case with its four letters and characters copied exactly from the reference (the round cookie letter with black dots and the black letter with a cat face).
+Image 3: pink case with the letters "ABCD" copied exactly from the reference: D orange-red with a white bone, C black, B navy with white dots, A navy with a small white ghost.
+```
+
+
+## ١٩) ملاحظات لاصقة وأقلام وكرستال
+
+أرفق بالترتيب: القطط، شرائط زورو، علبة الأقلام مفتوحة وصورة غلافها، اللواصق الكرستال.
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 4 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photos are the source of truth: copy each product's exact shape, proportions, colours, printed patterns, text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words. Remove the plastic wrap: show the product itself, clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: pale aqua #CDF5F2.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: "9695" cat sticky note set on its cream striped backing card: four tall cat-shaped note pads standing side by side (ginger cat, white cat, calico cat, black-and-white cat), each with a blank label window on its body, exactly as in the reference. Card standing upright, straight-on. Size label "70 × 18 mm".
+Image 2: Zoro transparent sticky note strips on their lavender arched backing card: eight thin long strips in pink, blue, yellow, mint, repeated, with the Zoro logo, the "160 sheets" badge and the Arabic and English title copied exactly from the reference. Card standing upright, straight-on.
+Image 3: Zoro 24-colour dual tip glitter markers: the clear plastic carry case with a handle, open, the markers standing in two rows with black barrels printed with holographic silver stars and coloured glitter caps, three-quarter view from slightly above. Copy the colours from the reference.
+Image 4: Zoro crystal stickers sheet on its card: rows of clear iridescent round gems and heart gems, with the Zoro logo and the Arabic and English title at the top exactly as in the reference. Card standing upright, straight-on.
+```
+
+
+## ٢٠) أدوات مكتبية: خرامة ودبابيس ومحايات وحامل بطاقة
+
+أرفق بالترتيب: علبة الخرامة، علبة الدبابيس، علبتين المحاية، حامل البطاقة.
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 5 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photos are the source of truth: copy each product's exact shape, proportions, colours, printed patterns, text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words. Remove the plastic wrap: show the product itself, clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: mint #C9F0E6.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: Prima PR-5532 two-hole punch, the punch itself out of the box: blue-gray steel handle, dark gray base, a small paper guide at the front, three-quarter view. Size label "40 ورقة".
+Image 2: Prima 26/6 staples, one small box of 1000 staples in yellow and white print, with one strip of silver staples lying in front of it, three-quarter view from slightly above. Copy the box print from the reference. Size label "26/6".
+Image 3: one ROCO white rectangular eraser with its dark green and lime green paper sleeve slid halfway, three-quarter view from slightly above, copy the sleeve print from the reference.
+Image 4: a ROCO box of 20 erasers, closed, copy the green and white box print from the reference, three-quarter view. Size label "x20".
+Image 5: Prima horizontal ID card holder in black plastic with a clear window, attached to a black lanyard ribbon with a white plastic clip, the lanyard laid in a neat loop above the holder, flat lay from above. Size label "85 × 54 mm".
+```
+
+
+## ٢١) دفاتر fashion Notes الصغيرة (٣ تصاميم)
+
+أرفق صور الدفاتر الثلاثة (الوجه والجنب).
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 3 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photos are the source of truth: copy each product's exact shape, proportions, colours, printed patterns, text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words. Remove the plastic wrap: show the product itself, clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: blush pink #F9E1E6.
+
+PRODUCT: small hardcover pocket notebook with rounded corners and an elastic closure band running vertically near the right edge, a small "fashion Notes" ribbon label at the top left, the page edges printed with a pattern matching the cover. Shown standing upright, front cover facing the camera, very slightly turned to show the printed page edges on the right.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: pastel gingham cover (lilac, mint, peach, aqua squares on white) with a scattered gold foil star, light blue elastic, pink "fashion Notes" label.
+Image 2: white cover with flat flowers and leaves in blue, teal, pink and mustard, a gold foil "HAPPY" in a thin gold frame, mustard elastic, blue "fashion Notes" label.
+Image 3: coral pink cover with white daisies exactly as in the reference, matching coral elastic, page edges coral with white daisies.
+```
+
+
 ## ملاحظات
 - قلم الـ١٠ ألوان بالشخصيات ما له برومبت: شخصياته علامات تجارية وChatGPT بيغيّرها أو يرفض، وصورتك الحالية مناسبة.
 - لما تخلص أرسل الصور كلها، وأنا أحطها في أماكنها.
+- مشبك الورق بالشخصيات (Book Mark) ما له برومبت: القطط فيها شبه بشخصية معروفة، وChatGPT بيغيّرها أو يرفض. صوّره صورة حقيقية على خلفية سادة.
+- المحايتين RQ-28825 وRQ-28826 غالبًا الفرق بالمقاس. لو عرفت المقاس قلي وأضيفه.
