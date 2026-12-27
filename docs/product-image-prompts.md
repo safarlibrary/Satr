@@ -559,8 +559,33 @@ Image 3: coral pink cover with white daisies exactly as in the reference, matchi
 ```
 
 
+## ٢٢) مشبك ورق بالشخصيات (Book Mark)
+
+أرفق صورة الكرتين.
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 3 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. This is a real retail product I sell: the attached reference photo is the source of truth. Copy the backing card and every clip charm exactly as they are in the photo, same characters, poses, colours and outlines, and keep their positions on the card. Do not add, remove, redraw or restyle any character, and do not invent text. Remove the plastic wrap: show the product itself, clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour (given below), no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+Background for all images: butter yellow #F8EDB9.
+
+PRODUCT: "BOOK MARK" paper clip set: a backing card with a lime-green top band printed with "BOOK MARK" in black serif capitals, a hang hole, small doodled clouds and stars, and a purple lower panel. Four white coated paper clips are slotted into the card, each topped with a soft rubber cartoon charm with a dark outline.
+
+IMAGES TO GENERATE (one separate image each, in this order):
+Image 1: the card with the four brown bear charms (left card in the reference), card standing upright, straight-on.
+Image 2: the card with the four cat charms with unicorn details (right card in the reference), card standing upright, straight-on.
+Image 3: both cards side by side, slightly overlapping, standing upright, straight-on. Size label "4 مشابك".
+```
+
 ## ملاحظات
 - قلم الـ١٠ ألوان بالشخصيات ما له برومبت: شخصياته علامات تجارية وChatGPT بيغيّرها أو يرفض، وصورتك الحالية مناسبة.
 - لما تخلص أرسل الصور كلها، وأنا أحطها في أماكنها.
-- مشبك الورق بالشخصيات (Book Mark) ما له برومبت: القطط فيها شبه بشخصية معروفة، وChatGPT بيغيّرها أو يرفض. صوّره صورة حقيقية على خلفية سادة.
 - المحايتين RQ-28825 وRQ-28826 غالبًا الفرق بالمقاس. لو عرفت المقاس قلي وأضيفه.
