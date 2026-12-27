@@ -457,7 +457,7 @@ Image 4: sky blue body with a sky blue zipper and pull.
 أرفق صورة المقالم الثلاث (الحروف) وصورة مقلمة WXYZ لوحدها.
 
 ```
-You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 3 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. The attached reference photos are the source of truth: copy each product's exact shape, proportions, colours, printed patterns, text and logos, and keep the design identical to the description. Do not add, remove or move any part, label, logo or text. If some printed text is too small to read in the reference, keep it as tiny unreadable print in the same place, do not invent words. Remove the plastic wrap: show the product itself, clean and new.
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 3 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. This is a real retail product I sell: the attached reference photos are the source of truth. Copy every printed letter exactly as it is in the photos: same letters, same order, same shapes, colours, inner patterns and tiny characters. Do not add, remove, redraw, restyle or swap any letter or character, and do not invent text. Remove the plastic wrap: show the product itself, clean and new.
 
 LAYOUT RULES (apply to every image):
 - Square 1:1 image, 1024x1024.
@@ -474,7 +474,7 @@ PRODUCT: Zoro rectangular pencil case in soft brushed suede-like fabric with a p
 
 IMAGES TO GENERATE (one separate image each, in this order):
 Image 1: peach-beige case with the letters "WXYZ": W brick red with black triangles, X dark navy, Y olive with black dots, Z blue with black blotches.
-Image 2: lilac-blue case with its four letters and characters copied exactly from the reference (the round cookie letter with black dots and the black letter with a cat face).
+Image 2: lilac-blue case with the letters "OPQR" copied exactly from the reference: O blue with a small cute face, P mustard yellow, Q beige like a cookie with black dots, R black with a white cat face.
 Image 3: pink case with the letters "ABCD" copied exactly from the reference: D orange-red with a white bone, C black, B navy with white dots, A navy with a small white ghost.
 ```
 
