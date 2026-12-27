@@ -234,13 +234,17 @@ export function ProductPage({ id: c }) {
               </div>
             </fieldset>
           )}
-          <ul className="mt-4 mb-0 p-0 list-none flex flex-wrap gap-2">
-            {E.details.map((w) => (
-              <li key={w} className="chip !min-h-9 !text-[14px] !shadow-none">
-                {w}
-              </li>
-            ))}
-          </ul>
+          {/* أوصاف المنتج: صندوق منقّط بعنوان، مو بشكل زر عشان ما ينحسب خيار */}
+          {E.details.length > 0 && (
+            <div className="mt-6 rounded-[16px] border-2 border-dashed border-ink/35 px-4 py-2.5">
+              <p className="m-0 text-[14px] font-bold">{t("وش فيه؟")}</p>
+              <ul className="m-0 ps-5 text-[15px] leading-[1.9] text-ink-soft list-disc">
+                {E.details.map((w) => (
+                  <li key={w}>{w}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {E.category === "pens" && (
             <div className="mt-6">
               <label className="label" htmlFor="p-note">

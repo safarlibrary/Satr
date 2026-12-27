@@ -180,6 +180,7 @@ export const EN = {
   "اختر لون واحد على الأقل": "Pick at least one colour",
   "اختر اللون أولاً": "Pick a colour first",
   "أضف للسلة": "Add to cart",
+  "وش فيه؟": "What's included",
   "الرياض: توصيل خلال ٢٤ ساعة (٤٨ كحد أقصى) واستلام عند الباب": "Riyadh: delivery within 24 hours (48 at most), at your door",
   "، ومجاني فوق {v0} ر.س.": ", free over {v0} SAR.",
   "، ومجاني لكل الطلبات.": ", free on all orders.",
