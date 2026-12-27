@@ -232,6 +232,8 @@ export const PRODUCT_EN = {
   "clips-bookmark": {"name": "Character Paper Clips", "description": "4 paper clips with cute characters to mark a page or hold your papers together.", "details": ["4 clips", "2 designs"]},
   "crystal-stickers-zoro": {"name": "Zoro Crystal Stickers", "description": "A sheet of round and heart crystal stickers to decorate notebooks, phones and mugs.", "details": ["Circles and hearts", "Self-adhesive"]},
   "punch-prima": {"name": "Prima Two-Hole Punch", "description": "A metal two-hole punch for up to 40 sheets at once.", "details": ["Up to 40 sheets", "Two 6 mm holes", "Metal"]},
+  "staples-prima": {"name": "Prima Staples 26/6", "description": "A pack of 1000 staples, size 26/6, for standard staplers.", "details": ["1000 staples", "Size 26/6", "Up to 25 sheets"]},
+  "staples-prima-box": {"name": "Prima Staples 26/6, Box", "description": "A box of 20 packs of 26/6 staples, 1000 staples each.", "details": ["20 packs", "20,000 staples", "Size 26/6"]},
 };
 
 // أسماء الألوان

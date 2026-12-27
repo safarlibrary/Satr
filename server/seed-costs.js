@@ -63,4 +63,6 @@ export const SEED_COSTS = {
   "clips-bookmark": 2.3,
   "crystal-stickers-zoro": 1.73,
   "punch-prima": 16.68,
+  "staples-prima": 0.52,
+  "staples-prima-box": 10.35,
 };
