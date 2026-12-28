@@ -179,7 +179,7 @@ export default function WordSign() {
             {output === "pdf" && (
               <div className="grid gap-3">
                 <p className="panel !rounded-[18px] p-4 m-0 text-[15px]" role="note">
-                  <b>{t("تنبيه خصوصية:")}</b> {t("الملف يرتفع لسيرفرنا عشان يتحوّل، ويُمسح فورًا. لو حساس اختر «ملف Word موقّع».")}
+                  {t("ملفك يوصل سيرفرنا بس عشان يتحوّل، وينحذف أول ما يجهز. وخيار «ملف Word موقّع» يشتغل كله في جهازك.")}
                 </p>
                 {convertOk === false && <ErrorNote>{t("التحويل لـ PDF غير متاح حاليًا. اختر «ملف Word موقّع»، أو جرّب بعد شوي.")}</ErrorNote>}
               </div>

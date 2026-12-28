@@ -140,10 +140,10 @@ export const PDF_TOOLS = [
     slug: "office",
     path: "/tools/pdf/office",
     name: "Word وPowerPoint إلى PDF",
-    short: "حوّل ملف Word أو PowerPoint أو Excel إلى PDF. هذي الأداة الوحيدة اللي ترفع الملف لسيرفرنا وتمسحه بعد التحويل.",
+    short: "حوّل ملف Word أو PowerPoint أو Excel إلى PDF مع دعم العربي، وملفك ينحذف أول ما يتحوّل.",
     title: "تحويل Word وPowerPoint وExcel إلى PDF مجانًا",
     description:
-      "حوّل ملفات Word وPowerPoint وExcel إلى PDF مجانًا مع دعم العربي. الملف يُرفع للتحويل ويُمسح فورًا بعد ما يخلص. بدون تسجيل.",
+      "حوّل ملفات Word وPowerPoint وExcel إلى PDF مجانًا مع دعم العربي. وملفك ينحذف أول ما يتحوّل. بدون تسجيل.",
   },
   {
     slug: "to-images",

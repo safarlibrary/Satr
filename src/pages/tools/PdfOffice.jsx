@@ -60,9 +60,6 @@ export default function PdfOffice() {
   return (
     <ToolShell meta={META} parent={PDF_HUB} privacy="upload">
       <div className="grid gap-5">
-        <p className="panel !rounded-[18px] p-4 m-0 text-[15px]" role="note">
-          <b>{t("تنبيه خصوصية:")}</b> {t("هذي الأداة الوحيدة اللي ترفع ملفك لسيرفرنا عشان يتحوّل. يُمسح فور ما يخلص التحويل، وما نحفظه ولا نقرأه. لو ملفك حساس، استخدم برنامج في جهازك.")}
-        </p>
         {available === false && <ErrorNote>{t("أداة التحويل غير متاحة حاليًا. جرّب بعد شوي، أو تواصل معنا ونحوّل لك الملف.")}</ErrorNote>}
         {available !== false && (
           <>

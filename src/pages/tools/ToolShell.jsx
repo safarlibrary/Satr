@@ -11,7 +11,7 @@ export function PrivacyPill({ ai = false, upload = false }) {
   return (
     <span className="tag !bg-mint inline-flex items-center gap-1.5">
       <ShieldCheck size={16} aria-hidden="true" />
-      {upload ? t("الملف يُرفع للتحويل ويُمسح فورًا") : ai ? t("كتابتك تبقى في جهازك، إلا لما تطلب اقتراحات ذكية") : t("ملفاتك ما تطلع من جهازك")}
+      {upload ? t("ملفك ينحذف أول ما يتحوّل") : ai ? t("كتابتك تبقى في جهازك، إلا لما تطلب اقتراحات ذكية") : t("ملفاتك ما تطلع من جهازك")}
     </span>
   );
 }
