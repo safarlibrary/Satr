@@ -25,6 +25,7 @@ import { ALL_TOOL_PAGES, toolMeta } from "../shared/tools.js";
 import { SEO_EN, HOME_SEO, INFO_SEO, PRINT_SEO, SHOP_SEO, SITE_ALT_NAMES, SITE_NAME, categoryPath, categorySeo, productPath, productSeo } from "../shared/seo.js";
 import { categories, getProduct, listProducts, sellPrice } from "./db.js";
 import { CATEGORY_EN, COLOR_EN, PRODUCT_EN } from "../shared/catalog-en.js";
+import { oneCardPerGroup } from "../shared/variants.js";
 import { EN } from "../src/i18n/en.js";
 
 // نسخة إنجليزية من الصفحات المفهرسة تحت /en (الواجهة تقرأ اللغة من الرابط)
@@ -300,7 +301,7 @@ function shopMeta(req, categoryId, lang = "ar") {
         "@context": "https://schema.org",
         "@type": "ItemList",
         name: category.name,
-        itemListElement: products.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${baseUrl(req)}${langPath(productPath(p.id), lang)}`, name: p.name })),
+        itemListElement: oneCardPerGroup(products).map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${baseUrl(req)}${langPath(productPath(p.id), lang)}`, name: p.name })),
       },
     ],
   };

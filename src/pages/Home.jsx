@@ -1,3 +1,4 @@
+import { oneCardPerGroup } from "../../shared/variants.js";
 import { getLang, loc } from "../lib/i18n";
 import { useSeo } from "../lib/seo";
 import { HOME_SEO, SEO_EN } from "../../shared/seo";
@@ -193,7 +194,7 @@ function Categories() {
 function NewArrivals() {
   const { products: c } = useStore();
   // الترتيب من لوحة التحكم هو اللي يحدد أول ٤ منتجات
-  const r = c.slice(0, 4);
+  const r = oneCardPerGroup(c).slice(0, 4);
   return (
     <section className="mt-14" aria-labelledby="new">
       <WavyEdge fill="var(--color-mint-soft)" />

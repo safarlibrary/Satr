@@ -1,3 +1,4 @@
+import { oneCardPerGroup } from "../../shared/variants.js";
 import { colorName, getLang } from "../lib/i18n";
 import { loc } from "../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
@@ -70,8 +71,8 @@ export function ProductPage({ id: c }) {
   const shownQty = cq ? Math.max(1, qtyTotal) : multi ? Math.max(1, pickedNow.length) : b;
   const setQty = (w, n) => setQtys((m) => ({ ...m, [w]: Math.max(0, Math.min(99, n)) }));
   const O = o.find((w) => w.id === E.category);
-  const C = r
-    .filter((w) => w.category === E.category && w.id !== E.id)
+  const C = oneCardPerGroup(r)
+    .filter((w) => w.category === E.category && w.id !== E.id && !E.variants?.items?.some((v) => v.id === w.id))
     .slice(0, 4);
   return (
     <section className="wrap pt-6">

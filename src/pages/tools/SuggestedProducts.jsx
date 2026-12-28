@@ -1,3 +1,4 @@
+import { oneCardPerGroup } from "../../../shared/variants.js";
 import { useMemo } from "react";
 import { ProductArt } from "../../components/Art";
 import { formatPrice } from "../../lib/format";
@@ -10,8 +11,9 @@ export function SuggestedProducts() {
   const { products, catalog } = useStore();
   const picks = useMemo(() => {
     const ok = (p) => p.stock > 0;
-    const notebooks = products.filter((p) => p.category === "notebooks" && ok(p));
-    const pens = products.filter((p) => p.category === "pens" && ok(p));
+    const all = oneCardPerGroup(products);
+    const notebooks = all.filter((p) => p.category === "notebooks" && ok(p));
+    const pens = all.filter((p) => p.category === "pens" && ok(p));
     const list = [...notebooks.slice(0, 2), ...pens.slice(0, 1)];
     for (const p of [...notebooks.slice(2), ...pens.slice(1)]) if (list.length < 3) list.push(p);
     return list;

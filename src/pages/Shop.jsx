@@ -1,3 +1,4 @@
+import { oneCardPerGroup } from "../../shared/variants.js";
 import { getLang, loc } from "../lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { ChevronDown, Search } from "lucide-react";
@@ -33,9 +34,9 @@ export function ShopPage({ initialCategory: c }) {
   const [y, h] = useState("new");
   const E = useMemo(() => {
     const Q = b.trim();
-    const Z = r.filter(
+    const Z = oneCardPerGroup(r.filter(
       (O) => (!g || O.category === g) && (!Q || O.name.includes(Q)),
-    );
+    ));
     if (y === "low") {
       Z.sort((O, C) => O.price - C.price);
     }
