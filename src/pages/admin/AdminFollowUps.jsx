@@ -158,7 +158,145 @@ export function AdminAlerts({ token }) {
   );
 }
 
-// التقييمات: تقدر تخفي أي تقييم أو تحذفه
+const SOURCES = [
+  ["whatsapp", "واتساب"],
+  ["instagram", "انستقرام"],
+  ["snapchat", "سناب شات"],
+  ["tiktok", "تيك توك"],
+  ["x", "إكس"],
+  ["store", "المحل"],
+  ["other", "تواصل مباشر"],
+];
+const SOURCE_NAME = Object.fromEntries(SOURCES);
+
+// صورة الإثبات: نصغّرها JPG (أقصى ١٦٠٠ بكسل) قبل الرفع
+async function shrinkImage(file) {
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bmp.width * scale);
+  c.height = Math.round(bmp.height * scale);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  return c.toDataURL("image/jpeg", 0.85);
+}
+
+// إضافة تقييم حقيقي وصل من برا الموقع
+function AddReview({ token, onAdded }) {
+  const { data } = useAdminData("/api/admin/products", token);
+  const blank = { productId: "", name: "", rating: 5, comment: "", source: "whatsapp", date: "", proof: "" };
+  const [form, setForm] = useState(blank);
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState({ ok: true, text: "" });
+  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const products = data?.products ?? [];
+  if (!open)
+    return (
+      <div>
+        <button className="btn btn-sm" onClick={() => setOpen(true)}>
+          + أضف تقييم وصلك من عميل
+        </button>
+        {msg.text && <p role="status" className="m-0 mt-2 font-bold text-leaf">{msg.text}</p>}
+      </div>
+    );
+  const save = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg({ ok: true, text: "" });
+    try {
+      await api("/api/admin/reviews", { method: "POST", json: form, token });
+      setForm(blank);
+      setOpen(false);
+      setMsg({ ok: true, text: "انضاف التقييم ✓" });
+      onAdded();
+    } catch (err) {
+      setMsg({ ok: false, text: err.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form className="panel p-4 grid gap-3" onSubmit={save} noValidate>
+      <h2 className="m-0 text-[20px] font-extrabold">أضف تقييم وصلك من عميل</h2>
+      <p className="m-0 text-[14px] text-ink-soft">للتقييمات الحقيقية اللي وصلتك برا الموقع. يظهر في صفحة المنتج باسم العميل الأول، وتحته من وين وصلنا (مثل «وصلنا عبر واتساب»).</p>
+      <label className="grid gap-1 font-bold">
+        المنتج
+        <select className="field" value={form.productId} onChange={(e) => set("productId", e.target.value)}>
+          <option value="">اختر المنتج</option>
+          {products.map((p) => (
+            <option key={p.id} value={p.id}>{p.name}</option>
+          ))}
+        </select>
+      </label>
+      <label className="grid gap-1 font-bold">
+        اسم العميل
+        <input className="field" value={form.name} maxLength={40} onChange={(e) => set("name", e.target.value)} placeholder="مثلًا: نورة" />
+      </label>
+      <div className="grid gap-1">
+        <span className="font-bold">النجوم</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="النجوم">
+          {[5, 4, 3, 2, 1].map((s) => (
+            <button key={s} type="button" className="chip" aria-pressed={form.rating === s} onClick={() => set("rating", s)}>
+              {"★".repeat(s)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <label className="grid gap-1 font-bold">
+        التعليق (اختياري)
+        <textarea className="field min-h-24 resize-y leading-relaxed" maxLength={1000} value={form.comment} onChange={(e) => set("comment", e.target.value)} placeholder="اكتب كلام العميل مثل ما قاله" />
+      </label>
+      <div className="grid gap-1">
+        <span className="font-bold">وصلك من وين؟</span>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="المصدر">
+          {SOURCES.map(([id, name]) => (
+            <button key={id} type="button" className="chip" aria-pressed={form.source === id} onClick={() => set("source", id)}>
+              {name}
+            </button>
+          ))}
+        </div>
+      </div>
+      <label className="grid gap-1 font-bold">
+        التاريخ (اختياري، الافتراضي اليوم)
+        <input type="date" className="field" dir="ltr" value={form.date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => set("date", e.target.value)} />
+      </label>
+      <label className="grid gap-1 font-bold">
+        صورة المحادثة (اختياري، تشوفها أنت بس)
+        <input
+          type="file"
+          accept="image/*"
+          className="text-[14px] font-normal"
+          onChange={async (e) => {
+            const f = e.target.files?.[0];
+            if (!f) return set("proof", "");
+            try {
+              set("proof", await shrinkImage(f));
+            } catch {
+              setMsg({ ok: false, text: "ما قدرنا نقرأ الصورة" });
+            }
+          }}
+        />
+      </label>
+      {form.proof && <img src={form.proof} alt="صورة المحادثة" className="max-h-40 w-auto justify-self-start rounded-[12px] border-2 border-ink" />}
+      {msg.text && !msg.ok && <p role="alert" className="m-0 font-bold text-[#b0354f]">{msg.text}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button className="btn" disabled={busy}>{busy ? "جاري الحفظ…" : "أضف التقييم"}</button>
+        <button type="button" className="btn btn-paper" onClick={() => setOpen(false)}>إلغاء</button>
+      </div>
+    </form>
+  );
+}
+
+async function openProof(id, token) {
+  const r = await fetch(`/api/admin/reviews/${id}/proof`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) return;
+  const url = URL.createObjectURL(await r.blob());
+  window.open(url, "_blank", "noopener");
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+// التقييمات: تضيف تقييم وصلك من برا، وتقدر تخفي أي تقييم أو تحذفه
 export function AdminReviews({ token }) {
   const [version, setVersion] = useState(0);
   const { data, error } = useAdminData("/api/admin/reviews", token, version);
@@ -167,8 +305,9 @@ export function AdminReviews({ token }) {
   if (!data) return <p className="lead">جاري التحميل…</p>;
   return (
     <div className="grid gap-3">
+      <AddReview token={token} onAdded={() => setVersion((v) => v + 1)} />
       {actionError && <p role="alert" className="m-0 font-bold text-[#b0354f]">{actionError}</p>}
-      {data.length === 0 && <p className="lead m-0">ما فيه تقييمات لين الحين. العملاء يقيّمون من «حسابي» بعد ما يوصلهم الطلب.</p>}
+      {data.length === 0 && <p className="lead m-0">ما فيه تقييمات لين الحين. العملاء يقيّمون من «حسابي» بعد ما يوصلهم الطلب، أو تضيف أنت تقييم وصلك منهم.</p>}
       {data.map((r) => (
         <article key={r.id} className={`panel p-4 grid gap-1.5 ${r.hidden ? "opacity-60" : ""}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -177,13 +316,26 @@ export function AdminReviews({ token }) {
           </div>
           {r.comment && <p className="m-0 text-[15px] whitespace-pre-line">{r.comment}</p>}
           <p className="m-0 text-[13px] text-ink-soft">
-            {r.name} · <span dir="ltr">{r.phone}</span> · طلب <span dir="ltr">{r.orderNumber}</span> · {ago(r.createdAt)}
+            {r.source ? (
+              <>
+                {r.name} · أضفته أنت (وصلك عبر {SOURCE_NAME[r.source] ?? r.source}) · {ago(r.createdAt)}
+              </>
+            ) : (
+              <>
+                {r.name} · <span dir="ltr">{r.phone}</span> · طلب <span dir="ltr">{r.orderNumber}</span> · {ago(r.createdAt)}
+              </>
+            )}
             {r.hidden && " · مخفي"}
           </p>
           <div className="flex gap-2">
             <button className="btn btn-sm btn-paper !min-h-9" disabled={busy === r.id} onClick={() => run(r.id, `/api/admin/reviews/${r.id}/hidden`, "POST", { hidden: !r.hidden })}>
               {r.hidden ? "إظهار" : "إخفاء"}
             </button>
+            {r.proof && (
+              <button className="btn btn-sm btn-paper !min-h-9" onClick={() => openProof(r.id, token)}>
+                صورة المحادثة
+              </button>
+            )}
             <button className="btn btn-sm btn-paper !min-h-9 !text-[#b0354f]" disabled={busy === r.id} onClick={() => run(r.id, `/api/admin/reviews/${r.id}`, "DELETE")}>
               حذف
             </button>

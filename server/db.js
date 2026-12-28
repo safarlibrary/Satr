@@ -199,6 +199,9 @@ db.exec(`
 `);
 // مرحلة السلة: ١ في السلة، ٢ فتح صفحة الدفع، ٣ عبّأ بياناته، ٤ وصل للدفع الإلكتروني ولم يكمل
 addColumn("carts", "stage", "INTEGER NOT NULL DEFAULT 1");
+// تقييمات أضافها المدير من برا الموقع (واتساب، المحل…): المصدر يظهر تحت التقييم، والإثبات صورة للمدير بس
+addColumn("reviews", "source", "TEXT");
+addColumn("reviews", "proof", "TEXT");
 addColumn("carts", "order_ref", "TEXT");
 
 // ───────── الأقسام ─────────
@@ -774,14 +777,30 @@ export const markAlertNotified = (id) => db.prepare("UPDATE stock_alerts SET not
 export const deleteAlert = (id) => db.prepare("DELETE FROM stock_alerts WHERE id = ?").run(id);
 
 // ───────── التقييمات ─────────
-const rowToReview = (r) => r && { id: r.id, productId: r.product_id, orderNumber: r.order_number, name: r.name, phone: r.phone, rating: r.rating, comment: r.comment, hidden: r.hidden === 1, createdAt: r.created_at };
+const rowToReview = (r) => r && { id: r.id, productId: r.product_id, orderNumber: r.order_number, name: r.name, phone: r.phone, rating: r.rating, comment: r.comment, hidden: r.hidden === 1, createdAt: r.created_at, source: r.source ?? null, proof: r.proof ?? null };
+export const REVIEW_SOURCES = { whatsapp: "واتساب", instagram: "انستقرام", snapchat: "سناب شات", tiktok: "تيك توك", x: "إكس", store: "المحل", other: "تواصل مباشر" };
+export function addManualReview({ productId, name, rating, comment, source, proof, createdAt }) {
+  const info = db.prepare("INSERT INTO reviews (product_id, order_number, phone, name, rating, comment, created_at, source, proof) VALUES (?, ?, '', ?, ?, ?, ?, ?, ?)").run(productId, `manual-${Date.now()}-${Math.floor(Math.random() * 1e6)}`, name, rating, comment, createdAt ?? now(), source, proof);
+  return Number(info.lastInsertRowid);
+}
+export const getReview = (id) => rowToReview(db.prepare("SELECT * FROM reviews WHERE id = ?").get(id));
+// التقييمات الظاهرة للعميل في صفحة المنتج: الاسم الأول بس، وبدون جوال ولا رقم طلب
+export const publicReviews = (productId) =>
+  db
+    .prepare("SELECT name, rating, comment, created_at, source FROM reviews WHERE product_id = ? AND hidden = 0 ORDER BY (comment = '') ASC, id DESC LIMIT 30")
+    .all(productId)
+    .map((r) => ({ name: String(r.name ?? "").trim().split(/\s+/)[0] || "عميل", rating: r.rating, comment: r.comment, createdAt: r.created_at, source: r.source ?? "site" }));
 export const addReview = (r) =>
   db.prepare("INSERT INTO reviews (product_id, order_number, phone, name, rating, comment, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(product_id, order_number) DO UPDATE SET rating = excluded.rating, comment = excluded.comment, created_at = excluded.created_at").run(r.productId, r.orderNumber, r.phone, r.name, r.rating, r.comment, now());
 export const listReviews = ({ productId, includeHidden = false } = {}) =>
   db.prepare(`SELECT * FROM reviews WHERE 1=1 ${productId ? "AND product_id = ?" : ""} ${includeHidden ? "" : "AND hidden = 0"} ORDER BY id DESC`).all(...(productId ? [productId] : [])).map(rowToReview);
 export const reviewsByPhone = (phone) => db.prepare("SELECT * FROM reviews WHERE phone = ?").all(phone).map(rowToReview);
 export const setReviewHidden = (id, hidden) => db.prepare("UPDATE reviews SET hidden = ? WHERE id = ?").run(hidden ? 1 : 0, id);
-export const deleteReview = (id) => db.prepare("DELETE FROM reviews WHERE id = ?").run(id);
+export function deleteReview(id) {
+  const r = getReview(id);
+  if (r?.proof) rmSync(path.join(UPLOADS_DIR, "reviews", path.basename(r.proof)), { force: true });
+  db.prepare("DELETE FROM reviews WHERE id = ?").run(id);
+}
 export function ratingSummary() {
   const rows = db.prepare("SELECT product_id, AVG(rating) AS avg, COUNT(*) AS n FROM reviews WHERE hidden = 0 GROUP BY product_id").all();
   return Object.fromEntries(rows.map((r) => [r.product_id, { avg: Math.round(r.avg * 10) / 10, count: r.n }]));

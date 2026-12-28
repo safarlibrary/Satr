@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import path from "node:path";
 import { Router } from "express";
-import { sellPrice, categories, changeStock, markCartOrdered, markCartPaying, publicProduct, ratingSummary, upsertCustomer, publicStoreInfo, getOrderByNumber, getProduct, getSettings, insertOrder, insertSchoolList, listProducts, updateOrder, UPLOADS_DIR } from "../db.js";
+import { sellPrice, categories, changeStock, markCartOrdered, markCartPaying, publicProduct, publicReviews, ratingSummary, upsertCustomer, publicStoreInfo, getOrderByNumber, getProduct, getSettings, insertOrder, insertSchoolList, listProducts, updateOrder, UPLOADS_DIR } from "../db.js";
 import { carriers, getConfig, onlineProvider, publicConfig, trackingUrl } from "../integrations/index.js";
 import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
@@ -248,6 +248,12 @@ publicRouter.post("/school-lists", rateLimit("lists", 10, 10 * 60 * 1000), (req,
   const id = insertSchoolList({ name: name.trim(), phone: normalizePhone(phone), stage, text: cleanText, file: stored, fileType });
   schoolListCreated({ id, name: name.trim(), phone: normalizePhone(phone), stage, text: cleanText, file: stored });
   res.json({ id });
+});
+
+// تقييمات المنتج الظاهرة للعميل (الاسم الأول، النجوم، التعليق، والمصدر)
+publicRouter.get("/products/:id/reviews", (req, res) => {
+  res.setHeader("Cache-Control", "public, max-age=60");
+  res.json(publicReviews(String(req.params.id).slice(0, 80)));
 });
 
 publicRouter.get("/carriers", (req, res) => res.json(carriers().map((c) => c.name)));

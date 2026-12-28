@@ -1,9 +1,9 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { existsSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { Router } from "express";
 import {
-  categories, changeStock, deleteAlert, deleteCart, deleteReview, deleteTemplate, getTemplate, listAbandonedCarts, listCustomers, getCustomerByPhone, upsertCustomer, setPasswordHash, deleteSessionsOfCustomer, listReviews,
+  addManualReview, getReview, REVIEW_SOURCES, categories, changeStock, deleteAlert, deleteCart, deleteReview, deleteTemplate, getTemplate, listAbandonedCarts, listCustomers, getCustomerByPhone, upsertCustomer, setPasswordHash, deleteSessionsOfCustomer, listReviews,
   listStockAlerts, listTemplates, markAlertNotified, markCartReminded, saveTemplate, setReviewHidden, findDevice, insertDevice, listDevices, revokeDevice, getOrder, getProduct, getSchoolList, getSettings, insertProduct, listLogs, listOrders, listProducts,
   listSchoolLists, addLog, invoiceTokenFor, deleteOrdersPermanently, saveSettings, moveProduct, setProductActive, setProductImage, updateOrder, updateProduct, UPLOADS_DIR,
 } from "../db.js";
@@ -602,6 +602,39 @@ adminRouter.delete("/stock-alerts/:id", (req, res) => { deleteAlert(Number(req.p
 adminRouter.get("/reviews", (req, res) => {
   const products = new Map(listProducts({ includeHidden: true }).map((p) => [p.id, p.name]));
   res.json(listReviews({ includeHidden: true }).map((r) => ({ ...r, productName: products.get(r.productId) ?? r.productId })));
+});
+// تقييم حقيقي وصل من برا الموقع (واتساب، المحل…). يظهر تحته مصدره، والصورة إثبات للمدير بس.
+adminRouter.post("/reviews", (req, res) => {
+  const { productId, name, rating, comment, source, proof, date } = req.body ?? {};
+  if (!getProduct(String(productId ?? ""))) fail(400, "اختر المنتج");
+  const cleanName = String(name ?? "").replace(/\s+/g, " ").trim().slice(0, 40);
+  if (cleanName.length < 2) fail(400, "اكتب اسم العميل");
+  const stars = Math.round(Number(rating));
+  if (!(stars >= 1 && stars <= 5)) fail(400, "اختر عدد النجوم");
+  if (!REVIEW_SOURCES[source]) fail(400, "اختر من وين وصلك التقييم");
+  let createdAt;
+  if (date) {
+    const d = new Date(`${date}T12:00:00+03:00`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date)) || Number.isNaN(d.getTime()) || d.getTime() > Date.now() + 86400_000) fail(400, "التاريخ غير صحيح");
+    createdAt = d.toISOString();
+  }
+  let stored = null;
+  if (proof) {
+    const parsed = parseDataUrl(proof, ["image/jpeg", "image/png", "image/webp"]);
+    if (!parsed) fail(400, "صورة الإثبات لازم JPG أو PNG");
+    if (parsed.buffer.length > 8 * 1024 * 1024) fail(400, "الصورة أكبر من ٨ م.ب");
+    mkdirSync(path.join(UPLOADS_DIR, "reviews"), { recursive: true });
+    stored = `${Date.now()}-${randomInt(1e6, 1e7)}.${EXTENSIONS[parsed.mime]}`;
+    writeFileSync(path.join(UPLOADS_DIR, "reviews", stored), parsed.buffer);
+  }
+  const id = addManualReview({ productId, name: cleanName, rating: stars, comment: String(comment ?? "").trim().slice(0, 1000), source, proof: stored, createdAt });
+  res.json({ id });
+});
+adminRouter.get("/reviews/:id/proof", (req, res) => {
+  const r = getReview(Number(req.params.id));
+  if (!r?.proof) fail(404, "ما فيه صورة");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.sendFile(path.join(UPLOADS_DIR, "reviews", path.basename(r.proof)));
 });
 adminRouter.post("/reviews/:id/hidden", (req, res) => { setReviewHidden(Number(req.params.id), Boolean(req.body?.hidden)); res.json({ ok: true }); });
 adminRouter.delete("/reviews/:id", (req, res) => { deleteReview(Number(req.params.id)); res.json({ ok: true }); });

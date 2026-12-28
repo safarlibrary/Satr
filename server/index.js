@@ -58,7 +58,7 @@ app.use((req, res, next) => {
   next();
 });
 // حجم الطلب: صغير للجميع، وأكبر فقط للمسارات اللي ترفع صور (data URL)
-const BIG_BODY = [/^\/api\/school-lists$/, /^\/api\/admin\/orders\/\d+\/invoice-image$/, /^\/api\/admin\/products\/[^/]+\/image$/];
+const BIG_BODY = [/^\/api\/school-lists$/, /^\/api\/admin\/orders\/\d+\/invoice-image$/, /^\/api\/admin\/products\/[^/]+\/image$/, /^\/api\/admin\/reviews$/];
 const jsonSmall = express.json({ limit: "200kb" });
 const jsonBig = express.json({ limit: "12mb" });
 app.use((req, res, next) => (BIG_BODY.some((re) => re.test(req.path)) ? jsonBig : jsonSmall)(req, res, next));

@@ -4,6 +4,16 @@ import { CITY_EN } from "./cities-en.js";
 import { TOOLS_EN } from "./tools-en.js";
 
 export const EN = {
+  "آراء العملاء": "Customer reviews",
+  "اشترى من الموقع": "Bought on our website",
+  "اشترى من المحل": "Bought in our store",
+  "وصلنا عبر واتساب": "Sent to us on WhatsApp",
+  "وصلنا عبر انستقرام": "Sent to us on Instagram",
+  "وصلنا عبر سناب شات": "Sent to us on Snapchat",
+  "وصلنا عبر تيك توك": "Sent to us on TikTok",
+  "وصلنا عبر إكس": "Sent to us on X",
+  "وصلنا من العميل مباشرة": "Sent to us by the customer directly",
+  "اعرض كل التقييمات ({n})": "Show all reviews ({n})",
   ...CITY_EN,
   ...TOOLS_EN,
 

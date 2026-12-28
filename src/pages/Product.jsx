@@ -14,6 +14,7 @@ import { NotFoundPage } from "./NotFound";
 import { ProductGallery } from "../components/ProductGallery";
 import { Stars } from "../components/Stars";
 import { NotifyMe } from "../components/ProductExtras";
+import { ProductReviews } from "../components/ProductReviews";
 import { track } from "../lib/tracking";
 import { useSeo } from "../lib/seo";
 import { productSeo } from "../../shared/seo";
@@ -294,6 +295,7 @@ export function ProductPage({ id: c }) {
           )}
         </div>
       </div>
+      <ProductReviews productId={E.id} />
       {C.length > 0 && (
         <div className="mt-16">
           <h2 className="text-[26px] font-extrabold m-0 mb-5">{t("من نفس القسم")}</h2>
