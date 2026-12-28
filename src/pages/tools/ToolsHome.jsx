@@ -1,4 +1,3 @@
-import { Lock } from "lucide-react";
 import { Squiggle } from "../../components/Decor";
 import { PDF_TOOLS, TOOLS_HOME, TOOL_GROUPS } from "../../../shared/tools";
 import { linkTo } from "../../lib/router";
@@ -47,15 +46,6 @@ export default function ToolsHome() {
         </section>
       ))}
 
-      <div className="mt-12 panel stitched !rounded-[24px] p-5 sm:p-6">
-        <h2 className="relative m-0 text-[22px] font-extrabold flex items-center gap-2">
-          <Lock size={22} className="text-leaf" aria-hidden="true" />
-          {t("وش معنى «ملفاتك ما تطلع من جهازك»؟")}
-        </h2>
-        <p className="relative m-0 mt-2">
-          {t("كل أداة تشتغل داخل متصفحك أنت. لما تختار ملف أو صورة، المعالجة تصير في جوالك أو جهازك، وما ننرفع لأي سيرفر ولا ننحفظ عندنا. تقدر تغلق الصفحة وكل شي يختفي. فيه استثناءين واضحين: زر «الاقتراحات الذكية» في السيرة الذاتية وتنسيق التقارير (لما تضغطه نرسل نصك فقط لخدمة الذكاء الاصطناعي عشان تعطيك الاقتراح، وما نخزّنه)، وأداة «Word وPowerPoint إلى PDF» اللي ترفع الملف للسيرفر عشان يتحوّل ثم يُمسح فورًا.")}
-        </p>
-      </div>
 
       <SuggestedProducts />
     </section>
