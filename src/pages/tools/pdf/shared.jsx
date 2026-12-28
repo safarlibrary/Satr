@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { takeHandoff } from "../handoff";
-import { toolStep as trackTool } from "../../../lib/toolEvents";
+import { toolInfo, toolStep as trackTool, noteToolError } from "../../../lib/toolEvents";
 import { baseName, formatBytes, isPdf, loadPdfJs, loadPdfLib, MAX_TOTAL_BYTES, num, pdfErrorMessage } from "./engine";
 import { translate as t } from "../../../lib/i18n";
 
@@ -24,6 +24,7 @@ export function useSinglePdf() {
       const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
       setDoc(null);
       setFile({ name: f.name, size: f.size, bytes, pageCount: pdf.getPageCount() });
+      toolInfo({ pages: pdf.getPageCount() });
       try {
         const pdfjs = await loadPdfJs();
         setDoc(await pdfjs.getDocument({ data: bytes.slice() }).promise);
@@ -31,6 +32,7 @@ export function useSinglePdf() {
         setDoc(null);
       }
     } catch (e) {
+      noteToolError(e);
       setFile(null);
       setError(pdfErrorMessage(e, f.name));
     } finally {

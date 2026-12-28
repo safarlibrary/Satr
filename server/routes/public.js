@@ -7,7 +7,8 @@ import { sellPrice, categories, changeStock, markCartOrdered, markCartPaying, pu
 import { carriers, getConfig, onlineProvider, publicConfig, trackingUrl } from "../integrations/index.js";
 import { openOrderPayment } from "../onlinepay.js";
 import * as tabby from "../integrations/tabby.js";
-import { customerProblem, orderCreated, schoolListCreated } from "../notify.js";
+import { customerProblem, orderCreated, schoolListCreated, toolErrorAlert } from "../notify.js";
+import { recordClientDiag } from "../errorlog.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit } from "../util.js";
 import { securityEvent } from "../security.js";
 import { isBot, recordEvents, recordVisit } from "../analytics.js";
@@ -256,6 +257,13 @@ publicRouter.get("/carriers", (req, res) => res.json(carriers().map((c) => c.nam
 publicRouter.post("/events", rateLimit("events", 300, 60_000, { quiet: true }), (req, res) => {
   const ua = req.get("user-agent") ?? "";
   if (!isBot(ua)) for (const p of recordEvents({ vid: req.body?.vid, events: req.body?.events, ua })) customerProblem(p);
+  res.status(204).end();
+});
+
+// أخطاء أدوات الطالب ونتيجة كل تشغيل (لوحة التحكم ← الأخطاء). بدون ملفات ولا أسماء ملفات.
+publicRouter.post("/diag", rateLimit("diag", 120, 60_000, { quiet: true }), (req, res) => {
+  const ua = req.get("user-agent") ?? "";
+  if (!isBot(ua)) for (const e of recordClientDiag({ vid: req.body?.vid, items: req.body?.items, ua })) toolErrorAlert(e);
   res.status(204).end();
 });
 

@@ -13,7 +13,7 @@ import { AtsTemplate } from "./cv/AtsTemplate";
 import { parseCv, pdfToLines, textToLines } from "./cv/parse";
 import { isPdf } from "./pdf/engine";
 import { translate as t, loc } from "../../lib/i18n";
-import { toolStep as trackTool } from "../../lib/toolEvents";
+import { toolStep as trackTool, noteToolError } from "../../lib/toolEvents";
 
 const STORAGE_KEY = "satr-cv-v1";
 const blankJob = () => ({ title: "", company: "", period: "", details: "" });
@@ -97,7 +97,8 @@ export default function CvMaker() {
       const node = exportRef.current?.firstElementChild;
       if (!node) throw new Error("no node");
       await exportPages([node], kind, t("سيرة-{v0}", { v0: safeName(d.name) || t("ذاتية") }));
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نجهّز الملف على جهازك. جرّب مرة ثانية، أو من جهاز أقوى."));
     } finally {
       setMounted(false);
@@ -120,7 +121,8 @@ export default function CvMaker() {
     try {
       trackTool("done");
       window.print();
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       done();
       setError(t("المتصفح ما سمح بالطباعة. جرّب من Chrome أو Safari."));
     }
@@ -149,7 +151,8 @@ export default function CvMaker() {
     setBusy("import");
     try {
       applyImport(parseCv(await pdfToLines(file)));
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نقرأ الملف. تأكد إنه PDF سليم، أو الصق النص."));
     } finally {
       setBusy(null);
@@ -169,6 +172,7 @@ export default function CvMaker() {
       });
       setSuggest(r);
     } catch (e) {
+      noteToolError(e);
       setError(e.message);
     } finally {
       setBusy(null);

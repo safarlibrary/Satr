@@ -156,6 +156,8 @@ function problemStats(from) {
     .all(from, ...PROBLEMS);
 }
 
+export const siteProblems = (days = 30) => problemStats(fromDay(days));
+
 export function solveProblem({ kind, path, label }) {
   if (!PROBLEMS.includes(kind) || typeof path !== "string" || !path) return false;
   db.prepare("INSERT INTO problems_solved (key, at) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET at = excluded.at").run(problemKey(kind, path.slice(0, 120), label ? String(label).slice(0, 80) : null), new Date().toISOString());

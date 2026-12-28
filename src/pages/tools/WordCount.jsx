@@ -5,7 +5,7 @@ import { ToolShell } from "./ToolShell";
 import { isPdf, loadPdfJs, num } from "./pdf/engine";
 import { ErrorNote, FileDrop } from "./pdf/ui";
 import { translate as t, getLang } from "../../lib/i18n";
-import { toolStep as trackTool } from "../../lib/toolEvents";
+import { toolStep as trackTool, noteToolError } from "../../lib/toolEvents";
 
 const KEY = "satr-words-v1";
 // كلمات شائعة ما نحسبها في «أكثر الكلمات تكرارًا»
@@ -113,7 +113,8 @@ export default function WordCount() {
         setText(content);
         trackTool("done");
       }
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نقرأ الملف."));
     } finally {
       setLoading(false);

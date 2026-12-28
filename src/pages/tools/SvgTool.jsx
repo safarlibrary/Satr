@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useRef, useState } from "react";
 import { SVG_TOOL } from "../../../shared/tools";
 import { takeHandoff } from "./handoff";
@@ -34,7 +35,8 @@ export default function SvgTool() {
       srcUrl.current = URL.createObjectURL(s.blob);
       setMode(preset?.mode ?? "color");
       setSrc({ ...s, url: srcUrl.current });
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setBusy(false);
       setError(t("ما قدرنا نقرأ الصورة. جرّب صورة ثانية."));
     }
@@ -66,7 +68,8 @@ export default function SvgTool() {
           if (prev) URL.revokeObjectURL(prev.url);
           return { ...r, url: URL.createObjectURL(r.blob) };
         });
-      } catch {
+      } catch (e) {
+        noteToolError(e);
         if (!stop) setError(t("صار خطأ أثناء التحويل. جرّب صورة أصغر أو أعد تحميل الصفحة."));
       } finally {
         if (!stop) setBusy(false);

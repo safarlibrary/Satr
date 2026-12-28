@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useRef, useState } from "react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
@@ -52,7 +53,8 @@ export default function WordSign() {
       const o = openDocx(new Uint8Array(await f.arrayBuffer()));
       setOpened(o);
       setPos(null);
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setOutput("pdf");
       setError(t("ما قدرنا نقرأ الملف كـ Word. تقدر تحوّله PDF وتوقّعه."));
     }
@@ -101,7 +103,8 @@ export default function WordSign() {
     try {
       const bytes = signDocxAt(opened, { ...at, png: sig.bytes });
       setResult(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نحط التوقيع في هذا الملف. جرّب نسخة PDF."));
     }
   };
@@ -117,13 +120,14 @@ export default function WordSign() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || t("ما قدرنا نحوّل الملف، جرّب مرة ثانية."));
+        throw Object.assign(new Error(data.error || t("ما قدرنا نحوّل الملف، جرّب مرة ثانية.")), { name: `HTTP ${res.status}` });
       }
       const pdf = new File([await res.blob()], `${baseName(file.name)}.pdf`, { type: "application/pdf" });
       setHandoff([pdf]);
       if (sig) setSignatureHandoff({ bytes: sig.bytes, ratio: sig.ratio });
       navigate("/tools/pdf/sign");
     } catch (e) {
+      noteToolError(e);
       setError(e.message || t("صار خطأ، جرّب مرة ثانية."));
       setBusy(false);
     }

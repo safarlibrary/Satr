@@ -396,6 +396,9 @@ export function staticApi(c, r) {
     if (o === "GET" && g === "/api/admin/carriers") {
       return ["سمسا", "أرامكس", "سبل (البريد السعودي)"];
     }
+    if (o === "GET" && g.startsWith("/api/admin/errors")) {
+      return { days: 7, errors: [], tools: [], problems: [] };
+    }
     if (o === "GET" && g === "/api/admin/settings") {
       return previewSettings();
     }

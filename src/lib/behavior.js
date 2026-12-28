@@ -129,6 +129,84 @@ export function logRequestFailure(apiPath, status) {
   report({ kind: "fail", path: p, label: `${status || "بدون اتصال"} ${String(apiPath).split("?")[0].replace(/\d{4,}/g, "…")}`.slice(0, 80) });
 }
 
+// ── سجل الأخطاء (لوحة التحكم ← الأخطاء) ──
+// أي رسالة خطأ تظهر للعميل (عنصر role=alert) في أي صفحة غير لوحة التحكم، ومعها الخطأ التقني ونوع الملف وحجمه.
+// ونتيجة كل تشغيل ناجح للأداة: الحجم قبل وبعد والوقت. ما نرسل اسم الملف ولا محتواه.
+let diagQueue = [];
+let diagTimer = null;
+let lastFile = null; // آخر ملف اختاره في الأداة: النوع والحجم وعدد الملفات ووقت الاختيار
+let lastTech = null; // آخر خطأ تقني { code, at }
+const shownAlerts = new Map();
+
+function flushDiag(leaving = false) {
+  clearTimeout(diagTimer);
+  diagTimer = null;
+  if (!diagQueue.length) return;
+  const vid = safe(() => localStorage.getItem("satr-vid"));
+  const body = JSON.stringify({ vid, items: diagQueue.splice(0, 20) });
+  const sent = leaving && safe(() => navigator.sendBeacon("/api/diag", new Blob([body], { type: "application/json" })), false);
+  if (!sent) fetch("/api/diag", { method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true }).catch(() => {});
+}
+
+function pushDiag(item) {
+  if (off()) return;
+  diagQueue.push(item);
+  if (!diagTimer) diagTimer = setTimeout(() => flushDiag(), 800);
+}
+
+function fileFields() {
+  return lastFile ? { fileType: lastFile.type, fileSize: lastFile.size, files: lastFile.files, pages: lastFile.pages ?? null } : {};
+}
+
+export function reportShownError(message) {
+  const p = path();
+  const msg = String(message ?? "").replace(/\s+/g, " ").trim().slice(0, 200);
+  if (!msg || p.startsWith("/admin")) return;
+  const key = `${p}|${msg}`;
+  const now = Date.now();
+  if (now - (shownAlerts.get(key) ?? 0) < 4000) return;
+  shownAlerts.set(key, now);
+  const tech = lastTech && now - lastTech.at < 8000 ? lastTech.code : null;
+  const code = tech && tech !== msg ? tech : null;
+  pushDiag({ type: "error", path: p, message: msg, code, ...fileFields() });
+}
+
+function watchAlerts() {
+  const check = (el) => {
+    if (!(el instanceof Element)) return;
+    const alerts = el.matches("[role=alert]") ? [el] : el.querySelectorAll("[role=alert]");
+    for (const a of alerts) if (!a.closest("[data-noreport]")) reportShownError(a.textContent);
+  };
+  new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === "childList") r.addedNodes.forEach(check);
+      const host = (r.target instanceof Element ? r.target : r.target.parentElement)?.closest?.("[role=alert]");
+      if (host && r.type !== "attributes") reportShownError(host.textContent);
+      else if (r.type === "attributes" && r.target instanceof Element && r.attributeName === "role") check(r.target);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["role"] });
+}
+
+function noteFile(files) {
+  const list = [...(files ?? [])];
+  if (!list.length) return;
+  lastFile = { type: list[0].type || (list[0].name?.split(".").pop() ?? "").slice(0, 10), size: list.reduce((s, f) => s + (f.size || 0), 0), files: list.length, at: Date.now(), path: path() };
+}
+
+function toolDone(info) {
+  const p = path();
+  if (!isToolPage(p)) return;
+  const sameTool = lastFile && lastFile.path === p;
+  pushDiag({
+    type: "ok",
+    path: p,
+    inSize: sameTool ? lastFile.size : null,
+    outSize: info?.outSize ?? null,
+    ms: sameTool ? Date.now() - lastFile.at : null,
+    fileType: sameTool ? lastFile.type : null,
+  });
+}
+
 export function startBehavior() {
   if (started || off()) return;
   started = true;
@@ -159,20 +237,34 @@ export function startBehavior() {
   // بداية استخدام أداة: اختيار ملف، سحب ملف، أو كتابة في حقل
   const onToolInput = (ev) => {
     const el = ev.target;
+    if (el instanceof HTMLInputElement && el.type === "file") noteFile(el.files);
+    if (ev.type === "drop") noteFile(ev.dataTransfer?.files);
     if (ev.type === "drop" || (el instanceof HTMLInputElement && el.type === "file") || (ev.type === "input" && el instanceof Element && el.matches("input,textarea,[contenteditable]"))) trackTool("start");
   };
   document.addEventListener("change", onToolInput, { capture: true, passive: true });
   document.addEventListener("input", onToolInput, { capture: true, passive: true });
   document.addEventListener("drop", onToolInput, { capture: true, passive: true });
-  addEventListener("satr-tool", (e) => trackTool(e.detail));
+  addEventListener("satr-tool", (e) => {
+    const d = e.detail;
+    const stage = typeof d === "string" ? d : d?.stage;
+    trackTool(stage);
+    // ملف جاي من «ارمِ أي ملف» في /tools: نربطه بالأداة اللي انفتحت
+    if (stage === "start" && lastFile?.path === "/tools" && Date.now() - lastFile.at < 60_000) lastFile.path = path();
+    if (stage === "done") toolDone(typeof d === "object" ? d : null);
+  });
+  addEventListener("satr-tool-error", (e) => (lastTech = { code: String(e.detail ?? "").slice(0, 300), at: Date.now() }));
+  addEventListener("satr-tool-info", (e) => lastFile && e.detail?.pages && (lastFile.pages = e.detail.pages));
+  addEventListener("satr-tool-shown", (e) => reportShownError(e.detail));
+  watchAlerts();
   addEventListener("error", (e) => logError(e.message || e.error?.message));
   addEventListener("unhandledrejection", (e) => logError(e.reason?.message ?? e.reason));
   addEventListener("pagehide", () => {
     leaving = true;
     flush(true);
+    flushDiag(true);
   });
   addEventListener("pageshow", () => (leaving = false));
-  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flush(true));
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && (flush(true), flushDiag(true)));
 }
 
 // ── أدوات الطالب: مين بدأ يستخدم الأداة ومين كمّل لين نزّل الناتج ──

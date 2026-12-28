@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fail, rateLimit } from "../util.js";
 import { handle } from "./helpers.js";
+import { logServerError } from "../errorlog.js";
 
 // تحويل Word وPowerPoint وExcel إلى PDF عن طريق LibreOffice على السيرفر.
 // الملف يُحفظ في مجلد مؤقت ويُمسح فور انتهاء التحويل (نجح أو فشل)، وما ينحفظ في أي قاعدة بيانات.
@@ -75,6 +76,7 @@ convertRouter.post(
         );
       });
       const pdf = await readFile(path.join(dir, "in.pdf")).catch(() => null);
+      if (!pdf?.length) logServerError({ path: "/api/convert/to-pdf", status: 422, code: `${ext} ${Math.round(body.length / 1024)}KB`, message: "LibreOffice ما طلّع PDF", ua: req.get("user-agent") });
       if (!pdf?.length) fail(422, "ما قدرنا نحوّل هذا الملف. تأكد أنه يفتح عندك وما عليه كلمة سر.");
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Cache-Control", "no-store");
@@ -82,6 +84,7 @@ convertRouter.post(
     } catch (error) {
       if (error?.status) throw error;
       console.error(`[convert] ${error.message}`);
+      logServerError({ path: "/api/convert/to-pdf", status: error?.killed ? 504 : 422, code: `${ext} ${Math.round(body.length / 1024)}KB`, message: error?.killed ? "التحويل أخذ وقت طويل (انقطع)" : `LibreOffice: ${String(error?.message ?? "").split("\n").slice(-2).join(" ")}`, ua: req.get("user-agent") });
       fail(error?.killed ? 504 : 422, error?.killed ? "التحويل أخذ وقت طويل. جرّب ملف أصغر." : "ما قدرنا نحوّل هذا الملف.");
     } finally {
       busy = false;

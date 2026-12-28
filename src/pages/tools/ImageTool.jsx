@@ -1,3 +1,4 @@
+import { noteToolError, toolError } from "../../lib/toolEvents";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { IMAGE_TOOL } from "../../../shared/tools";
@@ -93,7 +94,8 @@ export default function ImageTool() {
           for (let n = 2; files[name]; n++) name = `${baseName(file.name)}-${n}.${out.ext}`;
           files[name] = new Uint8Array(await out.blob.arrayBuffer());
           rows.push({ name, before: file.size, after: out.blob.size, w: out.width, h: out.height, type: out.blob.type || "image/jpeg", overTarget: task === "target" && out.blob.size > targetKB * 1024 });
-        } catch {
+        } catch (e) {
+          noteToolError(e);
           failed += 1;
         }
         await tick();
@@ -110,6 +112,7 @@ export default function ImageTool() {
         name = t("صور-سفر.zip");
       }
       setResult({ blob, name, rows, failed });
+      if (failed) toolError(`ما قدرنا نقرأ ${failed} صورة من ${items.length}`);
     } finally {
       setProgress(null);
     }

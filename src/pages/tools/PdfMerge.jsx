@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useRef, useState } from "react";
 import { useHandoff } from "./handoff";
 import { Trash2 } from "lucide-react";
@@ -62,6 +63,7 @@ export default function PdfMerge() {
       const bytes = await out.save({ useObjectStreams: true });
       setResult({ blob: new Blob([bytes], { type: "application/pdf" }), pages: out.getPageCount(), files: items.length });
     } catch (e) {
+      noteToolError(e);
       setError(pdfErrorMessage(e, t("الملف")));
     } finally {
       setProgress(null);

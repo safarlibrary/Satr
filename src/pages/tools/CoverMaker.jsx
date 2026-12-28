@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./fonts";
 import { COVER_TOOL } from "../../../shared/tools";
@@ -86,7 +87,8 @@ export default function CoverMaker() {
       const node = exportRef.current?.firstElementChild;
       if (!node) throw new Error("no node");
       await exportPages([node], kind, t("غلاف-{v0}", { v0: safeName(fields.title) || "الواجب" }));
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نجهّز الغلاف على جهازك. جرّب مرة ثانية، أو من جهاز أقوى."));
     } finally {
       setMounted(false);
@@ -101,7 +103,8 @@ export default function CoverMaker() {
     setError("");
     try {
       setLogo(await readLogo(file));
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نفتح صورة الشعار. جرّب PNG أو JPG."));
     }
   };

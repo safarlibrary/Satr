@@ -1,4 +1,4 @@
-import { toolStep as trackTool } from "../../../lib/toolEvents";
+import { noteToolError, toolStep as trackTool } from "../../../lib/toolEvents";
 import { translate as t, loc } from "../../../lib/i18n";
 // أدوات مشتركة لكل أدوات PDF. المكتبات الثقيلة تنحمّل أول ما تنطلب بس.
 
@@ -47,7 +47,7 @@ export const baseName = (name) => name.replace(/\.[^.]+$/, "");
 export const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 export function downloadBlob(blob, name) {
-  trackTool("done");
+  trackTool("done", { outSize: blob?.size });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -60,6 +60,7 @@ export function downloadBlob(blob, name) {
 
 export function pdfErrorMessage(err, name) {
   console.error("[pdf-tools]", err);
+  noteToolError(err);
   const text = String(err?.message ?? err ?? "");
   if (/encrypt/i.test(text) || err?.name === "PasswordException") return t("الملف «{name}» محمي بكلمة مرور. فك الحماية عنه أول وبعدين جرّبه.", { name });
   if (text === "TOO_MANY_PAGES") return t("الضغط القوي يدعم لين ٣٠٠ صفحة. جرّب مستوى ثاني لهذا الملف.");

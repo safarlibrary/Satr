@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useRef, useState } from "react";
 import { useHandoff } from "./handoff";
 import { RotateCw, Trash2 } from "lucide-react";
@@ -61,6 +62,7 @@ export default function PdfImages() {
       const bytes = await buildImagesPdf(items, opts, { onProgress: setBuilding, shouldCancel: () => cancel.current });
       if (bytes) setResult({ blob: new Blob([bytes], { type: "application/pdf" }), pages: items.length });
     } catch (e) {
+      noteToolError(e);
       setError(/memory/i.test(String(e?.message)) ? t("الصور كبيرة على جهازك. جرّب عدد أقل منها.") : t("صار خطأ أثناء إنشاء الملف، جرّب مرة ثانية."));
     } finally {
       setBuilding(null);

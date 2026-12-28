@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useRef, useState } from "react";
 import { SIGNATURE_TOOL } from "../../../shared/tools";
 import { navigate } from "../../lib/router";
@@ -36,7 +37,8 @@ export function useSignatureCleaner() {
     try {
       paper.current = null;
       setSrc({ ...(await readSignature(file)), name: file.name });
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نقرأ الصورة. جرّب صورة ثانية."));
     } finally {
       setLoading(false);

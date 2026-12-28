@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, RotateCw, Trash2, Undo2 } from "lucide-react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
@@ -104,6 +105,7 @@ function Editor({ mode }) {
       });
       setResult(new Blob([await out.save({ useObjectStreams: true })], { type: "application/pdf" }));
     } catch (e) {
+      noteToolError(e);
       setError(pdfErrorMessage(e, file.name));
     } finally {
       setBusy(false);

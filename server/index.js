@@ -16,6 +16,7 @@ import { aiRouter } from "./routes/ai.js";
 import { convertRouter } from "./routes/convert.js";
 import { payRouter } from "./routes/pay.js";
 import { trafficCounter } from "./usage.js";
+import { logServerError } from "./errorlog.js";
 import { startUnpaidExpiry } from "./expire.js";
 import { getOrderByInvoiceToken, getSettings } from "./db.js";
 import { invoicePage } from "./messages.js";
@@ -397,7 +398,10 @@ app.use((error, req, res, next) => {
   if (error?.type === "entity.too.large") return res.status(413).json({ error: "الملف أكبر من المسموح" });
   if (error?.type === "entity.parse.failed") return res.status(400).json({ error: "بيانات غير صحيحة" });
   const status = Number(error?.status) || 500;
-  if (status >= 500) console.error(error);
+  if (status >= 500) {
+    console.error(error);
+    logServerError({ path: req.originalUrl, status, code: error?.code || error?.name, message: error?.message, ua: req.get("user-agent") });
+  }
   // أخطاءنا المقصودة (HttpError) رسالتها واضحة للعميل، والباقي نخفي تفاصيله
   res.status(status).json({ error: error instanceof HttpError || status < 500 ? error.message : "صار خطأ في السيرفر، جرّب مرة ثانية." });
 });

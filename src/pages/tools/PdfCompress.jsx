@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useRef, useState } from "react";
 import { useHandoff } from "./handoff";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
@@ -38,6 +39,7 @@ export default function PdfCompress() {
       if (res.bytes.length >= file.size) setResult({ same: true, level, recompressed: res.recompressed });
       else setResult({ blob: new Blob([res.bytes], { type: "application/pdf" }), level, recompressed: res.recompressed, rasterized: Boolean(res.rasterized) });
     } catch (e) {
+      noteToolError(e);
       setError(pdfErrorMessage(e, file.name));
     } finally {
       setProgress(null);

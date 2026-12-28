@@ -4,7 +4,7 @@ import { ToolShell } from "./ToolShell";
 import { downloadBlob } from "./pdf/engine";
 import { ErrorNote } from "./pdf/ui";
 import { translate as t } from "../../lib/i18n";
-import { toolStep as trackTool } from "../../lib/toolEvents";
+import { toolStep as trackTool, noteToolError } from "../../lib/toolEvents";
 import { logoUrl, prepareLogo } from "./image/logo";
 
 // رابط بدون http (مثل safarlibrary.com) نكمّله بـ https:// عشان الجوال يفتحه كرابط مو كنص
@@ -49,7 +49,8 @@ export default function QrTool() {
     try {
       setRaw(await prepareLogo(file));
       setTint(false);
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نقرأ الصورة."));
     }
   };

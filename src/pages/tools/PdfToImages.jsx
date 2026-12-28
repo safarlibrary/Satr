@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useRef, useState } from "react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { Field } from "../../components/Field";
@@ -61,6 +62,7 @@ export default function PdfToImages() {
         setResult({ blob: new Blob([zipSync(files, { level: 0 })], { type: "application/zip" }), name: t("{base}-صور.zip", { base: base }), count: names.length });
       }
     } catch (e) {
+      noteToolError(e);
       setError(pdfErrorMessage(e, file.name));
     } finally {
       setProgress(null);

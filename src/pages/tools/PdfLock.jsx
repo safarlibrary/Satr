@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useState } from "react";
 import { useHandoff } from "./handoff";
 import { Eye, EyeOff } from "lucide-react";
@@ -63,6 +64,7 @@ function LockTool({ mode }) {
       const out = protect ? await q.protectPdf(file.bytes, pass) : await q.unlockPdf(file.bytes, pass);
       setResult({ blob: new Blob([out], { type: "application/pdf" }), name: `${baseName(file.name)}${protect ? t("-مقفول") : t("-مفتوح")}.pdf` });
     } catch (e) {
+      noteToolError(e);
       setError(e instanceof q.PdfPasswordError ? t("كلمة السر غلط. تأكد منها وجرّب مرة ثانية.") : t("ما قدرنا نعالج الملف. ممكن يكون تالف أو بتشفير غير مدعوم."));
     } finally {
       setBusy(false);

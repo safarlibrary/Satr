@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useRef, useState } from "react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { ToolShell } from "./ToolShell";
@@ -108,6 +109,7 @@ export default function PdfSign() {
       }
       setResult({ blob: new Blob([await pdf.save({ useObjectStreams: true })], { type: "application/pdf" }), skipped });
     } catch (e) {
+      noteToolError(e);
       setError(pdfErrorMessage(e, file.name));
     } finally {
       setBusy(false);

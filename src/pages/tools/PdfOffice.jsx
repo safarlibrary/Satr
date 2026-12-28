@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useState } from "react";
 import { useHandoff } from "./handoff";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
@@ -46,10 +47,11 @@ export default function PdfOffice() {
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || t("ما قدرنا نحوّل الملف، جرّب مرة ثانية."));
+        throw Object.assign(new Error(data.error || t("ما قدرنا نحوّل الملف، جرّب مرة ثانية.")), { name: `HTTP ${res.status}` });
       }
       setResult(await res.blob());
     } catch (e) {
+      noteToolError(e);
       setError(e.message || t("صار خطأ، جرّب مرة ثانية."));
     } finally {
       setBusy(false);

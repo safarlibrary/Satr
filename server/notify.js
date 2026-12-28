@@ -157,9 +157,15 @@ export function notifyBackInStock(before, after) {
 // مشكلة واجهها ٣ عملاء أو أكثر اليوم (زر ما يستجيب، خطأ في الصفحة...). تنبيه مرة وحدة باليوم لكل مشكلة.
 const PROBLEM_NAMES = { stuck: "زر ضغطوه وما صار شي", rage: "ضغطوا كذا مرة ورا بعض وما صار شي", error: "خطأ في الصفحة", fail: "طلب للسيرفر فشل" };
 export function customerProblem(p) {
-  const text = [`⚠️ ${PROBLEM_NAMES[p.kind] ?? p.kind}`, p.label ? `«${p.label}»` : "", `الصفحة: ${p.path}`, `واجهها ${p.visitors} زوار اليوم.`, "التفاصيل: لوحة التحكم ← سلوك العملاء"].filter(Boolean).join("\n");
+  const text = [`⚠️ ${PROBLEM_NAMES[p.kind] ?? p.kind}`, p.label ? `«${p.label}»` : "", `الصفحة: ${p.path}`, `واجهها ${p.visitors} زوار اليوم.`, "التفاصيل: لوحة التحكم ← الأخطاء"].filter(Boolean).join("\n");
   run("telegram", "customer.problem", (cfg) => telegram.send(cfg, text));
   ownerEmail("customer.problem", (send) => send({ subject: `مشكلة في الموقع: ${PROBLEM_NAMES[p.kind] ?? p.kind}`, text }));
+}
+
+export function toolErrorAlert(e) {
+  const text = [`⚠️ خطأ في أداة`, `«${e.message}»`, `الصفحة: ${e.path}`, `واجهه ${e.visitors} طلاب اليوم.`, "التفاصيل: لوحة التحكم ← الأخطاء"].join("\n");
+  run("telegram", "customer.problem", (cfg) => telegram.send(cfg, text));
+  ownerEmail("customer.problem", (send) => send({ subject: "خطأ في أداة: " + e.path, text }));
 }
 
 // تنبيه أمني للمالك (تيليجرام + إيميل). المحتوى عربي دايمًا.

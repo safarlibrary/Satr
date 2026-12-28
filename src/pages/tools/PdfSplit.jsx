@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useRef, useState } from "react";
 import { useHandoff } from "./handoff";
 import { Check } from "lucide-react";
@@ -130,6 +131,7 @@ export default function PdfSplit() {
         setDoc(null); // بدون معاينة، وتقدر تكتب أرقام الصفحات
       }
     } catch (e) {
+      noteToolError(e);
       setFile(null);
       setError(pdfErrorMessage(e, f.name));
     } finally {
@@ -195,6 +197,7 @@ export default function PdfSplit() {
         setResult({ blob: new Blob([zip], { type: "application/zip" }), name: t("{base}-مقسوم.zip", { base: base }), files: outputs.length });
       }
     } catch (e) {
+      noteToolError(e);
       setError(pdfErrorMessage(e, file.name));
     } finally {
       setProgress(null);

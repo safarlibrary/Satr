@@ -7,7 +7,7 @@ const n = (v) => Number(v ?? 0).toLocaleString("ar-SA");
 const pct = (a, b) => (b ? `${Math.round((a / b) * 100).toLocaleString("ar-SA")}٪` : "—");
 const PAGE_NAMES = { "/": "الرئيسية", "/shop": "المتجر", "/checkout": "إتمام الطلب", "/school-list": "قائمة المدرسة", "/track": "تتبع الطلب", "/account": "حسابي", "/print": "الطباعة", "/tools": "أدوات الطالب" };
 let NAMES = {};
-const pageName = (p) => PAGE_NAMES[p] ?? (p.startsWith("/product/") ? `منتج: ${NAMES[decodeURIComponent(p.slice(9))] ?? decodeURIComponent(p.slice(9))}` : p);
+export const pageName = (p) => PAGE_NAMES[p] ?? (p.startsWith("/product/") ? `منتج: ${NAMES[decodeURIComponent(p.slice(9))] ?? decodeURIComponent(p.slice(9))}` : p);
 
 // ألوان الحرارة: أزرق (قليل) ← أخضر ← أصفر ← أحمر (كثير)
 const RAMP = [
@@ -126,8 +126,8 @@ const PROBLEM = {
   fail: { name: "طلب للسيرفر فشل", tint: "!bg-lilac", hint: "السيرفر ما رد أو رد بخطأ من عنده." },
 };
 // العدد بالعربي: ١ و٢ لهم كلمة، ومن ٣ لـ ١٠ جمع، وفوقها مفرد
-const count = (v, one, two, few, many) => (v === 1 ? one : v === 2 ? two : `${n(v)} ${v <= 10 ? few : many}`);
-const ago = (iso) => {
+export const count = (v, one, two, few, many) => (v === 1 ? one : v === 2 ? two : `${n(v)} ${v <= 10 ? few : many}`);
+export const ago = (iso) => {
   const m = Math.max(1, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
   if (m < 60) return `قبل ${count(m, "دقيقة", "دقيقتين", "دقائق", "دقيقة")}`;
   const h = Math.round(m / 60);
@@ -136,7 +136,7 @@ const ago = (iso) => {
 };
 
 // المشاكل اللي واجهها العملاء: نرتّبها بعدد الناس
-function Problems({ list, token, onSolved }) {
+export function Problems({ list, token, onSolved }) {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const solve = async (p) => {
@@ -155,7 +155,7 @@ function Problems({ list, token, onSolved }) {
   return (
     <section className="panel !rounded-[22px] p-4 sm:p-5 grid gap-4 min-w-0 [&>*]:min-w-0" aria-labelledby="b-problems">
       <div>
-        <h2 id="b-problems" className="m-0 text-[22px] font-extrabold">مشاكل واجهها العملاء</h2>
+        <h2 id="b-problems" className="m-0 text-[22px] font-extrabold">مشاكل في صفحات الموقع</h2>
         <p className="m-0 text-[14px] text-ink-soft">زر ضغطوه وما فتح، ضغط متكرر، أخطاء في الصفحة، أو اتصال فشل. إذا واجه نفس المشكلة ٣ أشخاص في يوم يوصلك تنبيه (تيليجرام أو الإيميل لو مفعّلين). لما تنحل اضغط «تم الحل» وتختفي، وما ترجع إلا لو صارت من جديد.</p>
         {err && <p role="alert" className="m-0 font-bold text-[#b0354f]">{err}</p>}
       </div>
@@ -244,8 +244,7 @@ export function AdminBehavior({ token }) {
   const [days, setDays] = useState(30);
   const [page, setPage] = useState(null);
   const [device, setDevice] = useState("mobile");
-  const [refresh, setRefresh] = useState(0);
-  const { data, error } = useAdminData(`/api/admin/behavior?days=${days}`, token, refresh);
+  const { data, error } = useAdminData(`/api/admin/behavior?days=${days}`, token);
   if (error) return <p role="alert" className="font-bold text-[#b0354f]">{error}</p>;
   if (!data) return <p className="lead">جاري التحميل…</p>;
   NAMES = data.names ?? {};
@@ -269,7 +268,7 @@ export function AdminBehavior({ token }) {
         ))}
       </div>
 
-      <Problems list={data.problems ?? []} token={token} onSolved={() => setRefresh((r) => r + 1)} />
+      <p className="m-0 text-[14px] text-ink-soft">مشاكل الموقع (أزرار ما تستجيب، أخطاء، اتصال فشل) صارت في تبويب «الأخطاء».</p>
 
       <Tools list={data.tools ?? []} />
 

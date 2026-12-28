@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Sparkles } from "lucide-react";
 import "./fonts";
@@ -147,7 +148,8 @@ export default function ReportMaker() {
       const nodes = [...(exportRef.current?.children ?? [])];
       if (!nodes.length) throw new Error("no pages");
       await exportPages(nodes, kind, t("تقرير-{v0}", { v0: safeName(title) || "ملف" }));
-    } catch {
+    } catch (e) {
+      noteToolError(e);
       setError(t("ما قدرنا نجهّز الملف على جهازك. جرّب مرة ثانية، أو بنص أقصر."));
     } finally {
       setMounted(false);
@@ -162,6 +164,7 @@ export default function ReportMaker() {
       const r = await aiPost("/api/ai/format", { text });
       setAiDoc({ doc: aiToDoc(r), forText: text });
     } catch (e) {
+      noteToolError(e);
       setError(e.message);
     } finally {
       setBusy(null);

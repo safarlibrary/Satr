@@ -1,3 +1,4 @@
+import { noteToolError } from "../../lib/toolEvents";
 import { useState } from "react";
 import { PDF_HUB, PDF_TOOLS } from "../../../shared/tools";
 import { Field } from "../../components/Field";
@@ -131,6 +132,7 @@ function Stamp({ mode }) {
       const blob = new Blob([await pdf.save({ useObjectStreams: true })], { type: "application/pdf" });
       setResult({ blob, skippedRotated });
     } catch (e) {
+      noteToolError(e);
       setError(pdfErrorMessage(e, file.name));
     } finally {
       setProgress(null);
