@@ -14,7 +14,7 @@ import { notifyBackInStock, orderPaid, orderStatusChanged } from "../notify.js";
 import { invoicePage, PLACEHOLDERS, renderTemplate, sendEmail } from "../messages.js";
 import * as sms from "../integrations/sms.js";
 import { getConfig } from "../integrations/index.js";
-import { securityEvent, securityReport } from "../security.js";
+import { alertsFor, markAlertsSeen, securityEvent, securityReport } from "../security.js";
 import { EXTENSIONS, fail, isSaudiMobile, normalizePhone, parseDataUrl, rateLimit, safeEqual } from "../util.js";
 import { request } from "../integrations/http.js";
 import { clearLoginFails, hashPassword } from "./customer.js";
@@ -44,8 +44,8 @@ adminRouter.post("/login", rateLimit("admin-login", 10, 15 * 60 * 1000), (req, r
     return res.status(401).json({ error: "التوكن غلط" });
   }
   const deviceToken = randomBytes(32).toString("base64url");
-  insertDevice(sha256(deviceToken), describeDevice(req.get("user-agent")));
-  securityEvent("admin_login_ok", req.ip, describeDevice(req.get("user-agent")));
+  const deviceId = insertDevice(sha256(deviceToken), describeDevice(req.get("user-agent")));
+  securityEvent("admin_login_ok", req.ip, describeDevice(req.get("user-agent")), { deviceId });
   res.json({ deviceToken });
 });
 
@@ -84,8 +84,8 @@ adminRouter.post(
       fail(403, "هذا الحساب غير مسموح له بدخول اللوحة");
     }
     const deviceToken = randomBytes(32).toString("base64url");
-    insertDevice(sha256(deviceToken), `${describeDevice(req.get("user-agent"))} · Google`);
-    securityEvent("admin_login_ok", req.ip, `${describeDevice(req.get("user-agent"))} · Google`);
+    const deviceId = insertDevice(sha256(deviceToken), `${describeDevice(req.get("user-agent"))} · Google`);
+    securityEvent("admin_login_ok", req.ip, `${describeDevice(req.get("user-agent"))} · Google`, { deviceId });
     res.json({ deviceToken });
   }),
 );
@@ -486,6 +486,12 @@ adminRouter.delete("/pay-requests/:id", (req, res) => {
 });
 
 adminRouter.get("/security", (req, res) => res.json(securityReport(req.query.days)));
+// نافذة التنبيه في لوحة التحكم: تفحصها كل دقيقة من أي تبويب
+adminRouter.get("/security/alerts", (req, res) => res.json({ alerts: alertsFor(req.device?.id, req.device?.createdAt) }));
+adminRouter.post("/security/alerts/seen", (req, res) => {
+  markAlertsSeen(req.device?.id, Array.isArray(req.body?.ids) ? req.body.ids.map(Number) : []);
+  res.json({ ok: true });
+});
 adminRouter.get("/usage", (req, res) => res.json(usageReport()));
 
 adminRouter.get("/visitors", (req, res) => res.json(visitorStats(req.query.days)));

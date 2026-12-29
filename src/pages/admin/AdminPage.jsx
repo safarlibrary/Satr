@@ -15,6 +15,7 @@ import { AdminVisitors } from "./AdminVisitors";
 import { AdminBehavior } from "./AdminBehavior";
 import { AdminErrors } from "./AdminErrors";
 import { AdminSecurity } from "./AdminSecurity";
+import { SecurityAlert } from "./SecurityAlert";
 import { AdminPayRequests } from "./AdminPayRequests";
 import { AdminCustomers } from "./AdminCustomers";
 import { AdminAlerts, AdminCarts, AdminReviews } from "./AdminFollowUps";
@@ -189,6 +190,7 @@ function AdminDashboard({ token: c, onSignOut: r }) {
   const [o, f] = useState("orders");
   return (
     <section className="wrap pt-8">
+      <SecurityAlert token={c} onOpenSecurity={() => f("security")} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="m-0 text-[30px] font-extrabold">لوحة الإدارة</h1>
         <button className="btn btn-paper btn-sm" onClick={r}>
