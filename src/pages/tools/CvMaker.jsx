@@ -42,6 +42,8 @@ export default function CvMaker() {
   const [scale, setScale] = useState(0.45);
   const [overflow, setOverflow] = useState(false);
   const [suggest, setSuggest] = useState(null);
+  const [offerRewrite, setOfferRewrite] = useState(false);
+  const aiRef = useRef(null);
   const ai = useAiStatus();
   const wrapRef = useRef(null);
   const pageRef = useRef(null);
@@ -141,6 +143,7 @@ export default function CvMaker() {
     setSuggest(null);
     setPasteOpen(false);
     setImportMsg(t("عبّينا {v0} قسم من سيرتك. راجعها وعدّل اللي تحتاجه.", { v0: filled.toLocaleString(loc()) }));
+    setOfferRewrite(true);
   };
   const importFile = async (file) => {
     if (!file) return;
@@ -158,24 +161,36 @@ export default function CvMaker() {
     }
   };
 
-  const askAi = async () => {
+  // instruction = طلب تعديل على آخر نسخة (مثلًا «خل الملخص أقصر»)
+  const askAi = async (instruction = "") => {
     setError("");
-    setBusy("ai");
+    setBusy(instruction ? "revise" : "ai");
+    setOfferRewrite(false);
     try {
-      const r = await aiPost("/api/ai/cv", {
-        lang: d.lang,
-        title: d.title,
-        summary: d.summary,
-        skills: d.skills,
-        experience: d.experience.map((j) => ({ title: j.title, company: j.company, period: j.period, details: j.details })),
-        projects: d.projects,
-        education: d.education,
-        certs: d.certs,
-      });
+      const body = instruction && suggest
+        ? {
+            lang: d.lang,
+            instruction,
+            draft: { ...suggest, experience: suggest.experience.map((e, i) => ({ job: [d.experience[i]?.title, d.experience[i]?.company].filter(Boolean).join(" | "), bullets: e.bullets })) },
+          }
+        : {
+            lang: d.lang,
+            title: d.title,
+            summary: d.summary,
+            skills: d.skills,
+            experience: d.experience.map((j) => ({ title: j.title, company: j.company, period: j.period, details: j.details })),
+            projects: d.projects,
+            education: d.education,
+            certs: d.certs,
+          };
+      const r = await aiPost("/api/ai/cv", body);
       setSuggest(r);
+      requestAnimationFrame(() => aiRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+      return true;
     } catch (e) {
       noteToolError(e);
       setError(e.message);
+      return false;
     } finally {
       setBusy(null);
     }
@@ -228,6 +243,19 @@ export default function CvMaker() {
             </div>
           )}
           {importMsg && <p role="status" className="m-0 font-bold text-leaf text-[15px]">{importMsg}</p>}
+          {offerRewrite && ai.available && (
+            <div className="grid gap-2">
+              <p className="m-0 text-[15px]">{t("تبي نعيد صياغتها ونرتّبها بأسلوب ATS، ولا تخليها مثل ما هي؟")}</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-sm btn-pink" disabled={busy !== null} onClick={() => askAi()}>
+                  {busy === "ai" ? t("جاري الترتيب…") : t("أعد صياغتها")}
+                </button>
+                <button type="button" className="btn btn-sm btn-paper" onClick={() => setOfferRewrite(false)}>
+                  {t("خلّها مثل ما هي")}
+                </button>
+              </div>
+            </div>
+          )}
         </section>
 
         <div className="flex gap-2 lg:hidden" role="tablist" aria-label={t("الأقسام")}>
@@ -270,7 +298,7 @@ export default function CvMaker() {
                     <label className="label" htmlFor={`cv-jd-${i}`}>
                       {t("وش سويت؟ (سطر لكل نقطة)")}
                     </label>
-                    <p className="m-0 mb-1.5 text-[13px] text-ink-soft">{t("تقدر تبدأ النقطة بعنوان قصير ونقطتين (مثل «إدارة العملاء: …») ويطلع عريض.")}</p>
+                    <p className="m-0 mb-1.5 text-[13px] text-ink-soft">{t("تقدر تبدأ النقطة بعنوان قصير ونقطتين (مثل «إدارة العملاء: …») ويطلع عريض، واللي بين ** ** يطلع عريض بعد.")}</p>
                     <textarea id={`cv-jd-${i}`} className="field min-h-24 resize-y leading-relaxed" value={j.details} onChange={setRow("experience", i, "details")} />
                   </div>
                   <button type="button" className="btn btn-sm btn-paper justify-self-start sm:col-span-2" onClick={() => removeRow("experience", i, blankJob)}>
@@ -336,7 +364,7 @@ export default function CvMaker() {
               </div>
             </fieldset>
 
-            <section className="panel stitched !rounded-[24px] p-5 sm:p-6 grid gap-3" aria-labelledby="cv-ai">
+            <section ref={aiRef} className="panel stitched !rounded-[24px] p-5 sm:p-6 grid gap-3 scroll-mt-24" aria-labelledby="cv-ai">
               <h2 id="cv-ai" className="relative m-0 text-[20px] font-extrabold flex items-center gap-2">
                 <Sparkles size={22} className="text-leaf" aria-hidden="true" /> {t("اقتراحات بالذكاء الاصطناعي")}
               </h2>
@@ -347,7 +375,7 @@ export default function CvMaker() {
                     {ai.dailyLimit ? t(" الحد اليومي {v0} مرات.", { v0: ai.dailyLimit.toLocaleString(loc()) }) : ""}
                   </p>
                   <div className="relative">
-                    <button type="button" className="btn btn-pink" disabled={busy !== null || !hasContent} onClick={askAi}>
+                    <button type="button" className="btn btn-pink" disabled={busy !== null || !hasContent} onClick={() => askAi()}>
                       {busy === "ai" ? t("جاري الترتيب…") : t("رتّب سيرتي")}
                     </button>
                   </div>
@@ -355,7 +383,7 @@ export default function CvMaker() {
               ) : (
                 <p className="relative m-0 text-[15px] text-ink-soft">{ai.ready ? t("الاقتراحات الذكية غير مفعّلة حاليًا. تقدر تكمل السيرة وتحمّلها بدونها.") : t("جاري التحقق…")}</p>
               )}
-              {suggest && <Suggestions s={suggest} d={d} setD={setD} onClose={() => setSuggest(null)} />}
+              {suggest && <Suggestions s={suggest} d={d} setD={setD} busy={busy} onRevise={askAi} onClose={() => setSuggest(null)} />}
             </section>
 
             <p className="m-0 text-[14px] text-ink-soft">
@@ -430,7 +458,8 @@ export default function CvMaker() {
 }
 
 // نتائج الذكاء الاصطناعي: كل جزء له زر «استخدمه»، أو «استخدم الكل»، وأنت تقرر
-function Suggestions({ s, d, setD, onClose }) {
+function Suggestions({ s, d, setD, busy, onRevise, onClose }) {
+  const [ask, setAsk] = useState("");
   const jobs = d.experience;
   const apply = {
     title: (x) => ({ ...x, title: s.title }),
@@ -463,21 +492,21 @@ function Suggestions({ s, d, setD, onClose }) {
       {s.title && (
         <div className="grid gap-2">
           <b>{t("المسمى")}</b>
-          <p className="m-0 text-[15px]">{s.title}</p>
+          <p className="m-0 text-[15px]" dir="auto">{s.title}</p>
           <Use fn={apply.title} />
         </div>
       )}
       {s.summary && (
         <div className="grid gap-2">
           <b>{t("نبذة مقترحة")}</b>
-          <p className="m-0 text-[15px]">{plain(s.summary)}</p>
+          <p className="m-0 text-[15px]" dir="auto">{plain(s.summary)}</p>
           <Use fn={apply.summary} />
         </div>
       )}
       {s.skills.length > 0 && (
         <div className="grid gap-2">
           <b>{t("المهارات")}</b>
-          <ul className="m-0 ps-5 text-[15px]">
+          <ul className="m-0 ps-5 text-[15px]" dir="auto">
             {s.skills.map((x, k) => (
               <li key={k}>{plain(x)}</li>
             ))}
@@ -489,7 +518,7 @@ function Suggestions({ s, d, setD, onClose }) {
         e.bullets.length && jobs[i] ? (
           <div key={i} className="grid gap-2">
             <b>{t("نقاط مقترحة:")} {jobs[i].title || t("خبرة {v0}", { v0: (i + 1).toLocaleString(loc()) })}</b>
-            <ul className="m-0 ps-5 text-[15px]">
+            <ul className="m-0 ps-5 text-[15px]" dir="auto">
               {e.bullets.map((b, k) => (
                 <li key={k}>{plain(b)}</li>
               ))}
@@ -501,7 +530,7 @@ function Suggestions({ s, d, setD, onClose }) {
       {s.projects.length > 0 && (
         <div className="grid gap-2">
           <b>{t("المشاريع")}</b>
-          <ul className="m-0 ps-5 text-[15px]">
+          <ul className="m-0 ps-5 text-[15px]" dir="auto">
             {s.projects.map((x, k) => (
               <li key={k}>{plain(x)}</li>
             ))}
@@ -509,6 +538,22 @@ function Suggestions({ s, d, setD, onClose }) {
           <Use fn={apply.projects} />
         </div>
       )}
+      <div className="grid gap-2 border-t-2 border-dashed border-ink/30 pt-3">
+        <label className="label" htmlFor="cv-revise">
+          {t("تبي تعديل؟ اكتب وش نغيّر")}
+        </label>
+        <textarea id="cv-revise" className="field min-h-20 resize-y" dir="auto" maxLength={400} value={ask} onChange={(e) => setAsk(e.target.value)} placeholder={t("مثلًا: خل الملخص أقصر، ركّز على خبرة المبيعات، غيّر صياغة أول نقطة")} />
+        <button
+          type="button"
+          className="btn btn-sm justify-self-start"
+          disabled={busy !== null || ask.trim().length < 3}
+          onClick={async () => {
+            if (await onRevise(ask.trim())) setAsk("");
+          }}
+        >
+          {busy === "revise" ? t("جاري التعديل…") : t("عدّلها")}
+        </button>
+      </div>
       <button type="button" className="btn btn-sm btn-paper justify-self-start" onClick={onClose}>
         {t("إغلاق")}
       </button>

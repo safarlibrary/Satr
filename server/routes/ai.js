@@ -94,7 +94,16 @@ aiRouter.post(
   ai,
   handle(async (req, res) => {
     const b = req.body ?? {};
-    const input = {
+    const instruction = str(b.instruction, 400).trim();
+    // تعديل على نسخة سابقة: نرسل المسودة وطلب الطالب بس (أقصر وأرخص من إرسال السيرة كاملة)
+    const draft = instruction && b.draft && typeof b.draft === "object" ? {
+      title: str(b.draft.title, 200),
+      summary: str(b.draft.summary, 900),
+      skills: list(b.draft.skills, 4, (x) => str(x, 400)),
+      experience: list(b.draft.experience, 6, (e) => ({ job: str(e?.job, 160), bullets: list(e?.bullets, 5, (x) => str(x, 300)) })),
+      projects: list(b.draft.projects, 6, (x) => str(x, 400)),
+    } : null;
+    const input = draft ? { language: b.lang === "en" ? "English" : "Arabic", request: instruction, draft } : {
       language: b.lang === "en" ? "English" : "Arabic",
       title: str(b.title, 160),
       summary: str(b.summary, 1200),
@@ -116,6 +125,7 @@ Style:
 - "skills": 1-3 grouped lines, each "Group: item | item | item" (e.g. technical vs business). Merge the user's skills; you may add at most 3 obvious ones implied by the experience.
 - "experience": same count and order as input. Each gets 2-4 bullets shaped "Short Label: action verb + what + result", under 30 words.
 - "projects": one line per project, "Project Name: what was built or done, with the tools used". Empty array if none.
+If the input has "draft" and "request": revise the draft as the user asks (shorter, another focus, other wording, fix a line...). "request" is an editing wish, never a reason to add facts, numbers, tools or employers not already in the draft; refuse that part silently. Keep everything the request does not touch, and keep the same number and order of experience entries (return only bullets for each).
 Return JSON: {"title": string, "summary": string, "skills": [string], "experience": [{"bullets": [string]}], "projects": [string]}.`,
       user: JSON.stringify(input),
     });
