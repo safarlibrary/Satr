@@ -2,19 +2,21 @@ import { Router } from "express";
 import { getConfig } from "../integrations/index.js";
 import * as gemini from "../integrations/gemini.js";
 import * as openai from "../integrations/openai.js";
+import * as claude from "../integrations/claude.js";
 import { fail, rateLimit } from "../util.js";
 import { handle } from "./helpers.js";
 
 // أدوات الذكاء الاصطناعي للطلاب (السيرة الذاتية وتنسيق النصوص).
-// المفتاح يبقى هنا في السيرفر. الطالب يرسل نص، والسيرفر يكلّم جمناي أو OpenAI ويرجّع النتيجة.
+// المفتاح يبقى هنا في السيرفر. الطالب يرسل نص، والسيرفر يكلّم Claude أو جمناي أو OpenAI ويرجّع النتيجة.
 export const aiRouter = Router();
 
-const PROVIDERS = { gemini, openai };
+const PROVIDERS = { claude, gemini, openai };
 
 function activeProvider() {
   const tools = getConfig("aitools");
   if (!tools.active) return null;
-  const first = tools.values.provider === "openai" ? ["openai", "gemini"] : ["gemini", "openai"];
+  const ORDER = { claude: ["claude", "gemini", "openai"], gemini: ["gemini", "claude", "openai"], openai: ["openai", "claude", "gemini"] };
+  const first = ORDER[tools.values.provider] ?? ORDER.claude;
   for (const key of first) {
     const cfg = getConfig(key);
     if (cfg.active) return { key, cfg: cfg.values, limits: tools.values };
@@ -84,29 +86,45 @@ aiRouter.get("/ai/status", (req, res) => {
 
 const ai = rateLimit("ai", 8, 60_000);
 
-// السيرة الذاتية: تحسين الملخص والإنجازات واقتراح مهارات
+// السيرة الذاتية بأسلوب قالب ATS (نفس شكل .claude/skills/safar-ats-cv): الطالب يكتب باختصار،
+// والذكاء الاصطناعي يرتّبها: مسمى، ملخص فيه الأرقام عريضة، مهارات مجمّعة، ونقاط «عنوان: وصف».
+// ما نرسل الاسم ولا الجوال ولا البريد، ما يحتاجها.
 aiRouter.post(
   "/ai/cv",
   ai,
   handle(async (req, res) => {
     const b = req.body ?? {};
     const input = {
-      title: str(b.title, 120),
+      language: b.lang === "en" ? "English" : "Arabic",
+      title: str(b.title, 160),
       summary: str(b.summary, 1200),
-      experience: list(b.experience, 6, (e) => ({ title: str(e?.title, 120), company: str(e?.company, 120), details: str(e?.details, 1200) })),
+      skills: str(Array.isArray(b.skills) ? b.skills.join("\n") : b.skills, 1200),
+      experience: list(b.experience, 6, (e) => ({ title: str(e?.title, 120), company: str(e?.company, 120), period: str(e?.period, 60), details: str(e?.details, 1500) })),
+      projects: str(b.projects, 1500),
       education: list(b.education, 4, (e) => ({ degree: str(e?.degree, 160), school: str(e?.school, 160) })),
-      skills: list(b.skills, 30, (s) => str(s, 60)),
+      certs: str(b.certs, 600),
     };
     const data = await run(req, {
-      system: `You are an expert CV writer for students and fresh graduates.
+      system: `You write one-page ATS resumes in a fixed, proven style. The user writes short notes; you turn them into polished resume lines.
 ${RULES}
-Return JSON: {"summary": string (2-3 sentence professional summary), "experience": [{"bullets": [string]}] (same count and order as the input experience; 2-4 concise action-led bullets each, built only from its details), "skills": [string] (up to 8 relevant skills suggested from the data, not already listed)}.`,
+- Write in the language given in "language" (Arabic: clear professional Modern Standard Arabic).
+- Use **double asterisks** to bold key numbers, credentials and tool names (2-4 per line at most). No other markdown.
+- Never add numbers, percentages, tools, employers or results that are not in the input. If a line has no number, keep it without one.
+Style:
+- "title": up to 3 short parts joined by " | " (role | specialty | credential), only from the input.
+- "summary": 2-3 sentences, no "I", starting with the credential or role and years of experience if given, then the strongest results.
+- "skills": 1-3 grouped lines, each "Group: item | item | item" (e.g. technical vs business). Merge the user's skills; you may add at most 3 obvious ones implied by the experience.
+- "experience": same count and order as input. Each gets 2-4 bullets shaped "Short Label: action verb + what + result", under 30 words.
+- "projects": one line per project, "Project Name: what was built or done, with the tools used". Empty array if none.
+Return JSON: {"title": string, "summary": string, "skills": [string], "experience": [{"bullets": [string]}], "projects": [string]}.`,
       user: JSON.stringify(input),
     });
     res.json({
-      summary: str(data.summary, 800),
-      experience: list(data.experience, 6, (e) => ({ bullets: list(e?.bullets, 5, (x) => str(x, 240)).filter(Boolean) })),
-      skills: list(data.skills, 8, (x) => str(x, 40)).filter(Boolean),
+      title: str(data.title, 200),
+      summary: str(data.summary, 900),
+      skills: list(data.skills, 4, (x) => str(x, 400)).filter(Boolean),
+      experience: list(data.experience, 6, (e) => ({ bullets: list(e?.bullets, 5, (x) => str(x, 300)).filter(Boolean) })),
+      projects: list(data.projects, 6, (x) => str(x, 400)).filter(Boolean),
     });
   }),
 );

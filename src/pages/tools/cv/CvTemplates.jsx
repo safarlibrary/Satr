@@ -8,8 +8,17 @@ export const CV_TEMPLATES = [
   { id: "minimal", name: "بسيط" },
 ];
 
-const lines = (s) => String(s ?? "").split(/\r?\n/).map((x) => x.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean);
-const items = (s) => String(s ?? "").split(/[\n,،؛;]/).map((x) => x.trim()).filter(Boolean);
+// قوالب التصميم ما تعرض العريض: نشيل ** ونشيل «المجموعة:» من سطور المهارات المجمّعة (أسلوب ATS)
+const unbold = (s) => String(s ?? "").replace(/\*\*/g, "");
+const lines = (s) => unbold(s).split(/\r?\n/).map((x) => x.replace(/^[\s•\-–*]+/, "").trim()).filter(Boolean);
+const items = (s) =>
+  unbold(s)
+    .split(/\r?\n/)
+    .map((l) => l.replace(/^[^:：|]{2,40}[:：]\s+/, ""))
+    .join("\n")
+    .split(/[\n,،؛;|]/)
+    .map((x) => x.trim().replace(/\.$/, ""))
+    .filter(Boolean);
 
 const T = {
   ar: {
@@ -91,7 +100,7 @@ export function CvTemplate({ id, d, ex }) {
           {(d.summary || !ex) && (
             <section className="sec">
               <h2>{t.summary}</h2>
-              <p>{show(d.summary, t.phSummary)}</p>
+              <p>{show(unbold(d.summary), t.phSummary)}</p>
             </section>
           )}
           <section className="sec">
@@ -165,7 +174,7 @@ export function CvTemplate({ id, d, ex }) {
       {(d.summary || !ex) && (
         <section className="sec">
           <h2>{t.summary}</h2>
-          <p>{show(d.summary, t.phSummary)}</p>
+          <p>{show(unbold(d.summary), t.phSummary)}</p>
         </section>
       )}
       <section className="sec">

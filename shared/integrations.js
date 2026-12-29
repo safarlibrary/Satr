@@ -189,10 +189,21 @@ export const INTEGRATION_DEFINITIONS = [
     ],
   },
   {
+    key: "claude",
+    group: "ai",
+    name: "Claude (Anthropic)",
+    description: "مزوّد ثالث لأدوات الذكاء الاصطناعي. الافتراضي Haiku 5.5، أرخص نموذج عندهم (تقريبًا هللة أو أقل للسيرة الواحدة). إذا فعّلته يصير هو الأول تلقائيًا، أو اختر من الإعدادات تحت.",
+    docs: "https://platform.claude.com/settings/keys",
+    fields: [
+      { name: "apiKey", label: "مفتاح Anthropic (API Key)", type: "secret", placeholder: "sk-ant-…", required: true },
+      { name: "model", label: "النموذج", type: "text", default: "claude-haiku-5-5", help: "اتركه claude-haiku-5-5 للأرخص. للجودة الأعلى بسعر أكبر: claude-sonnet-5-6" },
+    ],
+  },
+  {
     key: "aitools",
     group: "ai",
     name: "إعدادات أدوات الذكاء الاصطناعي",
-    description: "التحكم في الحدود عشان ما يكبّر عليك المبلغ. فعّل هذا الخيار عشان تظهر أدوات الاقتراحات للطلاب بعد ما تضيف مفتاح جمناي أو OpenAI.",
+    description: "التحكم في الحدود عشان ما يكبّر عليك المبلغ. فعّل هذا الخيار عشان تظهر أدوات الاقتراحات للطلاب بعد ما تضيف مفتاح Claude أو جمناي أو OpenAI.",
     fields: [
       {
         name: "provider",
@@ -200,7 +211,8 @@ export const INTEGRATION_DEFINITIONS = [
         type: "select",
         default: "auto",
         options: [
-          ["auto", "تلقائي (جمناي أول، وإذا ما اشتغل OpenAI)"],
+          ["auto", "تلقائي (Claude أول، بعده جمناي، بعده OpenAI)"],
+          ["claude", "Claude أول"],
           ["gemini", "جمناي أول"],
           ["openai", "شات جي بي تي أول"],
         ],

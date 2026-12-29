@@ -28,7 +28,6 @@ function loadSaved() {
   return null;
 }
 
-const skillList = (s) => String(s ?? "").split(/[\n,،؛;]/).map((x) => x.trim()).filter(Boolean);
 
 export default function CvMaker() {
   const saved = useRef(loadSaved()).current;
@@ -164,11 +163,14 @@ export default function CvMaker() {
     setBusy("ai");
     try {
       const r = await aiPost("/api/ai/cv", {
+        lang: d.lang,
         title: d.title,
         summary: d.summary,
-        experience: d.experience.map((j) => ({ title: j.title, company: j.company, details: j.details })),
+        skills: d.skills,
+        experience: d.experience.map((j) => ({ title: j.title, company: j.company, period: j.period, details: j.details })),
+        projects: d.projects,
         education: d.education,
-        skills: skillList(d.skills),
+        certs: d.certs,
       });
       setSuggest(r);
     } catch (e) {
@@ -179,7 +181,7 @@ export default function CvMaker() {
     }
   };
 
-  const hasContent = Boolean(d.summary || d.title || d.experience.some((j) => j.details || j.title) || d.education.some((e) => e.degree));
+  const hasContent = Boolean(d.summary || d.title || d.skills || d.projects || d.experience.some((j) => j.details || j.title) || d.education.some((e) => e.degree));
 
   return (
     <ToolShell meta={CV_TOOL} privacy="ai">
@@ -341,12 +343,12 @@ export default function CvMaker() {
               {ai.available ? (
                 <>
                   <p className="relative m-0 text-[15px] text-ink-soft">
-                    {t("يحسّن صياغة النبذة والنقاط ويقترح مهارات، بدون ما يضيف معلومات من عنده. نصك يروح للذكاء الاصطناعي بس لما تضغط الزر.")}
+                    {t("اكتب باختصار: وش سويت في كل وظيفة، وأي رقم عندك (عدد، نسبة، مبلغ). الذكاء الاصطناعي يرتّبها بشكل سيرة ATS احترافية، بدون ما يضيف معلومات أو أرقام من عنده. ما نرسل اسمك ولا جوالك ولا بريدك، والنص يروح بس لما تضغط الزر.")}
                     {ai.dailyLimit ? t(" الحد اليومي {v0} مرات.", { v0: ai.dailyLimit.toLocaleString(loc()) }) : ""}
                   </p>
                   <div className="relative">
                     <button type="button" className="btn btn-pink" disabled={busy !== null || !hasContent} onClick={askAi}>
-                      {busy === "ai" ? t("جاري التفكير…") : t("اقترح لي تحسينات")}
+                      {busy === "ai" ? t("جاري الترتيب…") : t("رتّب سيرتي")}
                     </button>
                   </div>
                 </>
@@ -427,19 +429,60 @@ export default function CvMaker() {
   );
 }
 
-// نتائج الذكاء الاصطناعي: كل اقتراح له زر «استخدمه» وأنت تقرر
+// نتائج الذكاء الاصطناعي: كل جزء له زر «استخدمه»، أو «استخدم الكل»، وأنت تقرر
 function Suggestions({ s, d, setD, onClose }) {
   const jobs = d.experience;
-  const newSkills = s.skills.filter((x) => !skillList(d.skills).includes(x));
+  const apply = {
+    title: (x) => ({ ...x, title: s.title }),
+    summary: (x) => ({ ...x, summary: s.summary }),
+    skills: (x) => ({ ...x, skills: s.skills.join("\n") }),
+    projects: (x) => ({ ...x, projects: s.projects.join("\n") }),
+    job: (i) => (x) => ({ ...x, experience: x.experience.map((j, k) => (k === i && s.experience[i]?.bullets.length ? { ...j, details: s.experience[i].bullets.join("\n") } : j)) }),
+  };
+  const all = () =>
+    setD((x) => {
+      let y = x;
+      if (s.title) y = apply.title(y);
+      if (s.summary) y = apply.summary(y);
+      if (s.skills.length) y = apply.skills(y);
+      if (s.projects.length) y = apply.projects(y);
+      s.experience.forEach((_, i) => (y = apply.job(i)(y)));
+      return y;
+    });
+  const Use = ({ fn }) => (
+    <button type="button" className="btn btn-sm justify-self-start" onClick={() => setD(fn)}>
+      {t("استخدمها")}
+    </button>
+  );
+  const plain = (x) => x.replace(/\*\*/g, "");
   return (
     <div className="relative grid gap-3 rounded-2xl border-2 border-ink bg-card p-4">
+      <button type="button" className="btn btn-pink justify-self-start" onClick={all}>
+        {t("استخدم الكل")}
+      </button>
+      {s.title && (
+        <div className="grid gap-2">
+          <b>{t("المسمى")}</b>
+          <p className="m-0 text-[15px]">{s.title}</p>
+          <Use fn={apply.title} />
+        </div>
+      )}
       {s.summary && (
         <div className="grid gap-2">
           <b>{t("نبذة مقترحة")}</b>
-          <p className="m-0 text-[15px]">{s.summary}</p>
-          <button type="button" className="btn btn-sm justify-self-start" onClick={() => setD((x) => ({ ...x, summary: s.summary }))}>
-            {t("استخدمها")}
-          </button>
+          <p className="m-0 text-[15px]">{plain(s.summary)}</p>
+          <Use fn={apply.summary} />
+        </div>
+      )}
+      {s.skills.length > 0 && (
+        <div className="grid gap-2">
+          <b>{t("المهارات")}</b>
+          <ul className="m-0 ps-5 text-[15px]">
+            {s.skills.map((x, k) => (
+              <li key={k}>{plain(x)}</li>
+            ))}
+          </ul>
+          <Use fn={apply.skills} />
         </div>
       )}
       {s.experience.map((e, i) =>
@@ -448,22 +491,22 @@ function Suggestions({ s, d, setD, onClose }) {
             <b>{t("نقاط مقترحة:")} {jobs[i].title || t("خبرة {v0}", { v0: (i + 1).toLocaleString(loc()) })}</b>
             <ul className="m-0 ps-5 text-[15px]">
               {e.bullets.map((b, k) => (
-                <li key={k}>{b}</li>
+                <li key={k}>{plain(b)}</li>
               ))}
             </ul>
-            <button type="button" className="btn btn-sm justify-self-start" onClick={() => setD((x) => ({ ...x, experience: x.experience.map((j, k) => (k === i ? { ...j, details: e.bullets.join("\n") } : j)) }))}>
-              {t("استخدمها")}
-            </button>
+            <Use fn={apply.job(i)} />
           </div>
         ) : null,
       )}
-      {newSkills.length > 0 && (
+      {s.projects.length > 0 && (
         <div className="grid gap-2">
-          <b>{t("مهارات مقترحة")}</b>
-          <p className="m-0 text-[15px]">{newSkills.join(t("، "))}</p>
-          <button type="button" className="btn btn-sm justify-self-start" onClick={() => setD((x) => ({ ...x, skills: [...skillList(x.skills), ...newSkills].join(t("، ")) }))}>
-            {t("أضفها")}
-          </button>
+          <b>{t("المشاريع")}</b>
+          <ul className="m-0 ps-5 text-[15px]">
+            {s.projects.map((x, k) => (
+              <li key={k}>{plain(x)}</li>
+            ))}
+          </ul>
+          <Use fn={apply.projects} />
         </div>
       )}
       <button type="button" className="btn btn-sm btn-paper justify-self-start" onClick={onClose}>
