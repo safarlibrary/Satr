@@ -330,6 +330,40 @@ for (const id of ["notebook-fashion-mini", "gel-pen-glitter"]) {
   }
 }
 
+// تصاميم جديدة تنضاف لمنتج له كمية لكل لون: نضيف الناقص منها بكميته وصورته (ما نلمس كميات الموجود).
+for (const id of ["notebook-fashion-mini"]) {
+  const row = db.prepare("SELECT data FROM products WHERE id = ?").get(id);
+  const seed = SEED_PRODUCTS.find((p) => p.id === id);
+  const data = row && JSON.parse(row.data);
+  if (!data?.colorStock || !seed?.colorStock) continue;
+  const missing = seed.colors.filter((c) => !data.colors?.includes(c));
+  if (!missing.length) continue;
+  data.colors = [...(data.colors ?? []), ...missing];
+  data.colorImages = { ...(data.colorImages ?? {}) };
+  let added = 0;
+  for (const c of missing) {
+    data.colorStock[c] = seed.colorStock[c] ?? 0;
+    if (seed.colorImages?.[c]) data.colorImages[c] = seed.colorImages[c];
+    added += data.colorStock[c];
+  }
+  data.details = seed.details;
+  db.prepare("UPDATE products SET data = ?, stock = stock + ? WHERE id = ?").run(JSON.stringify(data), added, id);
+}
+
+// الجل اللامع: «بترولي» انضم لـ«كحلي» (أقرب اسم دارج)، مرة وحدة في قاعدة موجودة.
+{
+  const row = db.prepare("SELECT data FROM products WHERE id = 'gel-pen-glitter'").get();
+  const data = row && JSON.parse(row.data);
+  if (data?.colorStock && data.colorStock["بترولي"] !== undefined) {
+    data.colorStock["كحلي"] = (data.colorStock["كحلي"] ?? 0) + data.colorStock["بترولي"];
+    delete data.colorStock["بترولي"];
+    data.colors = (data.colors ?? []).filter((c) => c !== "بترولي");
+    if (!data.colors.includes("كحلي")) data.colors.push("كحلي");
+    data.details = ["حبر لامع", `${data.colors.length.toLocaleString("ar-SA")} لون`];
+    db.prepare("UPDATE products SET data = ? WHERE id = 'gel-pen-glitter'").run(JSON.stringify(data));
+  }
+}
+
 // دفتر السلك القديم صار بألوان وكمية لكل لون: نحدّثه مرة وحدة لو ما زال بدون ألوان.
 {
   const row = db.prepare("SELECT data FROM products WHERE id = 'notebook-spiral-blue'").get();

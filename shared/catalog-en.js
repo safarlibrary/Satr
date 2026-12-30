@@ -78,7 +78,7 @@ export const PRODUCT_EN = {
   "gel-pen-glitter": {
     name: "Glitter Gel Pen",
     description: "A gel pen with coloured glitter ink for decorating and headings.",
-    details: ["Glitter ink", "21 colours"],
+    details: ["Glitter ink", "20 colours"],
   },
   "pen-10color-bunny": {
     name: "10-Colour Bunny Pen",
@@ -234,7 +234,7 @@ export const PRODUCT_EN = {
   "punch-prima": {"name": "Prima Two-Hole Punch", "description": "A metal two-hole punch for up to 40 sheets at once.", "details": ["Up to 40 sheets", "Two 6 mm holes", "Metal"]},
   "staples-prima": {"name": "Prima Staples 26/6", "description": "A pack of 1000 staples, size 26/6, for standard staplers.", "details": ["1000 staples", "Size 26/6", "Up to 25 sheets"]},
   "staples-prima-box": {"name": "Prima Staples 26/6, Box", "description": "A box of 20 packs of 26/6 staples, 1000 staples each.", "details": ["20 packs", "20,000 staples", "Size 26/6"]},
-  "notebook-fashion-mini": {"name": "fashion Notes Pocket Notebook", "description": "A small hardcover notebook with an elastic closure and page edges printed to match the cover.", "details": ["7.5 × 10.5 cm", "Hardcover", "Elastic closure", "3 designs"]},
+  "notebook-fashion-mini": {"name": "fashion Notes Pocket Notebook", "description": "A small hardcover notebook with an elastic closure and page edges printed to match the cover.", "details": ["7.5 × 10.5 cm", "Hardcover", "Elastic closure", "8 designs"]},
   "id-holder-prima": {"name": "Prima ID Card Holder with Lanyard", "description": "A black horizontal card holder with a clear window and a black lanyard.", "details": ["Card size 85 × 54 mm", "Horizontal", "With lanyard"]},
   "id-holder-prima-6": {"name": "Prima ID Card Holder with Lanyard, 6 Pack", "description": "A pack of 6 black horizontal card holders, each with a lanyard.", "details": ["6 pieces", "Card size 85 × 54 mm", "With lanyard"]},
   "eraser-roco": {"name": "Roco Eraser", "description": "A white eraser that cleanly removes pencil on paper and tracing paper, PVC free.", "details": ["PVC free", "For paper and tracing paper", "Price per piece"]},
@@ -249,4 +249,5 @@ export const COLOR_EN = {
   "أزرق سماوي": "Sky blue", "أزرق ملكي": "Royal blue", أرجواني: "Magenta", ليلكي: "Lilac", "بنفسجي فاتح": "Light purple", بني: "Brown",
   "بني غامق": "Dark brown", "أخضر وبنفسجي": "Green & purple", أزرق: "Blue", دببة: "Bears", قطط: "Cats", مربعات: "Gingham", أقحوان: "Daisy", HAPPY: "HAPPY",
   زيتي: "Olive", ذهبي: "Gold", فضي: "Silver", مرجاني: "Coral", عنابي: "Maroon", نحاسي: "Copper", بترولي: "Petrol blue",
+  "قوس قزح": "Rainbow", "زهور HAPPY": "Floral HAPPY", "مربعات بنفسجية": "Lilac pixels", "دوائر وردية": "Pink dots", "زهور كبيرة": "Big flowers",
 };
