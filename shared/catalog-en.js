@@ -78,7 +78,7 @@ export const PRODUCT_EN = {
   "gel-pen-glitter": {
     name: "Glitter Gel Pen",
     description: "A gel pen with coloured glitter ink for decorating and headings.",
-    details: ["Glitter ink", "24 colours"],
+    details: ["Glitter ink", "21 colours"],
   },
   "pen-10color-bunny": {
     name: "10-Colour Bunny Pen",
@@ -248,4 +248,5 @@ export const COLOR_EN = {
   برتقالي: "Orange", "برتقالي فاتح": "Light orange", ليموني: "Lime", "أخضر غامق": "Dark green", نعناعي: "Mint", تركوازي: "Turquoise",
   "أزرق سماوي": "Sky blue", "أزرق ملكي": "Royal blue", أرجواني: "Magenta", ليلكي: "Lilac", "بنفسجي فاتح": "Light purple", بني: "Brown",
   "بني غامق": "Dark brown", "أخضر وبنفسجي": "Green & purple", أزرق: "Blue", دببة: "Bears", قطط: "Cats", مربعات: "Gingham", أقحوان: "Daisy", HAPPY: "HAPPY",
+  زيتي: "Olive", ذهبي: "Gold", فضي: "Silver", مرجاني: "Coral", عنابي: "Maroon", نحاسي: "Copper",
 };
