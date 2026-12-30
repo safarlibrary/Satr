@@ -318,6 +318,18 @@ for (const id of ["notebook-spiral-a5-60","notebook-hardcover-a4-60","notebook-h
   if (product && !db.prepare("SELECT 1 FROM products WHERE id = ?").get(id)) insertProduct({ ...product, cost: SEED_COSTS[id], stock: product.stock ?? 10, active: true });
 }
 
+// دفتر fashion Notes: كمية لكل تصميم (٣ حبات) بدل كمية وحدة، مرة وحدة لو ما له كمية لكل لون.
+{
+  const row = db.prepare("SELECT data FROM products WHERE id = 'notebook-fashion-mini'").get();
+  const seed = SEED_PRODUCTS.find((p) => p.id === "notebook-fashion-mini");
+  const data = row && JSON.parse(row.data);
+  if (data && seed?.colorStock && !data.colorStock) {
+    data.colorStock = { ...seed.colorStock };
+    const total = Object.values(seed.colorStock).reduce((a, b) => a + b, 0);
+    db.prepare("UPDATE products SET data = ?, stock = ? WHERE id = 'notebook-fashion-mini'").run(JSON.stringify(data), total);
+  }
+}
+
 // دفتر السلك القديم صار بألوان وكمية لكل لون: نحدّثه مرة وحدة لو ما زال بدون ألوان.
 {
   const row = db.prepare("SELECT data FROM products WHERE id = 'notebook-spiral-blue'").get();

@@ -281,3 +281,92 @@ LAYOUT RULES (apply to every image):
 
 PRODUCT: a small hardcover pocket notebook about 7.5 cm wide and 10.5 cm high, glossy cover, the two corners on the right side rounded, the spine on the left square. Cover: coral pink #F09A8A with thin white horizontal pinstripe lines spaced about 8 mm apart, and a scattered pattern of white daisies with soft yellow-orange centres and small dark green leaves. Top left: a small white ribbon-shaped tab with a V-notch at the bottom, coral text "fashion" above "Notes". A coral #E8806F flat elastic band runs vertically from top to bottom about 1.5 cm from the right edge. The page edges are deep coral red #E04E5A printed with white daisies with yellow centres and dark green leaves. Standing upright, front cover facing the camera, very slightly turned to show the printed page edges on the right.
 ```
+
+## الدفعة الثانية من fashion Notes (٥ تصاميم، ٣ حبات من كل تصميم)
+
+النصوص اللي على الأغلفة قريتها من صورة فيها لمعة، راجعها على الدفتر قبل التوليد.
+
+## 15) دفتر fashion Notes قوس قزح
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 1 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. This is a real retail product: reproduce the design exactly as described, millimetre by millimetre. Do not add, remove, move, restyle or reinterpret any part, colour, print, logo or text. Write every text exactly as given, letter by letter, and add no other text. No plastic wrap: the product is clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour, blush pink #F9E1E6, no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+PRODUCT: a small hardcover pocket notebook about 7.5 cm wide and 10.5 cm high, glossy cover, the two corners on the right side rounded, the spine on the left square. Cover: a wide pastel rainbow of curved bands sweeping from the lower left to the upper right, in this order from inside out: lilac #C9B6E4, soft pink #F2B8CF, aqua #8FD3DA, sky blue #9CC2EE, mint #A9DDB8, butter yellow #F3DF8E, peach #F5BFA5, each band separated by a thin white line and a thin gold foil line. Over the right half, the words "Grateful Life" in gold holographic foil handwritten script, running from top to bottom. Top left: a small white ribbon-shaped tab with a V-notch at the bottom, navy text "fashion" above "Notes". A magenta #C2368F flat elastic band runs vertically from top to bottom about 1.5 cm from the right edge. The page edges are printed with wide stripes of the same rainbow colours. Standing upright, front cover facing the camera, very slightly turned to show the printed page edges on the right.
+```
+
+## 16) دفتر fashion Notes زهور HAPPY
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 1 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. This is a real retail product: reproduce the design exactly as described, millimetre by millimetre. Do not add, remove, move, restyle or reinterpret any part, colour, print, logo or text. Write every text exactly as given, letter by letter, and add no other text. No plastic wrap: the product is clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour, mint #C9F0E6, no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+PRODUCT: a small hardcover pocket notebook about 7.5 cm wide and 10.5 cm high, glossy cover, the two corners on the right side rounded, the spine on the left square. Cover: cream white #FBF7EC with a soft watercolour-style floral print: dusty pink #E9A3B6 bell-shaped flowers on thin green stems in the upper left, a cornflower blue #4E78C4 bell-flower branch across the centre, small pink, blue and peach five-petal blossoms, and tiny scattered stars and dots. On the right side, the word "HAPPY" in gold holographic foil serif capitals inside a thin gold foil rectangle frame. Top left: a small pink #E8A0B8 ribbon-shaped tab with a V-notch at the bottom, white text "fashion" above "Notes". A soft yellow #EEE27A flat elastic band runs vertically from top to bottom about 1.5 cm from the right edge. The page edges are white printed with small pink and red flowers with green leaves. Standing upright, front cover facing the camera, very slightly turned to show the printed page edges on the right.
+```
+
+## 17) دفتر fashion Notes مربعات بنفسجية
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 1 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. This is a real retail product: reproduce the design exactly as described, millimetre by millimetre. Do not add, remove, move, restyle or reinterpret any part, colour, print, logo or text. Write every text exactly as given, letter by letter, and add no other text. No plastic wrap: the product is clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour, butter yellow #F8EDB9, no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+PRODUCT: a small hardcover pocket notebook about 7.5 cm wide and 10.5 cm high, glossy cover, the two corners on the right side rounded, the spine on the left square. Cover: a pixel mosaic of soft squares and diagonal triangles in lilac #C9B3E6, pink #EBB6D6, lime #D8EBA0, pale blue #BCD7EF and white, with a few short dark purple dashes in the top area. In the centre, the words "the little things" in gold holographic foil handwritten script on three lines, with a small gold star. Top left: a small white ribbon-shaped tab with a V-notch at the bottom, navy text "fashion" above "Notes". A lilac #C8A6E0 flat elastic band runs vertically from top to bottom about 1.5 cm from the right edge. The page edges are printed with the same lilac, pink and white pixel squares. Standing upright, front cover facing the camera, very slightly turned to show the printed page edges on the right.
+```
+
+## 18) دفتر fashion Notes دوائر وردية
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 1 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. This is a real retail product: reproduce the design exactly as described, millimetre by millimetre. Do not add, remove, move, restyle or reinterpret any part, colour, print, logo or text. Write every text exactly as given, letter by letter, and add no other text. No plastic wrap: the product is clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour, warm cream #F4EBDD, no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+PRODUCT: a small hardcover pocket notebook about 7.5 cm wide and 10.5 cm high, glossy cover, the two corners on the right side rounded, the spine on the left square. Cover: white with scattered circles of different sizes in soft pink #E9B8D2 and light grey #DADADF, some solid, some filled with fine diagonal stripes, some with soft blurred edges. Across the centre, the words "Grateful Life" in gold holographic foil handwritten script, running from top to bottom. Top left: a small pink #E46FA6 ribbon-shaped tab with a V-notch at the bottom, white text "fashion" above "Notes". A pink #E7A6D3 flat elastic band runs vertically from top to bottom about 1.5 cm from the right edge. The page edges are white printed with pink and grey circles. Standing upright, front cover facing the camera, very slightly turned to show the printed page edges on the right.
+```
+
+## 19) دفتر fashion Notes زهور كبيرة
+
+```
+You are generating product photos for an online store. Follow these instructions exactly and literally. Do not ask me any questions, do not ask for confirmation, do not suggest changes and do not explain anything. Generate the images one after another in the order listed until all 1 are done, each as a separate square image. If you cannot fit them in one reply, continue on your own in the next reply until the list is complete. This is a real retail product: reproduce the design exactly as described, millimetre by millimetre. Do not add, remove, move, restyle or reinterpret any part, colour, print, logo or text. Write every text exactly as given, letter by letter, and add no other text. No plastic wrap: the product is clean and new.
+
+LAYOUT RULES (apply to every image):
+- Square 1:1 image, 1024x1024.
+- The product is perfectly centred horizontally. Its top starts about 14% from the top edge and its bottom ends about 76% from the top, so the product fills about 62% of the image height, with at least 12% empty background on the left and on the right. Nothing is cropped.
+- Soft diffused light from the upper left, one soft natural contact shadow under the product, photorealistic true-to-life materials, sharp focus, clean e-commerce look.
+- Background: one plain flat solid colour, blush pink #F9E1E6, no gradient, no podium, no props, no hands, no people.
+- Doodles: hand-drawn with a slightly uneven marker line in dark plum #3B1748, small and thin: a five-point star with three short spark lines in the top-left corner area, an outlined heart in the top-right corner area, a small wavy squiggle in the bottom-right corner area. They stay between 6% and 22% from the edges and never touch the product.
+- Size label (only when a size is given): a rounded pill with cream #FBF1E3 fill and a thin dark plum outline, centred horizontally, its vertical centre at 85% of the image height, text in a bold rounded sans-serif in dark plum, written exactly as given. Nothing below it.
+- No watermark, no frame, no border, no extra text beyond what is listed.
+
+PRODUCT: a small hardcover pocket notebook about 7.5 cm wide and 10.5 cm high, glossy cover, the two corners on the right side rounded, the spine on the left square. Cover: pale blush pink #F6E3E6 with large flat stylised flowers outlined in thin gold foil: a cobalt blue #3346B8 flower with a yellow centre, a pink #E27DC0 flower with rounded petals, a pale yellow #EEE58E flower, an ochre #C98A3A daisy with a blue centre, and long dark green #2E6B45 leaves and curling stems, no text on the cover. Top left: a small sky blue #4D9BE0 ribbon-shaped tab with a V-notch at the bottom, white text "fashion" above "Notes". A lilac #CBA6E4 flat elastic band runs vertically from top to bottom about 1.5 cm from the right edge. The page edges are white printed with small purple, yellow and pink flowers. Standing upright, front cover facing the camera, very slightly turned to show the printed page edges on the right.
+```
