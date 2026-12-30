@@ -97,15 +97,29 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
   const track = useRef(null);
   const [index, setIndex] = useState(0);
   const fromScroll = useRef(false);
+  const mounted = useRef(false);
+  const jumping = useRef(null); // الصورة اللي نقلب لها بحركة ناعمة: الصور اللي نمر عليها بالطريق ما تغيّر اللون
 
-  // لما يتغيّر اللون من برا (صفحة المنتج) نروح لصورته
+  // لما يختار العميل لون (صفحة المنتج) نقلب لصورته، ولو الصورة طالعة من الشاشة نرجّعها قدامه عشان يشوف التصميم
   useEffect(() => {
+    const first = !mounted.current;
+    mounted.current = true;
     if (!color || fromScroll.current) {
       fromScroll.current = false;
       return;
     }
     const i = slides.findIndex((s) => s.color === color);
-    if (i >= 0) go(i, false);
+    if (i < 0) return;
+    go(i, !first);
+    const el = track.current;
+    if (first || !el) return;
+    const r = el.getBoundingClientRect();
+    const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+    if (seen < r.height * 0.6) {
+      let reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch {}
+      el.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [color]);
 
@@ -116,6 +130,11 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
     // الاتجاه من اليمين لليسار: نستخدم موقع العنصر نفسه
     // نحرّك الشريط نفسه أفقيًا فقط (scrollIntoView كان يرفع الصفحة كلها لفوق)
     const child = el.children[n];
+    if (smooth) {
+      jumping.current = n;
+      clearTimeout(go.t);
+      go.t = setTimeout(() => (jumping.current = null), 900);
+    }
     if (child) el.scrollBy({ left: child.getBoundingClientRect().left - el.getBoundingClientRect().left, behavior: smooth ? "smooth" : "auto" });
   };
 
@@ -123,6 +142,13 @@ export function ProductGallery({ product, color, onColor, rounded = "", priority
     const el = track.current;
     if (!el) return;
     const i = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
+    if (jumping.current !== null) {
+      if (i !== jumping.current) {
+        if (i !== index) setIndex(i);
+        return;
+      }
+      jumping.current = null;
+    }
     if (i !== index) {
       setIndex(i);
       const c = slides[i]?.color;
